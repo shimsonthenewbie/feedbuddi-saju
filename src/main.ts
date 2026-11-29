@@ -2009,7 +2009,7 @@ function showResult(people: Person[], lead = '') {
   const out = document.getElementById('out')!
   const render2 = () => buildPrompt(mode === 'match' ? 'match' : 'solo', readLang, people)
   out.innerHTML = `${lead}${lead ? `<details class="charts"><summary>${esc(matchPool(lang).ui.charts)}</summary>${people.map(chartHtml).join('')}</details>` : people.map(chartHtml).join('')}
-  <article class="card ai">
+  ${lang === 'ko' ? '' : `<article class="card ai">
     <h2>${x.aiTitle}</h2>
     <p>${x.aiDesc}</p>
     <div class="row between"><span>${x.reading}</span>
@@ -2023,9 +2023,9 @@ function showResult(people: Person[], lead = '') {
     <p class="ok" id="ok" role="status"></p>
     <details><summary>${x.preview}</summary><pre id="pv"></pre></details>
     <p class="note">🔒 ${x.privacy}</p>
-  </article>`
-  const pv = document.getElementById('pv')!
-  const refresh = () => { pv.textContent = render2() }
+  </article>`}`
+  const pv = document.getElementById('pv')
+  const refresh = () => { if (pv) pv.textContent = render2() }
   refresh()
   out.querySelectorAll<HTMLInputElement>('input[name=rl]').forEach((r) => (r.onchange = () => { readLang = r.value as Lang; refresh() }))
   const copy = async () => {
@@ -2033,9 +2033,9 @@ function showResult(people: Person[], lead = '') {
     try { await navigator.clipboard.writeText(text) } catch {
       const ta = document.createElement('textarea'); ta.value = text; document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove()
     }
-    document.getElementById('ok')!.textContent = x.copied
+    const okEl = document.getElementById('ok'); if (okEl) okEl.textContent = x.copied
   }
-  document.getElementById('copy')!.onclick = copy
+  const cpBtn = document.getElementById('copy'); if (cpBtn) cpBtn.onclick = copy
   out.querySelectorAll<HTMLAnchorElement>('.ais a').forEach((a) => a.addEventListener('click', copy))
   bindShare()
   bindMbtiPair(people)
