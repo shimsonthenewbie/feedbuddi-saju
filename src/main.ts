@@ -55,7 +55,7 @@ import { composePick } from './i18n/pick'
 import { makeInviteUrl, readInvite, makeCard, makeFaceCard, type Invite } from './share'
 import { matchReading, matchPool } from './i18n/match'
 
-type Mode = 'home' | 'koname' | 'dream' | 'tarot' | 'astro' | 'name' | 'gusung' | 'mbti' | 'tojeong' | 'iching' | 'taegil' | 'exam' | 'legal' | 'pick' | 'report' | 'year' | 'newyear' | 'face' | 'hand' | 'invite' | 'star' | 'free' | 'today' | 'ask' | 'solo' | 'match' | 'shop'
+type Mode = 'home' | 'koname' | 'dream' | 'tarot' | 'astro' | 'name' | 'gusung' | 'mbti' | 'tojeong' | 'iching' | 'taegil' | 'exam' | 'legal' | 'pick' | 'report' | 'year' | 'newyear' | 'face' | 'hand' | 'invite' | 'star' | 'free' | 'today' | 'ask' | 'solo' | 'match' | 'shop' | 'detail'
 const EL = ['tree', 'fire', 'earth', 'metal', 'water'] as const
 type El = (typeof EL)[number]
 const EL_CLASS: Record<El, string> = { tree: 'wood', fire: 'fire', earth: 'earth', metal: 'metal', water: 'water' }
@@ -1047,22 +1047,22 @@ function navHtml(): string {
 }
 
 
-type Svc = { go: Mode; hj: string; name: string; desc: string; price: string; cats: string[]; tag?: string }
+type Svc = { go: Mode; hj: string; name: string; desc: string; price: string; cats: string[]; tag?: string; pts?: string[]; who?: string }
 const KO_CATS = ['전체', '무료', '오늘·올해', '사주', '궁합·연애', '재물·직업', '재미·점', '좋은 날']
 const KO_SVC: Svc[] = [
-  { go: 'today', hj: '運', name: '오늘의 운세', desc: '애정·재물·직장·건강 점수와 시간대별 흐름', price: '무료', cats: ['무료', '오늘·올해'], tag: 'HOT' },
-  { go: 'solo', hj: '命', name: '내 사주 (무료 풀이)', desc: '사주 여덟 글자와 성향, 쉬운 풀이', price: '무료', cats: ['무료', '사주'] },
-  { go: 'ask', hj: '問', name: '고민 상담', desc: '고민을 적으면 좋은 시기까지 짚어 드려요', price: '베타 무료', cats: ['사주', '오늘·올해'] },
+  { pts: ['애정·재물·직장·건강 네 가지 점수를 하루 단위로 보여줘요', '아침·점심·저녁 시간대별로 좋은 때와 쉬어 갈 때를 알려 줘요', '내 사주와 오늘 날짜의 관계(합·충)를 근거로 풀어 써요'], who: '매일 아침 확인하고 하루 계획을 세우고 싶은 분', go: 'today', hj: '運', name: '오늘의 운세', desc: '애정·재물·직장·건강 점수와 시간대별 흐름', price: '무료', cats: ['무료', '오늘·올해'], tag: 'HOT' },
+  { pts: ['사주 여덟 글자와 오행 분포를 한눈에 보여줘요', '타고난 성향과 강점·약점을 쉬운 말로 풀어 줘요', '어려운 용어는 아래 용어 설명에서 바로 확인할 수 있어요'], who: '내 사주를 처음 보는 분', go: 'solo', hj: '命', name: '내 사주 (무료 풀이)', desc: '사주 여덟 글자와 성향, 쉬운 풀이', price: '무료', cats: ['무료', '사주'] },
+  { pts: ['고민을 적으면 내 사주에 맞춰서 풀어 줘요', '직장·연애·돈·이직 같은 현실 고민에 좋은 시기까지 짚어 줘요', '질문권으로 이용해요'], who: '지금 결정해야 할 일이 있는 분', go: 'ask', hj: '問', name: '고민 상담', desc: '고민을 적으면 좋은 시기까지 짚어 드려요', price: '베타 무료', cats: ['사주', '오늘·올해'] },
   { go: 'exam', hj: '試', name: '시험 날 사주', desc: '수능·자격시험 날의 컨디션과 마음가짐', price: '베타 무료', cats: ['오늘·올해', '좋은 날'] },
-  { go: 'year', hj: '歲', name: '올해 흐름 (월별)', desc: '월별 기회와 쉬어 갈 때', price: '베타 무료', cats: ['오늘·올해'] },
-  { go: 'newyear', hj: '歲', name: '2027 신년운세', desc: '정미년 한 해 흐름을 월별로', price: '베타 무료', cats: ['오늘·올해'], tag: 'NEW' },
-  { go: 'tojeong', hj: '卦', name: '토정비결', desc: '원전 방식으로 올해 총운과 12개월', price: '베타 무료', cats: ['오늘·올해', '재미·점'], tag: 'NEW' },
-  { go: 'match', hj: '緣', name: '두 사람의 궁합', desc: '서로 끌리는 이유와 부딪히는 점', price: '베타 무료', cats: ['궁합·연애'], tag: 'NEW' },
-  { go: 'pick', hj: '合', name: '나와 잘 맞는 사주', desc: '내 사주와 잘 맞는 사람의 특징', price: '베타 무료', cats: ['궁합·연애', '사주'] },
+  { pts: ['올해 월별 운세 흐름을 그래프와 글로 보여줘요', '기회의 달과 쉬어 갈 달을 구분해요', '남은 달 중 가장 좋은 때를 찾을 수 있어요'], who: '올해 남은 기간을 계획하고 싶은 분', go: 'year', hj: '歲', name: '올해 흐름 (월별)', desc: '월별 기회와 쉬어 갈 때', price: '베타 무료', cats: ['오늘·올해'] },
+  { pts: ['2027년 정미년 한 해 흐름을 월별로 짚어요', '기회가 오는 달과 쉬어 갈 달을 구분해 줘요', '내 사주 기준으로 계산해서 사람마다 다르게 나와요'], who: '새해 계획을 세우기 전에 흐름을 알고 싶은 분', go: 'newyear', hj: '歲', name: '2027 신년운세', desc: '정미년 한 해 흐름을 월별로', price: '베타 무료', cats: ['오늘·올해'], tag: 'NEW' },
+  { pts: ['토정비결 원전 방식으로 올해 총운과 12개월 운을 풀어요', '월별 길흉과 조심할 점을 짚어 줘요', '옛 방식이라 재미있게 참고하기 좋아요'], who: '토정비결을 매년 챙겨 보는 분', go: 'tojeong', hj: '卦', name: '토정비결', desc: '원전 방식으로 올해 총운과 12개월', price: '베타 무료', cats: ['오늘·올해', '재미·점'], tag: 'NEW' },
+  { pts: ['두 사람의 사주를 겹쳐서 끌리는 이유와 부딪히는 점을 알려 줘요', '궁합 점수와 함께 서로 맞춰 가는 방법을 적어 줘요', '연애·결혼·동료 관계 모두 볼 수 있어요'], who: '썸이나 연애, 결혼 전에 궁금한 분', go: 'match', hj: '緣', name: '두 사람의 궁합', desc: '서로 끌리는 이유와 부딪히는 점', price: '베타 무료', cats: ['궁합·연애'], tag: 'NEW' },
+  { pts: ['내 사주와 잘 맞는 사람의 특징을 알려 줘요', '끌리는 유형과 오래 가는 유형을 구분해 줘요', '연애 상대를 찾을 때 참고하기 좋아요'], who: '어떤 사람이 나와 맞을지 궁금한 분', go: 'pick', hj: '合', name: '나와 잘 맞는 사주', desc: '내 사주와 잘 맞는 사람의 특징', price: '베타 무료', cats: ['궁합·연애', '사주'] },
   { go: 'mbti', hj: '性', name: '내 사주와 잘 맞는 MBTI', desc: '사주로 본 어울리는 성향', price: '무료', cats: ['무료', '궁합·연애', '재미·점'] },
   { go: 'shop', hj: '財', name: '재물·직업 풀이', desc: '어울리는 일의 형태와 돈의 흐름', price: '990원', cats: ['재물·직업'] },
-  { go: 'report', hj: '書', name: '종합 풀이 리포트', desc: '12단계로 풀어 쓰는 평생 사주', price: '9,900원', cats: ['사주', '재물·직업'] },
-  { go: 'dream', hj: '夢', name: '꿈해몽 (AI 자세히)', desc: '꿈 내용을 적으면 풀어 드려요', price: '무료', cats: ['무료', '재미·점'] },
+  { pts: ['12단계로 풀어 쓰는 평생 사주 종합 리포트예요', '원국 구조부터 대운·세운, 돈·직업·연애·결혼·건강까지 담아요', '어려운 용어는 쉬운 말로 풀어서 써요'], who: '내 인생 전체 흐름을 깊게 보고 싶은 분', go: 'report', hj: '書', name: '종합 풀이 리포트', desc: '12단계로 풀어 쓰는 평생 사주', price: '9,900원', cats: ['사주', '재물·직업'] },
+  { pts: ['꿈 내용을 적으면 의미를 풀어 줘요', '자주 나오는 꿈 상징은 바로 찾아볼 수 있어요', '재미로 참고하는 해석이에요'], who: '어젯밤 꿈이 궁금한 분', go: 'dream', hj: '夢', name: '꿈해몽 (AI 자세히)', desc: '꿈 내용을 적으면 풀어 드려요', price: '무료', cats: ['무료', '재미·점'] },
   { go: 'tarot', hj: '🂠', name: '타로', desc: '오늘의 카드, 3장 뽑기', price: '무료', cats: ['무료', '재미·점'] },
   { go: 'astro', hj: '☉', name: '별자리 출생차트', desc: '서양 점성술로 보는 나', price: '무료', cats: ['무료', '재미·점'] },
   { go: 'face', hj: '相', name: '관상 (사진으로 보기)', desc: '정면 사진 한 장, 기기 안에서만 분석', price: '베타 무료', cats: ['재미·점'], tag: 'NEW' },
@@ -1071,12 +1071,64 @@ const KO_SVC: Svc[] = [
   { go: 'gusung', hj: '星', name: '구성기학', desc: '본명성과 좋은 방위', price: '무료', cats: ['무료', '재미·점'] },
   { go: 'name', hj: '名', name: '이름 풀이·작명 비교', desc: '이름 글자의 기운 풀이', price: '무료', cats: ['무료', '재미·점'] },
   { go: 'koname', hj: '韓', name: '내 한국 이름 만들기', desc: '외국인 친구에게도 좋아요', price: '무료', cats: ['무료', '재미·점'] },
-  { go: 'taegil', hj: '擇', name: '택일 (좋은 날 고르기)', desc: '이사·결혼·개업 좋은 날', price: '무료', cats: ['무료', '좋은 날'] },
+  { pts: ['이사·결혼·개업·계약 같은 좋은 날을 골라 줘요', '내 사주와 맞는 날을 우선으로 보여줘요', '날짜별로 피할 날도 알려 줘요'], who: '중요한 날짜를 잡아야 하는 분', go: 'taegil', hj: '擇', name: '택일 (좋은 날 고르기)', desc: '이사·결혼·개업 좋은 날', price: '무료', cats: ['무료', '좋은 날'] },
 ]
+
+let detailGo: Mode = 'today'
+function openDetail(g: Mode) { detailGo = g; mode = 'detail'; window.scrollTo(0, 0); render() }
+/** 포스텔러식: 서비스 설명을 먼저 보여주고, 아래 고정 버튼으로 시작한다. */
+function detailHtml(): string {
+  const sv = KO_SVC.find((v) => v.go === detailGo)
+  if (!sv) return ''
+  const free = /무료/.test(sv.price)
+  return `<section class="card det">
+    <div class="dhero"><span class="fth big" aria-hidden="true">${sv.hj}</span><h2>${esc(sv.name)}${sv.tag ? `<i class="ftag">${sv.tag}</i>` : ''}</h2><p class="dsub">${esc(sv.desc)}</p>
+      <p class="dpr ${free ? 'free' : ''}">${esc(sv.price)}</p></div>
+    ${sv.pts ? `<h3 class="sec2">이런 걸 알려 드려요</h3><ul class="dpts">${sv.pts.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    ${sv.who ? `<h3 class="sec2">이런 분께 좋아요</h3><p class="dwho">${esc(sv.who)}</p>` : ''}
+    <p class="note">풀이 계산은 이 기기 안에서 해요. 결과는 참고용이에요.</p>
+  </section>
+  <div class="dfix"><button type="button" class="go" id="dgo">${free ? '지금 무료로 보기' : '지금 보러 가기'}</button></div>`
+}
+function startService(g: Mode) { mode = g; window.scrollTo(0, 0); render() }
+function bindDetail() {
+  const go = document.getElementById('dgo')
+  if (go) go.onclick = () => {
+    // 로그인이 가능하고 아직 로그인 전이면 먼저 권해 본다(로그인 없이도 계속할 수 있다)
+    if (!acct.in && acct.ready && (acct.avail.kakao || acct.avail.google || acct.avail.naver)) {
+      const links = [acct.avail.kakao ? '<a class="lbtn kakao" href="/api/auth/kakao/start">카카오로 시작하기</a>' : '', acct.avail.naver ? '<a class="lbtn naver" href="/api/auth/naver/start">네이버로 시작하기</a>' : '', acct.avail.google ? '<a class="lbtn google" href="/api/auth/google/start">구글로 시작하기</a>' : ''].join('')
+      document.body.insertAdjacentHTML('beforeend', `<div class="sheetbg" id="sheetbg"><div class="sheet" role="dialog" aria-modal="true" aria-label="로그인"><b>로그인하고 내 사주로 바로 볼까요?</b><p class="note">한 번만 정해 두면 휴대폰·컴퓨터 어디서든 내 사주가 따라와요.</p><div class="lbtns">${links}</div><button type="button" class="linkbtn" id="sheetgo">로그인 없이 계속하기</button></div></div>`)
+      const close = () => document.getElementById('sheetbg')?.remove()
+      document.getElementById('sheetgo')!.onclick = () => { close(); startService(detailGo) }
+      document.getElementById('sheetbg')!.onclick = (e) => { if ((e.target as HTMLElement).id === 'sheetbg') close() }
+      return
+    }
+    startService(detailGo)
+  }
+}
+const BANNERS: { go: Mode; hj: string; t: string; s: string; cls: string }[] = [
+  { go: 'newyear', hj: '歲', t: '2027 정미년 신년운세', s: '한 해 흐름을 월별로 미리 봐요', cls: 'b1' },
+  { go: 'today', hj: '運', t: '오늘의 운세', s: '애정·재물·직장·건강 점수와 시간대별 흐름', cls: 'b2' },
+  { go: 'match', hj: '緣', t: '두 사람의 궁합', s: '끌리는 이유와 부딪히는 점까지', cls: 'b3' },
+  { go: 'tojeong', hj: '卦', t: '토정비결', s: '원전 방식으로 올해 총운과 12개월', cls: 'b4' },
+]
+function bannerHtml(): string {
+  return `<div class="bnwrap" aria-roledescription="carousel" aria-label="추천"><div class="bnrow" id="bnrow">${BANNERS.map((b, i) => `<button type="button" class="bnc ${b.cls}" data-detail="${b.go}" aria-label="${i + 1}/${BANNERS.length} ${esc(b.t)}"><span class="bnh" aria-hidden="true">${b.hj}</span><span class="bnt">${esc(b.t)}</span><span class="bns">${esc(b.s)}</span><span class="bng">자세히 보기</span></button>`).join('')}</div>
+  <div class="bndots" aria-hidden="true">${BANNERS.map((_, i) => `<i class="${i === 0 ? 'on' : ''}"></i>`).join('')}</div></div>`
+}
+function bindBanner() {
+  const row = document.getElementById('bnrow'); if (!row) return
+  row.querySelectorAll<HTMLElement>('[data-detail]').forEach((b) => (b.onclick = () => openDetail(b.dataset.detail as Mode)))
+  const dots = document.querySelectorAll<HTMLElement>('.bndots i')
+  row.addEventListener('scroll', () => {
+    const i = Math.round(row.scrollLeft / (row.firstElementChild as HTMLElement).offsetWidth)
+    dots.forEach((d, k) => d.classList.toggle('on', k === i))
+  }, { passive: true })
+}
 let homeCat = '전체'
 function feedHtml(): string {
   const list = KO_SVC.filter((s) => homeCat === '전체' || s.cats.includes(homeCat))
-  return list.map((s) => `<li><button type="button" class="fc" data-mode="${s.go}"><span class="fth" aria-hidden="true">${s.hj}</span><span class="fbody"><span class="ft">${esc(s.name)}${s.tag ? `<i class="ftag">${s.tag}</i>` : ''}</span><span class="fd">${esc(s.desc)}</span></span><span class="fpr ${/무료/.test(s.price) ? 'free' : ''}">${esc(s.price)}</span></button></li>`).join('')
+  return list.map((s) => `<li><button type="button" class="fc" data-detail="${s.go}"><span class="fth" aria-hidden="true">${s.hj}</span><span class="fbody"><span class="ft">${esc(s.name)}${s.tag ? `<i class="ftag">${s.tag}</i>` : ''}</span><span class="fd">${esc(s.desc)}</span></span><span class="fpr ${/무료/.test(s.price) ? 'free' : ''}">${esc(s.price)}</span></button></li>`).join('')
 }
 
 function homeHtml(): string {
@@ -1091,6 +1143,7 @@ function homeHtml(): string {
     ? `<section class="card promo"><img class="pimg" src="${art('dragon-orb')}" alt="" width="84" height="84"><div><span class="badge">${esc(x.starTag)}</span><h2>${esc(x.starT)}</h2><p>${esc(x.starD)}</p><button type="button" class="bgo" data-mode="star">${esc(x.starCta)}</button></div></section>`
     : `<section class="card promo intro"><img class="pimg" src="${art('ui-teach')}" alt="" width="96" height="96"><div><h2>${esc(x.introT)}</h2><p>${esc(x.introD)}</p><ul>${x.introL.map((l) => `<li>${esc(l)}</li>`).join('')}</ul></div></section>`
   return `
+  ${lang === 'ko' ? bannerHtml() : ''}
   ${lang === 'ko' ? acctHtml() : ''}
   ${lang === 'ko' ? '' : promo}
   <section class="card freebox" aria-label="${esc(x.freeTitle)}">
@@ -1712,7 +1765,7 @@ function render() {
     ${mode !== 'home' ? `<button class="homebtn" id="homebtn" type="button" aria-label="${lang === 'ko' ? '홈으로' : 'Home'}">🏠 ${lang === 'ko' ? '홈' : 'Home'}</button>` : ''}
     <button class="langbtn" id="lang" type="button">${lang === 'ko' ? 'EN' : '한국어'}</button>
   </header>
-  ${mode === 'home' ? homeHtml() : koOnly() ? koOnlyHtml() : mode === 'face' ? faceHtml() : mode === 'hand' ? handHtml() : mode === 'legal' ? legalHtml() : mode === 'star' ? starHtml() : mode === 'free' ? '<section id="out"></section>' : mode === 'taegil' ? taegilHtml() : mode === 'name' ? nameHtml() : mode === 'tarot' ? tarotHtml() : mode === 'dream' ? dreamHtml() : mode === 'koname' ? konameHtml() : mode === 'shop' ? shopHtml() : (mode === 'today' || mode === 'ask' || mode === 'year' || mode === 'report' || mode === 'pick' || mode === 'exam' || mode === 'tojeong' || mode === 'gusung' || mode === 'mbti' || mode === 'astro' || mode === 'iching') && loadProfile() ? '<section id="out"></section>' : `<form id="form" novalidate>
+  ${mode === 'home' ? homeHtml() : mode === 'detail' ? detailHtml() : koOnly() ? koOnlyHtml() : mode === 'face' ? faceHtml() : mode === 'hand' ? handHtml() : mode === 'legal' ? legalHtml() : mode === 'star' ? starHtml() : mode === 'free' ? '<section id="out"></section>' : mode === 'taegil' ? taegilHtml() : mode === 'name' ? nameHtml() : mode === 'tarot' ? tarotHtml() : mode === 'dream' ? dreamHtml() : mode === 'koname' ? konameHtml() : mode === 'shop' ? shopHtml() : (mode === 'today' || mode === 'ask' || mode === 'year' || mode === 'report' || mode === 'pick' || mode === 'exam' || mode === 'tojeong' || mode === 'gusung' || mode === 'mbti' || mode === 'astro' || mode === 'iching') && loadProfile() ? '<section id="out"></section>' : `<form id="form" novalidate>
     ${mode === 'invite' && invite ? `<section class="card promo"><img class="pimg" src="${art('dragon-hello')}" alt="" width="84" height="84"><div><h2>${esc(x.invT(invite.n))}</h2><p>${esc(x.invD)}</p></div></section>` : ''}
     ${guestAsk ? `<p class="whobar">${lang === 'ko' ? '친구 정보를 넣어 주세요. 이름을 적으면 이 기기에 저장해 두고 다음에 바로 고를 수 있어요.' : 'Enter your friend’s birth info. It is saved on this device so you can pick it next time.'} <button type="button" class="linkbtn" id="guestcancel">${lang === 'ko' ? '취소' : 'Cancel'}</button></p>` : ''}
     ${personForm('a', guestAsk ? (lang === 'ko' ? '친구' : 'Friend') : x.me)}
@@ -1721,7 +1774,7 @@ function render() {
     <button class="go" type="submit">${mode === 'solo' ? x.go : mode === 'today' || mode === 'ask' || mode === 'year' || mode === 'report' || mode === 'pick' || mode === 'exam' || mode === 'tojeong' || mode === 'gusung' || mode === 'mbti' || mode === 'astro' || mode === 'iching' ? x.todayGo : mode === 'invite' ? x.invGo : x.goMatch}</button>
   </form>
   <section id="out"></section>`}
-  ${navHtml()}
+  ${mode === 'detail' ? '' : navHtml()}
   <footer>
     <p>${x.fun}</p>
     <p>${x.footer}</p>
@@ -1734,13 +1787,13 @@ function bind() {
   const hb = document.getElementById('homebtn'); if (hb) hb.onclick = () => { mode = 'home'; if (location.hash) history.replaceState(null, '', location.pathname + location.search); window.scrollTo(0, 0); render() }
   document.getElementById('lang')!.onclick = () => { lang = lang === 'ko' ? 'en' : 'ko'; readLang = lang; render() }
   app.querySelectorAll<HTMLElement>('[data-mode]').forEach((b) => (b.onclick = () => { mode = b.dataset.mode as Mode; window.scrollTo(0, 0); render() }))
-  const bindFeed = () => document.querySelectorAll<HTMLElement>('#feed [data-mode]').forEach((b) => (b.onclick = () => { mode = b.dataset.mode as Mode; window.scrollTo(0, 0); render() }))
+  const bindFeed = () => document.querySelectorAll<HTMLElement>('#feed [data-detail]').forEach((b) => (b.onclick = () => openDetail(b.dataset.detail as Mode)))
   document.querySelectorAll<HTMLElement>('.catrow .cat').forEach((c) => (c.onclick = () => {
     homeCat = c.dataset.cat || '전체'
     document.querySelectorAll('.catrow .cat').forEach((e) => { const on = e === c; e.classList.toggle('on', on); e.setAttribute('aria-selected', String(on)) })
     const f = document.getElementById('feed'); if (f) { f.innerHTML = feedHtml(); bindFeed() }
   }))
-  acctBind()
+  acctBind(); bindBanner(); bindDetail()
   // 아래 메뉴로 이동하면 항상 "나"로 돌아온다(친구 것을 보다가 오늘 화면에 남는 문제 방지)
   document.querySelectorAll<HTMLElement>('.bnav [data-mode]').forEach((b) => b.addEventListener('click', () => { guestProfile = null; guestAsk = false }, true))
   app.querySelectorAll<HTMLFieldSetElement>('fieldset.person').forEach((fs) => {

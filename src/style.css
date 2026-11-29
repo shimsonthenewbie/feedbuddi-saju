@@ -802,3 +802,36 @@ details.learn .mrow{padding:10px 0}
 .lbtn.google{background:#fff;color:#1f1f1f;border:1px solid #dadce0}
 .lbtn.naver{background:#03c75a;color:#fff}
 .lbtn.soon{background:var(--line);color:inherit;opacity:.7;border:0;font:inherit;font-weight:600;font-size:14px}
+
+/* 홈 배너 */
+.bnwrap{margin:0 0 14px}
+.bnrow{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px}
+.bnrow::-webkit-scrollbar{display:none}
+.bnc{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:150px;padding:18px 18px 16px;border:0;border-radius:18px;color:#fff;text-align:left;font:inherit;cursor:pointer;position:relative;overflow:hidden}
+.bnc.b1{background:linear-gradient(135deg,#7a2e2e,#b5523b)}
+.bnc.b2{background:linear-gradient(135deg,#2f4a5a,#4f7a86)}
+.bnc.b3{background:linear-gradient(135deg,#6b3a5c,#a8587f)}
+.bnc.b4{background:linear-gradient(135deg,#3f4a2c,#7a8a4a)}
+.bnh{position:absolute;right:14px;top:6px;font:700 84px var(--serif);opacity:.18;line-height:1}
+.bnt{font-weight:800;font-size:21px;line-height:1.3;word-break:keep-all;margin-top:auto}
+.bns{font-size:14px;opacity:.9;line-height:1.5;word-break:keep-all}
+.bng{margin-top:8px;font-weight:700;font-size:13px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.22)}
+.bndots{display:flex;justify-content:center;gap:6px;margin-top:8px}
+.bndots i{width:6px;height:6px;border-radius:50%;background:var(--line)}
+.bndots i.on{width:18px;border-radius:3px;background:var(--gold)}
+
+/* 서비스 상세 + 하단 고정 버튼 */
+.det{padding-bottom:90px}
+.dhero{text-align:center;padding:6px 0 10px}
+.fth.big{width:72px;height:72px;font-size:34px;margin:0 auto 10px}
+.dhero h2{margin:0 0 6px}
+.dsub{margin:0 0 8px;line-height:1.6;word-break:keep-all}
+.dpr{font-weight:800;font-size:18px}.dpr.free{color:var(--gold)}
+.sec2{margin:16px 0 6px;font-size:15px}
+.dpts{margin:0;padding-left:20px;line-height:1.75;word-break:keep-all}
+.dwho{margin:0;line-height:1.7;word-break:keep-all}
+.dfix{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg,#fbf7ee);border-top:1px solid var(--line)}
+.dfix .go{width:100%;max-width:560px;margin:0 auto;display:block}
+.sheetbg{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.4);display:flex;align-items:flex-end}
+.sheet{width:100%;background:var(--card);border-radius:18px 18px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+.sheet .linkbtn{align-self:center;padding:10px}
