@@ -281,7 +281,7 @@ const T = {
 /* ───────── 저장된 프로필 (이 기기에만) ───────── */
 interface Profile { y: number; m: number; d: number; hh: number; mm: number; gender: 'M' | 'F'; unk: boolean; lat: number; lon: number; place: string; yj?: boolean }
 const PKEY = 'fb-saju-profile'
-interface Friend { id: string; name: string; p: Profile }
+interface Friend { id: string; name: string; p: Profile; rel?: string }
 const FKEY = 'fb-saju-friends'
 let memFriends: Friend[] | null = null
 function loadFriends(): Friend[] {
@@ -292,18 +292,18 @@ function loadFriends(): Friend[] {
 function storeFriends(f: Friend[]) { memFriends = f; try { localStorage.setItem(FKEY, JSON.stringify(f)) } catch { /* 저장 불가 환경 */ }; void pushData({ friends: f }) }
 const sameProfile = (a: Profile, b: Profile) => a.y === b.y && a.m === b.m && a.d === b.d && a.hh === b.hh && a.mm === b.mm && a.gender === b.gender && a.unk === b.unk
 /** 친구로 본 사람은 이 기기에만 저장해 두었다가 다음에 한 번에 고르게 한다(최대 8명). */
-function rememberFriend(label: string, v: Profile) {
+function rememberFriend(label: string, v: Profile, rel = '친구') {
   const list = loadFriends().slice()
   const typed = !!label && label !== t().me
   const i = list.findIndex((f) => sameProfile(f.p, v))
-  if (i >= 0) { if (typed) list[i] = { ...list[i], name: label }; storeFriends(list); return }
-  list.push({ id: Date.now().toString(36), name: typed ? label : (lang === 'ko' ? `친구 ${list.length + 1}` : `Friend ${list.length + 1}`), p: v })
+  if (i >= 0) { list[i] = { ...list[i], ...(typed ? { name: label } : {}), rel }; storeFriends(list); return }
+  list.push({ id: Date.now().toString(36), name: typed ? label : (lang === 'ko' ? `친구 ${list.length + 1}` : `Friend ${list.length + 1}`), p: v, rel })
   storeFriends(list.slice(-8))
 }
 function saveProfile(p: Person) {
   const i = p.result.input
   const v: Profile = { y: i.year, m: i.month, d: i.day, hh: i.hour, mm: i.minute, gender: i.gender, unk: !!i.unknownTime, lat: i.latitude ?? SEOUL.lat, lon: i.longitude ?? SEOUL.lon, place: p.placeName, yj: i.jasiMethod === 'yajasi' }
-  if (guestAsk) { guestProfile = v; guestAsk = false; rememberFriend(p.label, v); return } // 친구는 이 기기에만 저장한다(rememberFriend)
+  if (guestAsk) { guestProfile = v; guestAsk = false; rememberFriend(p.label, v, (document.querySelector('select[name=rel]') as HTMLSelectElement | null)?.value || '친구'); return } // 친구는 이 기기에만 저장한다(rememberFriend)
   try { localStorage.setItem(PKEY, JSON.stringify(v)) } catch { /* 저장 불가 환경 */ }
   memProfile = v
   void pushData({ profile: v })
@@ -1081,14 +1081,16 @@ function detailHtml(): string {
   const sv = KO_SVC.find((v) => v.go === detailGo)
   if (!sv) return ''
   const free = /무료/.test(sv.price)
-  return `<section class="card det">
+  const cur = loadProfile()
+  const card = cur ? `<div class="pcard"><div class="pch"><b>${esc(selectedName())}</b>${guestProfile ? '' : '<i>본인</i>'}<button type="button" class="sbtn" id="selchg2">변경</button></div><p class="pcb">${esc(birthLine(cur))}</p>${miniChart(cur)}</div>` : ''
+  return `<section class="card det">${card}
     <div class="dhero"><span class="fth big" aria-hidden="true">${sv.hj}</span><h2>${esc(sv.name)}${sv.tag ? `<i class="ftag">${sv.tag}</i>` : ''}</h2><p class="dsub">${esc(sv.desc)}</p>
       <p class="dpr ${free ? 'free' : ''}">${esc(sv.price)}</p></div>
     ${sv.pts ? `<h3 class="sec2">이런 걸 알려 드려요</h3><ul class="dpts">${sv.pts.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
     ${sv.who ? `<h3 class="sec2">이런 분께 좋아요</h3><p class="dwho">${esc(sv.who)}</p>` : ''}
     <p class="note">풀이 계산은 이 기기 안에서 해요. 결과는 참고용이에요.</p>
   </section>
-  <div class="dfix"><button type="button" class="go" id="dgo">${free ? '지금 무료로 보기' : '지금 보러 가기'}</button></div>`
+  <div class="dfix"><button type="button" class="go" id="dgo">${cur ? `${esc(selectedName())}님 ${free ? '무료로 ' : ''}보기` : (free ? '지금 무료로 보기' : '지금 보러 가기')}</button></div>`
 }
 function startService(g: Mode) { mode = g; window.scrollTo(0, 0); render() }
 function bindDetail() {
@@ -1728,6 +1730,7 @@ function personForm(id: 'a' | 'b', label: string): string {
     <legend class="tag">${esc(label)}</legend>
     <label>${x.nm}<input type="text" name="nm" maxlength="12" autocomplete="off"></label>
     <p class="note nmhint">${x.nmHint}</p>
+    ${guestAsk && id === 'a' && lang === 'ko' ? `<label>관계<select name="rel"><option>가족</option><option selected>친구</option><option>회사</option><option>기타</option></select></label>` : ''}
     ${dateField('date')}
     <div class="row">
       ${timeField('time')}
@@ -1751,7 +1754,7 @@ function lockedHtml(kind: 'need-login' | 'need-pay'): string {
   return `<article class="card"><h2>${esc(ko ? (p?.nameKo ?? '') : mode)}</h2><p>${ko ? (kind === 'need-login' ? '로그인하면 볼 수 있어요.' : '전체 풀이는 결제 후 볼 수 있어요.') : (kind === 'need-login' ? 'Please sign in to view this.' : 'The full reading is available after purchase.')}</p></article>`
 }
 function render() {
-  if (mode === 'home') { guestProfile = null; guestAsk = false }
+  if (mode === 'home') guestAsk = false
   else if (!PROFILE_MODES.includes(mode)) guestAsk = false
   if (mode === 'newyear') { mode = 'year'; yearSel = Math.max(0, Math.min(1, 2027 - new Date().getFullYear())); yearAll = true; newYearMode = true } else if (mode !== 'year') newYearMode = false
   const x = t()
@@ -1765,6 +1768,7 @@ function render() {
     ${mode !== 'home' ? `<button class="homebtn" id="homebtn" type="button" aria-label="${lang === 'ko' ? '홈으로' : 'Home'}">🏠 ${lang === 'ko' ? '홈' : 'Home'}</button>` : ''}
     <button class="langbtn" id="lang" type="button">${lang === 'ko' ? 'EN' : '한국어'}</button>
   </header>
+  ${selBarHtml()}
   ${mode === 'home' ? homeHtml() : mode === 'detail' ? detailHtml() : koOnly() ? koOnlyHtml() : mode === 'face' ? faceHtml() : mode === 'hand' ? handHtml() : mode === 'legal' ? legalHtml() : mode === 'star' ? starHtml() : mode === 'free' ? '<section id="out"></section>' : mode === 'taegil' ? taegilHtml() : mode === 'name' ? nameHtml() : mode === 'tarot' ? tarotHtml() : mode === 'dream' ? dreamHtml() : mode === 'koname' ? konameHtml() : mode === 'shop' ? shopHtml() : (mode === 'today' || mode === 'ask' || mode === 'year' || mode === 'report' || mode === 'pick' || mode === 'exam' || mode === 'tojeong' || mode === 'gusung' || mode === 'mbti' || mode === 'astro' || mode === 'iching') && loadProfile() ? '<section id="out"></section>' : `<form id="form" novalidate>
     ${mode === 'invite' && invite ? `<section class="card promo"><img class="pimg" src="${art('dragon-hello')}" alt="" width="84" height="84"><div><h2>${esc(x.invT(invite.n))}</h2><p>${esc(x.invD)}</p></div></section>` : ''}
     ${guestAsk ? `<p class="whobar">${lang === 'ko' ? '친구 정보를 넣어 주세요. 이름을 적으면 이 기기에 저장해 두고 다음에 바로 고를 수 있어요.' : 'Enter your friend’s birth info. It is saved on this device so you can pick it next time.'} <button type="button" class="linkbtn" id="guestcancel">${lang === 'ko' ? '취소' : 'Cancel'}</button></p>` : ''}
@@ -1788,14 +1792,15 @@ function bind() {
   document.getElementById('lang')!.onclick = () => { lang = lang === 'ko' ? 'en' : 'ko'; readLang = lang; render() }
   app.querySelectorAll<HTMLElement>('[data-mode]').forEach((b) => (b.onclick = () => { mode = b.dataset.mode as Mode; window.scrollTo(0, 0); render() }))
   const bindFeed = () => document.querySelectorAll<HTMLElement>('#feed [data-detail]').forEach((b) => (b.onclick = () => openDetail(b.dataset.detail as Mode)))
+  bindFeed()
   document.querySelectorAll<HTMLElement>('.catrow .cat').forEach((c) => (c.onclick = () => {
     homeCat = c.dataset.cat || '전체'
     document.querySelectorAll('.catrow .cat').forEach((e) => { const on = e === c; e.classList.toggle('on', on); e.setAttribute('aria-selected', String(on)) })
     const f = document.getElementById('feed'); if (f) { f.innerHTML = feedHtml(); bindFeed() }
   }))
   acctBind(); bindBanner(); bindDetail()
-  // 아래 메뉴로 이동하면 항상 "나"로 돌아온다(친구 것을 보다가 오늘 화면에 남는 문제 방지)
-  document.querySelectorAll<HTMLElement>('.bnav [data-mode]').forEach((b) => b.addEventListener('click', () => { guestProfile = null; guestAsk = false }, true))
+  document.getElementById('selchg')?.addEventListener('click', openSelectSheet)
+  document.getElementById('selchg2')?.addEventListener('click', openSelectSheet)
   app.querySelectorAll<HTMLFieldSetElement>('fieldset.person').forEach((fs) => {
     const id = fs.dataset.p as 'a' | 'b'
     const input = fs.querySelector<HTMLInputElement>('input[name=city]')!
@@ -1852,30 +1857,72 @@ function bind() {
   whoBar()
 }
 const PROFILE_MODES = ['today', 'ask', 'year', 'report', 'pick', 'exam', 'tojeong', 'gusung', 'mbti', 'astro', 'iching']
+
+/* ───────── 사주 선택 (점신식): 맨 위에 "사주정보 [이름] [변경]"을 항상 보여준다 ───────── */
+function myProfile(): Profile | null {
+  if (!memProfile) { try { const raw = localStorage.getItem(PKEY); if (raw) memProfile = JSON.parse(raw) } catch { /* 무시 */ } }
+  return memProfile
+}
+function selectedName(): string {
+  if (!guestProfile) return '나'
+  return loadFriends().find((f) => sameProfile(f.p, guestProfile!))?.name ?? '친구'
+}
+const birthLine = (p: Profile) => `${p.y}.${String(p.m).padStart(2, '0')}.${String(p.d).padStart(2, '0')} (양력) ${p.unk ? '시간 모름' : `${String(p.hh).padStart(2, '0')}:${String(p.mm).padStart(2, '0')}`} · ${p.gender === 'M' ? '남성' : '여성'}`
+function selBarHtml(): string {
+  if (lang !== 'ko' || !(mode === 'home' || mode === 'detail' || PROFILE_MODES.includes(mode))) return ''
+  if (!myProfile() && !guestProfile) return ''
+  return `<div class="selbar"><span class="sbl">사주정보</span><b class="sbn">${esc(selectedName())}</b><button type="button" class="sbtn" id="selchg">변경</button></div>`
+}
+const EL_OF: Record<string, string> = { 甲: 'wood', 乙: 'wood', 丙: 'fire', 丁: 'fire', 戊: 'earth', 己: 'earth', 庚: 'metal', 辛: 'metal', 壬: 'water', 癸: 'water', 寅: 'wood', 卯: 'wood', 巳: 'fire', 午: 'fire', 辰: 'earth', 戌: 'earth', 丑: 'earth', 未: 'earth', 申: 'metal', 酉: 'metal', 亥: 'water', 子: 'water' }
+function miniChart(p: Profile): string {
+  const r = resultOf(p)
+  const names = ['시주', '일주', '월주', '년주']
+  return `<div class="mini4" aria-label="사주 여덟 글자">${r.pillars.map((pl, i) => {
+    const g = pl.pillar.ganzi
+    if (g.includes('?')) return `<div class="mc"><i>${names[i]}</i><span class="mx">?</span><span class="mx">?</span></div>`
+    return `<div class="mc"><i>${names[i]}</i><span class="mx el-${EL_OF[g[0]] ?? 'earth'}">${g[0]}</span><span class="mx el-${EL_OF[g[1]] ?? 'earth'}">${g[1]}</span></div>`
+  }).join('')}</div>`
+}
+function openSelectSheet() {
+  const me = myProfile()
+  type Row = { id: string; name: string; rel: string; p: Profile }
+  const rows = (): Row[] => [...(me ? [{ id: 'me', name: '나', rel: '본인', p: me }] : []), ...loadFriends().map((f) => ({ id: f.id, name: f.name, rel: f.rel || '친구', p: f.p }))]
+  let tab = '전체'
+  let pick = guestProfile ? (loadFriends().find((f) => sameProfile(f.p, guestProfile!))?.id ?? 'me') : 'me'
+  document.getElementById('selsheet')?.remove()
+  document.body.insertAdjacentHTML('beforeend', '<div class="sheetbg" id="selsheet"><div class="sheet sel" role="dialog" aria-modal="true" aria-label="사주 선택"></div></div>')
+  const root = document.getElementById('selsheet')!
+  const draw = () => {
+    const all = rows(); const tabs = ['전체', '가족', '친구', '회사', '기타']
+    const cnt = (t: string) => t === '전체' ? all.length : all.filter((r) => (t === '기타' ? !['가족', '친구', '회사', '본인'].includes(r.rel) : r.rel === t)).length
+    const list = all.filter((r) => tab === '전체' || (tab === '기타' ? !['가족', '친구', '회사', '본인'].includes(r.rel) : r.rel === tab))
+    root.querySelector('.sheet')!.innerHTML = `<div class="shhead"><button type="button" class="shx" id="shx" aria-label="닫기">✕</button><b>사주 선택</b><button type="button" class="linkbtn" id="shadd">추가하기 +</button></div>
+    <div class="shtabs" role="tablist">${tabs.map((t) => `<button type="button" role="tab" class="shtab${t === tab ? ' on' : ''}" data-tab="${t}" aria-selected="${t === tab}">${t} ${cnt(t)}</button>`).join('')}</div>
+    <ul class="shlist">${list.length ? list.map((r) => `<li><button type="button" class="shrow${r.id === pick ? ' on' : ''}" data-id="${r.id}" role="radio" aria-checked="${r.id === pick}"><span class="shn"><b>${esc(r.name)}</b>${r.id === 'me' ? '<i>본인</i>' : `<i>${esc(r.rel)}</i>`}<small>${esc(birthLine(r.p))}</small></span><span class="shrd" aria-hidden="true"></span></button>${r.id === 'me' ? '' : `<button type="button" class="shdel" data-del="${r.id}" aria-label="${esc(r.name)} 삭제">삭제</button>`}</li>`).join('') : '<li class="note">이 분류에 저장된 사람이 없어요. 위의 "추가하기"로 넣어 보세요.</li>'}</ul>
+    <p class="note">저장한 사람은 이 기기에만 저장돼요(로그인해서 계정 저장에 동의하면 계정에도 저장돼요).</p>
+    <button type="button" class="go" id="shok">선택 완료</button>`
+    root.querySelector('#shx')!.addEventListener('click', () => root.remove())
+    root.querySelectorAll<HTMLElement>('.shtab').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab!; draw() }))
+    root.querySelectorAll<HTMLElement>('.shrow').forEach((b) => b.addEventListener('click', () => { pick = b.dataset.id!; draw() }))
+    root.querySelectorAll<HTMLElement>('.shdel').forEach((b) => b.addEventListener('click', () => {
+      const f = loadFriends().find((q) => q.id === b.dataset.del)
+      storeFriends(loadFriends().filter((q) => q.id !== b.dataset.del))
+      if (f && guestProfile && sameProfile(guestProfile, f.p)) { guestProfile = null; pick = 'me' }
+      if (pick === b.dataset.del) pick = 'me'
+      draw()
+    }))
+    root.querySelector('#shadd')!.addEventListener('click', () => { root.remove(); guestProfile = null; guestAsk = true; if (!PROFILE_MODES.includes(mode)) mode = 'today'; window.scrollTo(0, 0); render() })
+    root.querySelector('#shok')!.addEventListener('click', () => {
+      guestProfile = pick === 'me' ? null : (loadFriends().find((f) => f.id === pick)?.p ?? null)
+      dayOffset = 0; root.remove(); render()
+    })
+  }
+  root.addEventListener('click', (e) => { if (e.target === root) root.remove() })
+  draw()
+}
+
 function whoBar() {
   document.getElementById('guestcancel')?.addEventListener('click', () => { guestAsk = false; render() })
-  const out = document.getElementById('out'); const pr = loadProfile()
-  if (!out || !pr || !PROFILE_MODES.includes(mode)) return
-  const ko = lang === 'ko'
-  const friends = loadFriends()
-  const cur = guestProfile
-  const chip = (id: string, name: string, on: boolean, del: boolean) => `<span class="pchip${on ? ' on' : ''}"><button type="button" class="pname" data-who="${id}" aria-pressed="${on}">${esc(name)}</button>${del ? `<button type="button" class="pdel" data-del="${id}" aria-label="${esc(name)} ${ko ? '삭제' : 'remove'}">×</button>` : ''}</span>`
-  const d = `${pr.y}.${pr.m}.${pr.d}`
-  out.insertAdjacentHTML('beforebegin', `<div class="whobar2">
-    <div class="pplrow" role="group" aria-label="${ko ? '누구의 운세를 볼까요' : 'Whose reading?'}">${chip('me', ko ? '나' : 'Me', !cur, false)}${friends.map((f) => chip(f.id, f.name, !!cur && sameProfile(cur, f.p), true)).join('')}<button type="button" class="pchip add" id="whofriend">+ ${ko ? '새 사람' : 'Add'}</button></div>
-    <p class="note">${ko ? `${d}생 정보로 보는 중이에요. 본 사람은 이 기기에만 저장돼요.` : `Using the ${d} birth info. People you view are saved on this device only.`}</p></div>`)
-  document.querySelectorAll<HTMLButtonElement>('.pname').forEach((b) => b.addEventListener('click', () => {
-    const id = b.dataset.who!
-    guestProfile = id === 'me' ? null : (loadFriends().find((f) => f.id === id)?.p ?? null)
-    dayOffset = 0; window.scrollTo(0, 0); render()
-  }))
-  document.querySelectorAll<HTMLButtonElement>('.pdel').forEach((b) => b.addEventListener('click', () => {
-    const f = loadFriends().find((q) => q.id === b.dataset.del)
-    storeFriends(loadFriends().filter((q) => q.id !== b.dataset.del))
-    if (f && guestProfile && sameProfile(guestProfile, f.p)) guestProfile = null
-    render()
-  }))
-  document.getElementById('whofriend')?.addEventListener('click', () => { guestProfile = null; guestAsk = true; window.scrollTo(0, 0); render() })
 }
 
 function readPerson(id: 'a' | 'b', label: string): Person | string {
