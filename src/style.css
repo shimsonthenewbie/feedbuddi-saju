@@ -863,3 +863,26 @@ details.learn .mrow{padding:10px 0}
 .shrd{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--line)}
 .shrow.on .shrd{border-color:var(--gold);background:radial-gradient(circle,var(--gold) 45%,transparent 50%)}
 .shdel{flex:none;border:0;background:none;color:var(--mute);font-size:12px;cursor:pointer;padding:6px}
+
+/* 점신식 홈(보고서) / 운세·타로 */
+.hero0{border:1px solid var(--line);border-radius:20px;padding:20px 18px;margin:0 0 14px;background:var(--card);text-align:center}
+.hero0 h2{margin:0 0 6px;font-size:20px;line-height:1.4}
+.hero0 p{margin:0 0 14px;font-size:14px;opacity:.75}
+.hero0 .hd{font-size:13px;opacity:.7;margin:0 0 6px}
+.hero0 .hs{display:flex;justify-content:center;align-items:baseline;gap:4px}
+.hero0 .hs b{font:800 64px/1 var(--serif);letter-spacing:-2px}.hero0 .hs span{font-size:16px;opacity:.7}
+.hero0 .hl{margin:6px 0 2px;font-weight:700;color:var(--gold)}
+.hero0 .hh{margin:0 0 4px;font-size:17px;line-height:1.5;opacity:1}
+.hero0 .hdl{margin:0 0 14px;font-size:13px;opacity:.6}
+.hbtn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hbtn button{border-radius:12px;padding:12px 0;font:700 15px var(--sans,inherit);cursor:pointer}
+.ghostb{background:transparent;border:1.5px solid var(--ink);color:var(--ink)}
+.darkb{background:var(--ink);border:1.5px solid var(--ink);color:var(--card)}
+.quick{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 0 14px;padding:2px}
+.quick button{flex:none;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px 8px 8px;font:600 13.5px var(--sans,inherit);color:inherit;cursor:pointer}
+.quick i{font-style:normal;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--inset);font:700 13px var(--serif)}
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px;margin:0 0 14px}
+.mgrid button{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;color:inherit;cursor:pointer;padding:0;font:inherit}
+.mgrid i{font-style:normal;display:grid;place-items:center;width:56px;height:56px;border-radius:18px;background:var(--card);border:1px solid var(--line);font:700 26px var(--serif);color:var(--gold)}
+.mgrid span{font-size:12.5px;line-height:1.25;text-align:center;word-break:keep-all}
+.morep{text-align:center;margin:6px 0 14px}

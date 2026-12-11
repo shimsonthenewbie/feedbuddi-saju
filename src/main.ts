@@ -17,6 +17,8 @@ import { freeCards, freePool } from './i18n/free'
 import { dailyFortune } from './myeongri/daily'
 import { composeDaily } from './i18n/daily'
 import { access, CATALOG } from './pay/catalog'
+import { composeTodayKo } from './i18n/daily/todayKo'
+import { todayData } from './myeongri/today'
 import { todayHtml, bindToday, loadingHtml, shouldLoad, yearStory, yearStoryHtml, pairStory, pairStoryHtml } from './today-ui'
 import { getYearGanzi } from './engine/pillars'
 import { mountAsk } from './consult-ui'
@@ -55,7 +57,7 @@ import { composePick } from './i18n/pick'
 import { makeInviteUrl, readInvite, makeCard, makeFaceCard, type Invite } from './share'
 import { matchReading, matchPool } from './i18n/match'
 
-type Mode = 'home' | 'koname' | 'dream' | 'tarot' | 'astro' | 'name' | 'gusung' | 'mbti' | 'tojeong' | 'iching' | 'taegil' | 'exam' | 'legal' | 'pick' | 'report' | 'year' | 'newyear' | 'face' | 'hand' | 'invite' | 'star' | 'free' | 'today' | 'ask' | 'solo' | 'match' | 'shop' | 'detail'
+type Mode = 'home' | 'koname' | 'dream' | 'tarot' | 'astro' | 'name' | 'gusung' | 'mbti' | 'tojeong' | 'iching' | 'taegil' | 'exam' | 'legal' | 'pick' | 'report' | 'year' | 'newyear' | 'face' | 'hand' | 'invite' | 'star' | 'free' | 'today' | 'ask' | 'solo' | 'match' | 'shop' | 'detail' | 'menu'
 const EL = ['tree', 'fire', 'earth', 'metal', 'water'] as const
 type El = (typeof EL)[number]
 const EL_CLASS: Record<El, string> = { tree: 'wood', fire: 'fire', earth: 'earth', metal: 'metal', water: 'water' }
@@ -1042,8 +1044,12 @@ function showPick() {
 
 function navHtml(): string {
   const x = t()
-  const items: [Mode, string, string][] = [['home', '家', x.home], ['today', '運', x.today], ['ask', '問', x.ask], ['solo', '命', x.solo], ['shop', '籤', x.shop]]
-  return `<nav class="bnav" aria-label="menu">${items.map(([m, hj, label]) => `<button type="button" data-mode="${m}" class="${mode === m ? 'on' : ''}" ${mode === m ? 'aria-current="page"' : ''}><span class="hj">${hj}</span>${esc(label)}</button>`).join('')}</nav>`
+  const ko = lang === 'ko'
+  const items: [Mode, string, string][] = ko
+    ? [['home', '家', '홈'], ['menu', '運', '운세·타로'], ['ask', '問', '상담'], ['solo', '命', '내 사주'], ['shop', '福', '혜택']]
+    : [['home', '家', x.home], ['today', '運', x.today], ['ask', '問', x.ask], ['solo', '命', x.solo], ['shop', '籤', x.shop]]
+  const onMenu = ko && (PROFILE_MODES.includes(mode) || mode === 'detail' || mode === 'tarot' || mode === 'dream' || mode === 'match' || mode === 'koname' || mode === 'taegil' || mode === 'name')
+  return `<nav class="bnav" aria-label="menu">${items.map(([m, hj, label]) => `<button type="button" data-mode="${m}" class="${mode === m || (m === 'menu' && onMenu) ? 'on' : ''}" ${mode === m ? 'aria-current="page"' : ''}><span class="hj">${hj}</span>${esc(label)}</button>`).join('')}</nav>`
 }
 
 
@@ -1133,7 +1139,54 @@ function feedHtml(): string {
   return list.map((s) => `<li><button type="button" class="fc" data-detail="${s.go}"><span class="fth" aria-hidden="true">${s.hj}</span><span class="fbody"><span class="ft">${esc(s.name)}${s.tag ? `<i class="ftag">${s.tag}</i>` : ''}</span><span class="fd">${esc(s.desc)}</span></span><span class="fpr ${/무료/.test(s.price) ? 'free' : ''}">${esc(s.price)}</span></button></li>`).join('')
 }
 
-function homeHtml(): string {
+
+/* ───────── 점신식 홈(보고서) / 운세·타로 ───────── */
+const QUICK: [Mode, string, string][] = [['today', '運', '오늘의 운세'], ['newyear', '歲', '2027 신년운세'], ['match', '緣', '궁합'], ['dream', '夢', '꿈해몽'], ['tarot', '牌', '타로'], ['taegil', '日', '좋은 날 고르기']]
+const GRID: [Mode | 'tomorrow', string, string][] = [['newyear', '歲', '신년 운세'], ['today', '運', '오늘의 운세'], ['tomorrow', '明', '내일의 운세'], ['year', '月', '월별 운세'], ['tojeong', '卦', '토정비결'], ['match', '緣', '궁합'], ['solo', '命', '내 사주'], ['tarot', '牌', '타로']]
+function heroHtml(): string {
+  const pr = loadProfile()
+  if (!pr) {
+    return `<section class="hero0"><h2>내 사주를 등록하면<br>오늘의 운세가 바로 보여요</h2><p>생년월일과 태어난 시간만 있으면 돼요. 시간을 몰라도 괜찮아요.</p><button type="button" class="go" id="regme">내 사주 등록하기</button></section>`
+  }
+  try {
+    const r = resultOf(pr); const a = analyze(r)
+    const v = composeTodayKo(todayData(r, a, new Date()))
+    const d = new Date()
+    const days = ['일', '월', '화', '수', '목', '금', '토']
+    return `<section class="hero0 has"><p class="hd">${d.getMonth() + 1}월 ${d.getDate()}일 ${days[d.getDay()]}요일 · ${selectedName() === '나' ? '나의' : esc(selectedName()) + '님의'} 운세</p>
+      <div class="hs"><b>${v.score}</b><span>점</span></div><p class="hl">${esc(v.label)}</p><p class="hh">${esc(v.headline)}</p><p class="hdl">${esc(v.delta)}</p>
+      <div class="hbtn"><button type="button" class="ghostb" data-hero="tomorrow">다른 날 보기</button><button type="button" class="darkb" data-hero="today">자세히 보기</button></div></section>`
+  } catch { return '' }
+}
+function quickHtml(): string {
+  return `<div class="quick" role="list">${QUICK.map(([m, hj, n]) => `<button type="button" role="listitem" data-open="${m}"><i>${hj}</i>${n}</button>`).join('')}</div>`
+}
+function gridHtml(): string {
+  return `<div class="mgrid">${GRID.map(([m, hj, n]) => `<button type="button" data-open="${m}"><i>${hj}</i><span>${n}</span></button>`).join('')}</div>`
+}
+function menuHtml(): string {
+  return `<h3 class="sec">추천 메뉴</h3>${gridHtml()}
+  <h3 class="sec">카테고리</h3>
+  <div class="catrow" role="tablist" aria-label="분류">${KO_CATS.map((c) => `<button type="button" role="tab" class="cat ${c === homeCat ? 'on' : ''}" data-cat="${c}" aria-selected="${c === homeCat}">${c}</button>`).join('')}</div>
+  <ul class="feed" id="feed">${feedHtml()}</ul>`
+}
+function koHomeHtml(): string {
+  return `${heroHtml()}${quickHtml()}${bannerHtml()}${acctHtml()}
+  <h3 class="sec">바로 보기</h3>${gridHtml()}
+  <p class="morep"><button type="button" class="linkbtn" data-mode="menu">서비스 전체 보기 ›</button></p>`
+}
+function bindHome() {
+  document.getElementById('regme')?.addEventListener('click', openSelectSheet.bind(null))
+  document.querySelectorAll<HTMLElement>('[data-hero]').forEach((b) => b.addEventListener('click', () => { dayOffset = b.dataset.hero === 'tomorrow' ? 1 : 0; mode = 'today'; window.scrollTo(0, 0); render() }))
+  document.querySelectorAll<HTMLElement>('[data-open]').forEach((b) => b.addEventListener('click', () => {
+    const g = b.dataset.open as string
+    if (g === 'tomorrow') { dayOffset = 1; mode = 'today' } else { if (g === 'today') dayOffset = 0; mode = g as Mode }
+    window.scrollTo(0, 0); render()
+  }))
+}
+
+function homeHtml(): string { return lang === 'ko' ? koHomeHtml() : homeHtmlOld() }
+function homeHtmlOld(): string {
   const x = t()
   const news = x.newItems.map(([badge, title, desc, when, go]) => `<button type="button" class="newc" data-mode="${go}"><span class="badge">${badge}</span><b>${esc(title)}</b><span>${esc(desc)}</span><em>${esc(when)}</em></button>`).join('')
   const hot = x.hotItems.map(([name, price, go], i) => `<li><button type="button" data-mode="${go}"><span class="rk">${i + 1}</span><span class="nm">${esc(name)}</span><span class="pr ${/무료|Free/.test(price) ? 'free' : ''}">${esc(price)}</span></button></li>`).join('')
@@ -1764,12 +1817,12 @@ function render() {
   <header class="top">
     <svg class="mtn" viewBox="0 0 560 200" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><defs><filter id="wash" x="-5%" y="-10%" width="110%" height="120%"><feGaussianBlur stdDeviation="2.4"/></filter><filter id="rough" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="3" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="9"/><feGaussianBlur stdDeviation=".7"/></filter><linearGradient id="peak" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e1c19" stop-opacity=".95"/><stop offset=".7" stop-color="#1e1c19" stop-opacity=".35"/><stop offset="1" stop-color="#1e1c19" stop-opacity="0"/></linearGradient><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#ece5d2" stop-opacity="0"/><stop offset="1" stop-color="#ece5d2" stop-opacity="1"/></linearGradient></defs><path d="M0 128 L38 96 L70 110 L118 62 L160 104 L206 78 L250 116 L300 72 L352 112 L402 84 L452 118 L504 90 L560 110 V200 H0Z" fill="url(#peak)" opacity=".3" filter="url(#wash)"/><ellipse cx="190" cy="120" rx="230" ry="13" fill="#ece5d2" opacity=".8" filter="url(#wash)"/><path d="M0 156 L46 120 L92 142 L146 88 L206 146 L262 108 L334 156 L398 114 L458 150 L512 112 L560 138 V200 H0Z" fill="url(#peak)" opacity=".55" filter="url(#rough)"/><ellipse cx="400" cy="150" rx="210" ry="11" fill="#ece5d2" opacity=".75" filter="url(#wash)"/><path d="M0 184 L64 154 L126 174 L192 146 L262 180 L340 150 L424 180 L498 156 L560 176 V200 H0Z" fill="#1e1c19" opacity=".62" filter="url(#rough)"/><path d="M96 168 q3-16 7-4 q2-10 6 0 q-2 6-6 8z M470 170 q3-14 7-3 q3-9 6 1 q-3 6-7 7z" fill="#1e1c19" opacity=".7"/><rect width="560" height="200" fill="url(#fade)"/></svg><svg class="emblem ${mode === 'home' ? '' : 'sm'}" viewBox="0 0 80 80" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="40" cy="40" r="36"/><circle cx="40" cy="40" r="31" stroke-opacity=".45"/><path d="M52 40a14 14 0 1 1-14-14 11 11 0 0 0 14 14z" fill="currentColor" stroke="none"/><circle cx="52" cy="24" r="1.6" fill="currentColor" stroke="none"/><circle cx="24" cy="54" r="1.2" fill="currentColor" stroke="none"/></svg>
     <h1>${x.title}</h1>
-    ${mode === 'home' ? `<p class="sub">${esc(x.sub).replace(/\n/g, '<br>')}</p>` : ''}
+    ${mode === 'home' && !(lang === 'ko' && myProfile()) ? `<p class="sub">${esc(x.sub).replace(/\n/g, '<br>')}</p>` : ''}
     ${mode !== 'home' ? `<button class="homebtn" id="homebtn" type="button" aria-label="${lang === 'ko' ? '홈으로' : 'Home'}">🏠 ${lang === 'ko' ? '홈' : 'Home'}</button>` : ''}
     <button class="langbtn" id="lang" type="button">${lang === 'ko' ? 'EN' : '한국어'}</button>
   </header>
   ${selBarHtml()}
-  ${mode === 'home' ? homeHtml() : mode === 'detail' ? detailHtml() : koOnly() ? koOnlyHtml() : mode === 'face' ? faceHtml() : mode === 'hand' ? handHtml() : mode === 'legal' ? legalHtml() : mode === 'star' ? starHtml() : mode === 'free' ? '<section id="out"></section>' : mode === 'taegil' ? taegilHtml() : mode === 'name' ? nameHtml() : mode === 'tarot' ? tarotHtml() : mode === 'dream' ? dreamHtml() : mode === 'koname' ? konameHtml() : mode === 'shop' ? shopHtml() : (mode === 'today' || mode === 'ask' || mode === 'year' || mode === 'report' || mode === 'pick' || mode === 'exam' || mode === 'tojeong' || mode === 'gusung' || mode === 'mbti' || mode === 'astro' || mode === 'iching') && loadProfile() ? '<section id="out"></section>' : `<form id="form" novalidate>
+  ${mode === 'home' ? homeHtml() : mode === 'menu' ? menuHtml() : mode === 'detail' ? detailHtml() : koOnly() ? koOnlyHtml() : mode === 'face' ? faceHtml() : mode === 'hand' ? handHtml() : mode === 'legal' ? legalHtml() : mode === 'star' ? starHtml() : mode === 'free' ? '<section id="out"></section>' : mode === 'taegil' ? taegilHtml() : mode === 'name' ? nameHtml() : mode === 'tarot' ? tarotHtml() : mode === 'dream' ? dreamHtml() : mode === 'koname' ? konameHtml() : mode === 'shop' ? shopHtml() : (mode === 'today' || mode === 'ask' || mode === 'year' || mode === 'report' || mode === 'pick' || mode === 'exam' || mode === 'tojeong' || mode === 'gusung' || mode === 'mbti' || mode === 'astro' || mode === 'iching') && loadProfile() ? '<section id="out"></section>' : `<form id="form" novalidate>
     ${mode === 'invite' && invite ? `<section class="card promo"><img class="pimg" src="${art('dragon-hello')}" alt="" width="84" height="84"><div><h2>${esc(x.invT(invite.n))}</h2><p>${esc(x.invD)}</p></div></section>` : ''}
     ${guestAsk ? `<p class="whobar">${lang === 'ko' ? '친구 정보를 넣어 주세요. 이름을 적으면 이 기기에 저장해 두고 다음에 바로 고를 수 있어요.' : 'Enter your friend’s birth info. It is saved on this device so you can pick it next time.'} <button type="button" class="linkbtn" id="guestcancel">${lang === 'ko' ? '취소' : 'Cancel'}</button></p>` : ''}
     ${personForm('a', guestAsk ? (lang === 'ko' ? '친구' : 'Friend') : x.me)}
@@ -1798,7 +1851,7 @@ function bind() {
     document.querySelectorAll('.catrow .cat').forEach((e) => { const on = e === c; e.classList.toggle('on', on); e.setAttribute('aria-selected', String(on)) })
     const f = document.getElementById('feed'); if (f) { f.innerHTML = feedHtml(); bindFeed() }
   }))
-  acctBind(); bindBanner(); bindDetail()
+  acctBind(); bindBanner(); bindDetail(); bindHome()
   document.getElementById('selchg')?.addEventListener('click', openSelectSheet)
   document.getElementById('selchg2')?.addEventListener('click', openSelectSheet)
   app.querySelectorAll<HTMLFieldSetElement>('fieldset.person').forEach((fs) => {
@@ -1869,7 +1922,7 @@ function selectedName(): string {
 }
 const birthLine = (p: Profile) => `${p.y}.${String(p.m).padStart(2, '0')}.${String(p.d).padStart(2, '0')} (양력) ${p.unk ? '시간 모름' : `${String(p.hh).padStart(2, '0')}:${String(p.mm).padStart(2, '0')}`} · ${p.gender === 'M' ? '남성' : '여성'}`
 function selBarHtml(): string {
-  if (lang !== 'ko' || !(mode === 'home' || mode === 'detail' || PROFILE_MODES.includes(mode))) return ''
+  if (lang !== 'ko' || !(mode === 'home' || mode === 'menu' || mode === 'detail' || PROFILE_MODES.includes(mode))) return ''
   if (!myProfile() && !guestProfile) return ''
   return `<div class="selbar"><span class="sbl">사주정보</span><b class="sbn">${esc(selectedName())}</b><button type="button" class="sbtn" id="selchg">변경</button></div>`
 }
