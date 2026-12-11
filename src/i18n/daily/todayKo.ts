@@ -2,6 +2,7 @@
 import type { AxisKey, SlotKey, TodayData } from '../../myeongri/today'
 import type { Element } from '../../engine/types'
 import { ko } from './ko'
+import { HEAD2, BODY2, AXP, SLOTP } from './todayTone'
 import { SLOT2, MIDS, CHECK_T, CAUTION_T, EL_EXT, profileOf, reasonOf, slotTail } from './todayKo2'
 
 type Tier = 'hi' | 'mid' | 'lo'
@@ -91,11 +92,11 @@ const EL: Record<Element, { color: string; food: string[]; wear: string[]; num: 
 }
 
 export const LOADING_TIPS = [
-  '일진은 그날의 하늘과 땅을 나타내는 두 글자예요. 내 사주와 얼마나 어울리는지가 점수의 바탕이에요.',
-  '용신은 내 사주의 균형을 잡아 주는 기운이에요. 오늘 일진에 용신이 들어오면 점수가 올라가요.',
-  '충은 부딪힘, 합은 어우러짐이에요. 오늘 일진이 내 일지와 만나는지도 함께 봐요.',
-  '점수는 나의 앞뒤 한 달 흐름 안에서 오늘이 어디쯤인지 보여 줘요. 그래서 사람마다 달라요.',
-  '오전·오후·밤은 그 시간의 간지를 내 사주와 따로 맞춰 본 값이에요.',
+  '일진은 그날의 하늘과 땅을 나타내는 두 글자입니다. 내 일간과 어떤 관계인지가 점수의 바탕입니다.',
+  '같은 일진이라도 사주가 강한 사람과 약한 사람은 좋고 나쁨이 반대로 나올 수 있습니다.',
+  '충은 부딪힘, 합은 어우러짐입니다. 오늘 일진이 내 일지와 만나는지도 함께 봅니다.',
+  '점수는 나의 앞뒤 한 달 흐름 안에서 오늘이 어디쯤인지 보여 줍니다. 그래서 사람마다 다릅니다.',
+  '오전·오후·밤은 그 시간의 간지를 내 사주와 따로 맞춰 본 값입니다.',
 ]
 
 const scoreLabel = (s: number) => (s >= 84 ? '오늘은 최고의 날' : s >= 73 ? '아주 좋은 날' : s >= 62 ? '좋은 흐름' : s >= 52 ? '무난한 하루' : s >= 41 ? '차분하게 가는 날' : '쉬어 가는 날')
@@ -140,28 +141,28 @@ export function composeTodayKo(t: TodayData): TodayViewKo {
   const seed = t.base.seed
   const tt = tierOf(t.score)
   const ti = tt === 'hi' ? 0 : tt === 'mid' ? 1 : 2
-  const headline = HEAD[t.base.theme][ti]
+  const headline = HEAD2[t.base.theme as keyof typeof HEAD2][ti]
   const th = ko.theme[t.base.theme]
   const ev = t.base.event ? pick(ko.event[t.base.event], seed, 1) : ''
   const topN = AXIS_NAME[t.top]; const lowN = AXIS_NAME[t.low]
   const spread = t.axes[t.top] - t.axes[t.low]
-  const axisLine = spread < 8 ? '영역별로 큰 차이 없이 고르게 흘러가는 날이에요.' : `오늘은 ${eun(topN)} 가장 힘이 실리고, ${eun(lowN)} 조금 조심해서 다루면 좋아요.`
-  const intro = tt === 'lo' && LO_BODY[t.base.theme] ? pick(LO_BODY[t.base.theme], seed, 0) : pick(th.body, seed, 0)
-  const total = [intro, ev, pick(TOTAL_ADVICE[tt], seed, 3), axisLine].filter(Boolean).join(' ')
+  const axisLine = spread < 8 ? '영역별로 큰 차이 없이 고르게 흘러가는 날입니다.' : `오늘은 ${eun(topN)} 가장 힘이 실리고, ${eun(lowN)} 조금 조심해서 다루시는 편이 좋겠습니다.`
+  const intro = pick(BODY2[t.base.theme as keyof typeof BODY2][tt], seed, 0)
+  const total = [intro, ev, axisLine].filter(Boolean).join(' ')
   const sections = (['money', 'love', 'work', 'health', 'study'] as const).map((k, i) => {
     const s = t.axes[k]
     const a = AXT[k][tierOf(s)]
-    return { key: k, name: AXIS_NAME[k], score: s, text: `${pick(a.lead, seed, 10 + i)} ${pick(MIDS[k][tierOf(s)], seed, 15 + i)} ${pick(a.act, seed, 20 + i)}` }
+    return { key: k, name: AXIS_NAME[k], score: s, text: pick(AXP[k][tierOf(s)], seed, 10 + i) }
   })
-  const slots = t.slots.map((s, i) => ({ key: s.key, ...SLOT_NAME[s.key], score: s.score, text: `${pick(SLOT2[s.key][tierOf(s.score)], seed, 30 + i)} ${slotTail(t.who.dayStem, s.ganzi[0], seed, 60 + i, tierOf(s.score) === 'lo')}` }))
+  const slots = t.slots.map((s, i) => ({ key: s.key, ...SLOT_NAME[s.key], score: s.score, text: pick(SLOTP[s.key][tierOf(s.score)], seed, 30 + i) }))
   const mx = Math.max(...t.slots.map((s) => s.score)); const mn = Math.min(...t.slots.map((s) => s.score))
-  const bestLine = mx - mn < 7 ? '하루 내내 큰 기복 없이 비슷하게 흘러가요.' : pick([`하루 중 ${SLOT_NAME[t.bestSlot].name}(${SLOT_NAME[t.bestSlot].sub})에 가장 힘이 실려요. 중요한 일은 이때 해 보세요.`, `오늘은 ${SLOT_NAME[t.bestSlot].name}(${SLOT_NAME[t.bestSlot].sub})이 가장 좋아요. 약속과 연락은 이 시간으로 잡아 보세요.`, `${SLOT_NAME[t.bestSlot].name}(${SLOT_NAME[t.bestSlot].sub})에 기운이 올라와요. 미뤄 둔 일은 이때 시작하면 수월해요.`, `힘을 쓸 때는 ${SLOT_NAME[t.bestSlot].name}(${SLOT_NAME[t.bestSlot].sub})이에요. 나머지 시간은 무리하지 말고 아껴 두세요.`], seed, 77)
+  const bestLine = mx - mn < 7 ? '하루 내내 큰 기복 없이 비슷하게 흘러갑니다.' : pick([`하루 중 ${SLOT_NAME[t.bestSlot].name}(${SLOT_NAME[t.bestSlot].sub})에 가장 힘이 실립니다. 중요한 일은 이 시간에 처리해 보시기 바랍니다.`, `오늘은 ${SLOT_NAME[t.bestSlot].name}(${SLOT_NAME[t.bestSlot].sub})이 가장 좋습니다. 약속과 연락은 이 시간으로 잡으시는 편이 좋겠습니다.`, `${SLOT_NAME[t.bestSlot].name}(${SLOT_NAME[t.bestSlot].sub})에 기운이 올라옵니다. 미뤄 둔 일은 이때 시작하면 수월하겠습니다.`], seed, 77)
   const flow = t.flow.map((f, i) => ({ label: DNAME[i], date: md(f.date), score: f.score, today: f.offset === 0 }))
   const today = t.flow[2].score; const tom = t.flow[3].score
   const peak = [...t.flow].sort((p, q) => q.score - p.score)[0]
-  const trend = tom - today >= 8 ? '내일은 오늘보다 올라가는 흐름이에요. 오늘은 힘을 아끼고 내일을 준비해 보세요.' : today - tom >= 8 ? '내일은 오늘보다 내려가는 흐름이에요. 중요한 일은 오늘 마무리해 두세요.' : '내일도 오늘과 비슷한 흐름이에요.'
-  const flowLine = `${trend} 그제부터 모레까지 중 가장 좋은 날은 ${mdKo(peak.date)}이에요.`
-  const delta = t.deltaYesterday > 3 ? `어제보다 ${t.deltaYesterday}점 올랐어요` : t.deltaYesterday < -3 ? `어제보다 ${-t.deltaYesterday}점 내려갔어요` : '어제와 비슷해요'
+  const trend = tom - today >= 8 ? '내일은 오늘보다 올라가는 흐름입니다. 오늘은 힘을 아끼고 내일을 준비하시기 바랍니다.' : today - tom >= 8 ? '내일은 오늘보다 내려가는 흐름입니다. 중요한 일은 오늘 마무리해 두시기 바랍니다.' : '내일도 오늘과 비슷한 흐름입니다.'
+  const flowLine = `${trend} 그제부터 모레까지 중 가장 좋은 날은 ${mdKo(peak.date)}입니다.`
+  const delta = t.deltaYesterday > 3 ? `어제보다 ${t.deltaYesterday}점 올랐습니다` : t.deltaYesterday < -3 ? `어제보다 ${-t.deltaYesterday}점 내려갔습니다` : '어제와 비슷합니다'
   const e1 = t.base.lucky.element
   const E1 = EL[e1]; const X1 = EL_EXT[e1]
   const lucky = [
@@ -175,7 +176,7 @@ export function composeTodayKo(t: TodayData): TodayViewKo {
     { label: '힘이 실리는 시간', value: `${SLOT_NAME[t.bestSlot].name} ${SLOT_NAME[t.bestSlot].sub}` },
   ]
   const ck = t.top; const cn = t.low
-  const AXA = (k: Exclude<AxisKey, 'total'>) => AXT[k][tierOf(t.axes[k])].act
+  const AXA = (k: Exclude<AxisKey, 'total'>) => AXP[k][tierOf(t.axes[k])].map((x) => x.split(/(?<=[.])\s/).slice(-1)[0])
   const check = { title: CHECK_T[ck], text: pick(AXA(ck), seed, 50) }
   const caution = { title: CAUTION_T[cn], text: pick(AXA(cn), seed, 51) }
   const DOW = ['일', '월', '화', '수', '목', '금', '토']

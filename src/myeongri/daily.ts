@@ -7,6 +7,7 @@
  */
 import type { Element, SajuResult } from '../engine/types'
 import { STEM_INFO } from '../engine/constants'
+import { getTwelveMeteor } from '../engine/saju'
 import { GROUP_OF, roleOf, type Analysis, type Group, type Role } from './index'
 import { dayLuck, type Luck } from './timing'
 
@@ -53,6 +54,32 @@ export function hash(s: string): number {
 }
 export const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
+
+/**
+ * 점수를 내는 기준(2026-12 변경): 예전에는 "용신·희신이 들어오면 좋다"는 한 가지 잣대(용신 판정이 틀리면 점수 전체가 틀어짐)에 기댔다.
+ * 이제는 전통 일진 풀이처럼 세 가지를 따로 본 뒤 더한다.
+ *  ① 오늘 일진의 천간·지지가 내 일간에게 어떤 십성인가 — 내 사주가 강한지 약한지에 따라 좋고 나쁨이 갈린다
+ *  ② 오늘 지지가 내 일간에게 어떤 12운성인가 (장생·건록·제왕은 힘이 붙고, 병·사·절은 힘이 빠진다)
+ *  ③ 오늘 일진과 내 원국·대운·세운의 충·합·형 (궁위 가중치 포함, 기존 계산 그대로)
+ */
+export type Fav = 'strong' | 'weak' | 'mid'
+export const favSide = (a: Analysis): Fav => (a.strength.label === '신강' || a.strength.label === '극신강' ? 'strong' : a.strength.label === '신약' || a.strength.label === '극신약' ? 'weak' : 'mid')
+export const SIP_FAV: Record<Fav, Record<string, number>> = {
+  strong: { 비견: -0.8, 겁재: -1.0, 식신: 0.6, 상관: 0.2, 편재: 1.0, 정재: 1.2, 편관: 0.4, 정관: 0.8, 편인: -0.4, 정인: -0.6 },
+  weak: { 비견: 0.8, 겁재: 0.6, 식신: -0.2, 상관: -0.6, 편재: -0.6, 정재: -0.4, 편관: -1.0, 정관: -0.4, 편인: 1.0, 정인: 1.2 },
+  mid: { 비견: 0, 겁재: -0.4, 식신: 0.5, 상관: -0.2, 편재: 0.3, 정재: 0.6, 편관: -0.3, 정관: 0.6, 편인: 0, 정인: 0.5 },
+}
+export const UNS_FAV: Record<string, number> = { 長生: 0.8, 沐浴: -0.2, 冠帶: 0.6, 乾祿: 1.0, 帝旺: 0.8, 衰: -0.2, 病: -0.6, 死: -0.8, 墓: -0.4, 絶: -0.8, 胎: 0.2, 養: 0.4 }
+export function methodParts(a: Analysis, L: Luck) {
+  const side = favSide(a)
+  const stemStr = SIP_FAV[side][L.stemSipsin] ?? 0
+  const branchStr = SIP_FAV[side][L.branchSipsin] ?? 0
+  const uns = UNS_FAV[getTwelveMeteor(a.dayStem, L.ganzi[1])] ?? 0
+  const hits = L.hits.reduce((s, h) => s + h.effect, 0)
+  return { stemStr, branchStr, uns, hits, total: stemStr * 0.8 + branchStr * 1.2 + uns * 1.0 + hits }
+}
+const favOfGroup = (side: Fav, g: Group): number => (side === 'strong' ? (g === '비겁' || g === '인성' ? -1 : 1) : side === 'weak' ? (g === '비겁' || g === '인성' ? 1 : -1) : g === '비겁' ? 0 : 0.5)
+
 export interface Raw { total: number; cats: Record<CatKey, number>; luck: Luck }
 
 export function rawFor(r: SajuResult, a: Analysis, date: Date): Raw {
@@ -60,18 +87,21 @@ export function rawFor(r: SajuResult, a: Analysis, date: Date): Raw {
   const grp = (sip: string): Group => GROUP_OF[sip as keyof typeof GROUP_OF]
   const g1 = grp(L.stemSipsin)
   const g2 = grp(L.branchSipsin)
-  const w = (g: Group): number => (g1 === g ? SIGN[L.stemRole] * 0.8 : 0) + (g2 === g ? SIGN[L.branchRole] * 1.2 : 0)
+  const side = favSide(a)
+  const m = methodParts(a, L)
+  // 그 주제(십성 묶음)가 오늘 들어왔을 때, 내 사주에 이로운지(+) 부담인지(-)
+  const w = (g: Group): number => (g1 === g ? favOfGroup(side, g) * 1.3 * 0.8 : 0) + (g2 === g ? favOfGroup(side, g) * 1.3 * 1.2 : 0)
   const hitSum = (palaces: string[]) => L.hits.filter((h) => palaces.includes(h.palace)).reduce((s, h) => s + h.effect, 0)
   const loveGroup: Group = r.input.gender === 'M' ? '재성' : '관성'
-  const base = L.score * 0.5
+  const base = m.total * 0.5
   return {
     luck: L,
-    total: L.score,
+    total: m.total,
     cats: {
       love: base + w(loveGroup) + hitSum(['일주']) * 1.2 + (g1 === '식상' || g2 === '식상' ? 0.2 : 0),
       money: base + w('재성') + w('식상') * 0.4 + hitSum(['월주']) * 0.5,
       work: base + w('관성') + w('인성') * 0.4 + w('식상') * 0.3 + hitSum(['월주']) * 0.8,
-      health: base + hitSum(['일주', '시주']) * 0.8 + (SIGN[L.stemRole] + SIGN[L.branchRole]) * 0.25,
+      health: base + hitSum(['일주', '시주']) * 0.8 + (favOfGroup(side, g1) + favOfGroup(side, g2)) * 0.25 + m.uns * 0.6,
     },
   }
 }

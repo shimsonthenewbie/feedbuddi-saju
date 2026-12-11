@@ -7,7 +7,7 @@
  */
 import type { Element, SajuResult } from '../engine/types'
 import { GROUP_OF, type Analysis, type Group, type Role } from './index'
-import { dailyFortune, hash, iso, pct, rawFor, type DailyFortune } from './daily'
+import { dailyFortune, hash, iso, pct, rawFor, favSide, type DailyFortune } from './daily'
 import { hourLuck, type Luck } from './timing'
 
 export type AxisKey = 'total' | 'money' | 'love' | 'work' | 'health' | 'study'
@@ -56,9 +56,11 @@ export function todayData(r: SajuResult, a: Analysis, date: Date): TodayData {
   const studyOf = (x: (typeof raws)[number]) => {
     const L = x.luck
     const g1 = grp(L.stemSipsin); const g2 = grp(L.branchSipsin)
-    const w = (g: Group) => (g1 === g ? SIGN[L.stemRole] * 0.8 : 0) + (g2 === g ? SIGN[L.branchRole] * 1.2 : 0)
+    const sd = favSide(a)
+    const fv = (g: Group) => (sd === 'strong' ? (g === '비겁' || g === '인성' ? -1 : 1) : sd === 'weak' ? (g === '비겁' || g === '인성' ? 1 : -1) : g === '비겁' ? 0 : 0.5)
+    const w = (g: Group) => (g1 === g ? fv(g) * 1.3 * 0.8 : 0) + (g2 === g ? fv(g) * 1.3 * 1.2 : 0)
     const hit = L.hits.filter((h) => h.palace === '월주' || h.palace === '시주').reduce((s, h) => s + h.effect, 0)
-    return L.score * 0.5 + w('인성') * 1.0 + w('식상') * 0.3 + hit * 0.4
+    return x.total * 0.5 + w('인성') * 1.0 + w('식상') * 0.3 + hit * 0.4
   }
   const rawOf: Record<AxisKey, (x: (typeof raws)[number]) => number> = {
     total: (x) => x.total, money: (x) => x.cats.money, love: (x) => x.cats.love, work: (x) => x.cats.work, health: (x) => x.cats.health, study: studyOf,
