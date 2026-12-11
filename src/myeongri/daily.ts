@@ -86,7 +86,7 @@ const favOfGroup = (side: Fav, g: Group): number => (side === 'strong' ? (g === 
 
 export interface Raw { total: number; cats: Record<CatKey, number>; luck: Luck }
 
-export function rawFor(r: SajuResult, a: Analysis, date: Date): Raw {
+function rawForNew(r: SajuResult, a: Analysis, date: Date): Raw {
   const L = dayLuck(r, a, date)
   const grp = (sip: string): Group => GROUP_OF[sip as keyof typeof GROUP_OF]
   const g1 = grp(L.stemSipsin)
@@ -108,6 +108,41 @@ export function rawFor(r: SajuResult, a: Analysis, date: Date): Raw {
       health: base + hitSum(['일주', '시주']) * 0.8 + (favOfGroup(side, g1) + favOfGroup(side, g2)) * 0.25 + m.uns * 0.6,
     },
   }
+}
+
+function rawForOld(r: SajuResult, a: Analysis, date: Date): Raw {
+  const L = dayLuck(r, a, date)
+  const grp = (sip: string): Group => GROUP_OF[sip as keyof typeof GROUP_OF]
+  const g1 = grp(L.stemSipsin)
+  const g2 = grp(L.branchSipsin)
+  const w = (g: Group): number => (g1 === g ? SIGN[L.stemRole] * 0.8 : 0) + (g2 === g ? SIGN[L.branchRole] * 1.2 : 0)
+  const hitSum = (palaces: string[]) => L.hits.filter((h) => palaces.includes(h.palace)).reduce((s, h) => s + h.effect, 0)
+  const loveGroup: Group = r.input.gender === 'M' ? '재성' : '관성'
+  const base = L.score * 0.5
+  return {
+    luck: L,
+    total: L.score,
+    cats: {
+      love: base + w(loveGroup) + hitSum(['일주']) * 1.2 + (g1 === '식상' || g2 === '식상' ? 0.2 : 0),
+      money: base + w('재성') + w('식상') * 0.4 + hitSum(['월주']) * 0.5,
+      work: base + w('관성') + w('인성') * 0.4 + w('식상') * 0.3 + hitSum(['월주']) * 0.8,
+      health: base + hitSum(['일주', '시주']) * 0.8 + (SIGN[L.stemRole] + SIGN[L.branchRole]) * 0.25,
+    },
+  }
+}
+
+
+/** 계산 방식: 'new'(일진 십성+12운성+충합) / 'old'(용신 기준, 2026-12-10 이전 방식). 주소 뒤에 ?calc=old 를 붙이면 예전 방식으로 본다. */
+export type CalcMode = 'new' | 'old'
+export function calcMode(): CalcMode {
+  try {
+    const q = new URLSearchParams(location.search).get('calc')
+    if (q === 'old' || q === 'new') { localStorage.setItem('fb-saju-calc', q); return q }
+    return localStorage.getItem('fb-saju-calc') === 'old' ? 'old' : 'new'
+  } catch { return 'new' }
+}
+export function rawFor(r: SajuResult, a: Analysis, date: Date): Raw {
+  return calcMode() === 'old' ? rawForOld(r, a, date) : rawForNew(r, a, date)
 }
 
 export function pct(sorted: number[], v: number): number {
