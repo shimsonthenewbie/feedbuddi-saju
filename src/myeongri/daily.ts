@@ -75,7 +75,11 @@ export function methodParts(a: Analysis, L: Luck) {
   const stemStr = SIP_FAV[side][L.stemSipsin] ?? 0
   const branchStr = SIP_FAV[side][L.branchSipsin] ?? 0
   const uns = UNS_FAV[getTwelveMeteor(a.dayStem, L.ganzi[1])] ?? 0
-  const hits = L.hits.reduce((s, h) => s + h.effect, 0)
+  // 하루 운에서는 "오늘 지지가 내 일지(나 자신·배우자·건강 자리)와 어떻게 만나는가"가 가장 크게 체감된다.
+  // 일주에 닿는 충·합·해·원진·형은 다른 궁위보다 2.5배로 본다(계획이 틀어지고, 약속이 밀리고, 사소한 일이 자꾸 생기는 날은 대개 여기서 나온다).
+  const mine = L.hits.filter((h) => h.palace === '일주').reduce((s, h) => s + h.effect, 0)
+  const others = L.hits.filter((h) => h.palace !== '일주').reduce((s, h) => s + h.effect, 0)
+  const hits = others + mine * 2.5
   return { stemStr, branchStr, uns, hits, total: stemStr * 0.8 + branchStr * 1.2 + uns * 1.0 + hits }
 }
 const favOfGroup = (side: Fav, g: Group): number => (side === 'strong' ? (g === '비겁' || g === '인성' ? -1 : 1) : side === 'weak' ? (g === '비겁' || g === '인성' ? 1 : -1) : g === '비겁' ? 0 : 0.5)
