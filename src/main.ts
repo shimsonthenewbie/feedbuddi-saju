@@ -281,7 +281,7 @@ const T = {
 
 
 /* ───────── 저장된 프로필 (이 기기에만) ───────── */
-interface Profile { y: number; m: number; d: number; hh: number; mm: number; gender: 'M' | 'F'; unk: boolean; lat: number; lon: number; place: string; yj?: boolean }
+interface Profile { y: number; m: number; d: number; hh: number; mm: number; gender: 'M' | 'F'; unk: boolean; lat: number; lon: number; place: string; yj?: boolean; name?: string }
 const PKEY = 'fb-saju-profile'
 interface Friend { id: string; name: string; p: Profile; rel?: string }
 const FKEY = 'fb-saju-friends'
@@ -304,18 +304,20 @@ function rememberFriend(label: string, v: Profile, rel = '친구') {
 }
 function saveProfile(p: Person) {
   const i = p.result.input
-  const v: Profile = { y: i.year, m: i.month, d: i.day, hh: i.hour, mm: i.minute, gender: i.gender, unk: !!i.unknownTime, lat: i.latitude ?? SEOUL.lat, lon: i.longitude ?? SEOUL.lon, place: p.placeName, yj: i.jasiMethod === 'yajasi' }
+  const v: Profile = { y: i.year, m: i.month, d: i.day, hh: i.hour, mm: i.minute, gender: i.gender, unk: !!i.unknownTime, lat: i.latitude ?? SEOUL.lat, lon: i.longitude ?? SEOUL.lon, place: p.placeName, yj: i.jasiMethod === 'yajasi', ...(p.label && p.label !== t().me ? { name: p.label } : {}) }
   if (guestAsk) { guestProfile = v; guestAsk = false; rememberFriend(p.label, v, (document.querySelector('select[name=rel]') as HTMLSelectElement | null)?.value || '친구'); return } // 친구는 이 기기에만 저장한다(rememberFriend)
   try { localStorage.setItem(PKEY, JSON.stringify(v)) } catch { /* 저장 불가 환경 */ }
+  editMine = false
   memProfile = v
   void pushData({ profile: v })
 }
 // 친구 것 봐주기: 내 저장 정보는 그대로 두고 잠깐 다른 사람 정보로 본다
 let guestProfile: Profile | null = null
 let guestAsk = false
+let editMine = false // 내 정보 수정 중(저장된 값을 폼에 미리 채워 보여준다)
 let memProfile: Profile | null = null
 function loadProfile(): Profile | null {
-  if (guestAsk) return null
+  if (guestAsk || editMine) return null
   if (guestProfile) return guestProfile
   if (memProfile) return memProfile
   try { const raw = localStorage.getItem(PKEY); if (raw) memProfile = JSON.parse(raw) } catch { /* 무시 */ }
@@ -327,6 +329,19 @@ function clearProfile() {
   try { localStorage.removeItem(PKEY) } catch { /* 무시 */ }
 }
 
+function personOf(pr: Profile): Person {
+  return { label: selectedName(), placeName: pr.place, result: resultOf(pr) }
+}
+/** 궁합 화면: 내 쪽은 저장된 정보를 보여주고, 상대방만 입력받는다 */
+function matchSavedHtml(): string {
+  const pr = loadProfile()!
+  return `<form id="form" novalidate>
+    <section class="card pcard"><div class="pch"><b>${esc(selectedName())}</b><i>${guestProfile ? '선택한 사람' : '본인'}</i><button type="button" class="sbtn" id="selchg3">변경</button></div><p class="pcb">${esc(birthLine(pr))}</p>${miniChart(pr)}</section>
+    ${personForm('b', t().fav)}
+    <p class="err" id="err" role="alert"></p>
+    <button class="go" type="submit">${t().goMatch}</button>
+  </form><section id="out"></section>`
+}
 function resultOf(pr: Profile): SajuResult {
   return calculateSaju({ year: pr.y, month: pr.m, day: pr.d, hour: pr.hh, minute: pr.mm, gender: pr.gender, unknownTime: pr.unk, jasiMethod: pr.yj ? 'yajasi' : 'unified', latitude: pr.lat, longitude: pr.lon, timezone: tzlookup(pr.lat, pr.lon) })
 }
@@ -1096,10 +1111,11 @@ function detailHtml(): string {
     ${sv.who ? `<h3 class="sec2">이런 분께 좋아요</h3><p class="dwho">${esc(sv.who)}</p>` : ''}
     <p class="note">풀이 계산은 이 기기 안에서 해요. 결과는 참고용이에요.</p>
   </section>
-  <div class="dfix"><button type="button" class="go" id="dgo">${cur ? `${esc(selectedName())}님 ${free ? '무료로 ' : ''}보기` : (free ? '지금 무료로 보기' : '지금 보러 가기')}</button></div>`
+  <div class="dfix">${cur ? '<button type="button" class="linkbtn dalt" id="dother">다른 사람 사주로 보기</button>' : ''}<button type="button" class="go" id="dgo">${cur ? (selectedName() === '나' ? `내 사주 ${free ? '무료로 ' : ''}보기` : `${esc(selectedName())}님 ${free ? '무료로 ' : ''}보기`) : (free ? '지금 무료로 보기' : '지금 보러 가기')}</button></div>`
 }
 function startService(g: Mode) { mode = g; window.scrollTo(0, 0); render() }
 function bindDetail() {
+  document.getElementById('dother')?.addEventListener('click', () => { openSelectSheet() })
   const go = document.getElementById('dgo')
   if (go) go.onclick = () => {
     // 로그인이 가능하고 아직 로그인 전이면 먼저 권해 본다(로그인 없이도 계속할 수 있다)
@@ -1807,8 +1823,8 @@ function lockedHtml(kind: 'need-login' | 'need-pay'): string {
   return `<article class="card"><h2>${esc(ko ? (p?.nameKo ?? '') : mode)}</h2><p>${ko ? (kind === 'need-login' ? '로그인하면 볼 수 있어요.' : '전체 풀이는 결제 후 볼 수 있어요.') : (kind === 'need-login' ? 'Please sign in to view this.' : 'The full reading is available after purchase.')}</p></article>`
 }
 function render() {
-  if (mode === 'home') guestAsk = false
-  else if (!PROFILE_MODES.includes(mode)) guestAsk = false
+  if (mode === 'home') { guestAsk = false; editMine = false }
+  else if (!PROFILE_MODES.includes(mode) && !SELF_MODES.includes(mode)) { guestAsk = false; editMine = false }
   if (mode === 'newyear') { mode = 'year'; yearSel = Math.max(0, Math.min(1, 2027 - new Date().getFullYear())); yearAll = true; newYearMode = true } else if (mode !== 'year') newYearMode = false
   const x = t()
   document.documentElement.lang = lang
@@ -1822,10 +1838,11 @@ function render() {
     <button class="langbtn" id="lang" type="button">${lang === 'ko' ? 'EN' : '한국어'}</button>
   </header>
   ${selBarHtml()}
-  ${mode === 'home' ? homeHtml() : mode === 'menu' ? menuHtml() : mode === 'detail' ? detailHtml() : koOnly() ? koOnlyHtml() : mode === 'face' ? faceHtml() : mode === 'hand' ? handHtml() : mode === 'legal' ? legalHtml() : mode === 'star' ? starHtml() : mode === 'free' ? '<section id="out"></section>' : mode === 'taegil' ? taegilHtml() : mode === 'name' ? nameHtml() : mode === 'tarot' ? tarotHtml() : mode === 'dream' ? dreamHtml() : mode === 'koname' ? konameHtml() : mode === 'shop' ? shopHtml() : (mode === 'today' || mode === 'ask' || mode === 'year' || mode === 'report' || mode === 'pick' || mode === 'exam' || mode === 'tojeong' || mode === 'gusung' || mode === 'mbti' || mode === 'astro' || mode === 'iching') && loadProfile() ? '<section id="out"></section>' : `<form id="form" novalidate>
+  ${mode === 'home' ? homeHtml() : mode === 'menu' ? menuHtml() : mode === 'detail' ? detailHtml() : koOnly() ? koOnlyHtml() : mode === 'face' ? faceHtml() : mode === 'hand' ? handHtml() : mode === 'legal' ? legalHtml() : mode === 'star' ? starHtml() : mode === 'free' ? '<section id="out"></section>' : mode === 'taegil' ? taegilHtml() : mode === 'name' ? nameHtml() : mode === 'tarot' ? tarotHtml() : mode === 'dream' ? dreamHtml() : mode === 'koname' ? konameHtml() : mode === 'shop' ? shopHtml() : mode === 'solo' && loadProfile() ? '<section id="out"></section>' : mode === 'match' && loadProfile() && !guestAsk ? matchSavedHtml() : (mode === 'today' || mode === 'ask' || mode === 'year' || mode === 'report' || mode === 'pick' || mode === 'exam' || mode === 'tojeong' || mode === 'gusung' || mode === 'mbti' || mode === 'astro' || mode === 'iching') && loadProfile() ? '<section id="out"></section>' : `<form id="form" novalidate>
     ${mode === 'invite' && invite ? `<section class="card promo"><img class="pimg" src="${art('dragon-hello')}" alt="" width="84" height="84"><div><h2>${esc(x.invT(invite.n))}</h2><p>${esc(x.invD)}</p></div></section>` : ''}
     ${guestAsk ? `<p class="whobar">${lang === 'ko' ? '친구 정보를 넣어 주세요. 이름을 적으면 이 기기에 저장해 두고 다음에 바로 고를 수 있어요.' : 'Enter your friend’s birth info. It is saved on this device so you can pick it next time.'} <button type="button" class="linkbtn" id="guestcancel">${lang === 'ko' ? '취소' : 'Cancel'}</button></p>` : ''}
-    ${personForm('a', guestAsk ? (lang === 'ko' ? '친구' : 'Friend') : x.me)}
+    ${editMine ? `<p class="whobar">내 정보를 고쳐 주세요. 저장하면 바로 반영돼요. <button type="button" class="linkbtn" id="editcancel">취소</button></p>` : ''}
+    ${mode === 'match' && !guestAsk && !editMine && loadProfile() ? '' : personForm('a', guestAsk ? (lang === 'ko' ? '친구' : 'Friend') : x.me)}
     ${mode === 'match' ? personForm('b', x.fav) : ''}
     <p class="err" id="err" role="alert"></p>
     <button class="go" type="submit">${mode === 'solo' ? x.go : mode === 'today' || mode === 'ask' || mode === 'year' || mode === 'report' || mode === 'pick' || mode === 'exam' || mode === 'tojeong' || mode === 'gusung' || mode === 'mbti' || mode === 'astro' || mode === 'iching' ? x.todayGo : mode === 'invite' ? x.invGo : x.goMatch}</button>
@@ -1854,6 +1871,7 @@ function bind() {
   acctBind(); bindBanner(); bindDetail(); bindHome()
   document.getElementById('selchg')?.addEventListener('click', openSelectSheet)
   document.getElementById('selchg2')?.addEventListener('click', openSelectSheet)
+  document.getElementById('selchg3')?.addEventListener('click', openSelectSheet)
   app.querySelectorAll<HTMLFieldSetElement>('fieldset.person').forEach((fs) => {
     const id = fs.dataset.p as 'a' | 'b'
     const input = fs.querySelector<HTMLInputElement>('input[name=city]')!
@@ -1882,6 +1900,7 @@ function bind() {
   ;['facecam', 'facealb'].forEach((id) => document.getElementById(id)?.addEventListener('change', (e) => { const f = (e.target as HTMLInputElement).files?.[0]; if (f) void onFacePick(f) }))
   document.getElementById('facepair')?.addEventListener('change', (e) => { const f = (e.target as HTMLInputElement).files?.[0]; if (f) void onFacePair(f); (e.target as HTMLInputElement).value = '' })
   bindDT(app); bindCity('f'); bindCity('s')
+  if (editMine && myProfile()) prefillMine(myProfile()!)
   ;(['funk', 'sunk'] as const).forEach((n) => {
     const c = document.querySelector<HTMLInputElement>(`input[name=${n}]`)
     if (c) { const f = () => setDT(c.closest('form')!, c.checked); c.onchange = f; f() }
@@ -1889,6 +1908,7 @@ function bind() {
   document.getElementById('freeform')?.addEventListener('submit', onFreeSubmit)
   document.getElementById('starform')?.addEventListener('submit', onStarSubmit)
   if (mode === 'free') showFree()
+  if (mode === 'solo' && loadProfile()) showResult([personOf(loadProfile()!)])
   if (mode === 'today' && loadProfile()) showToday()
   if (mode === 'year' && loadProfile()) showYear()
   if (mode === 'report' && loadProfile()) showReport()
@@ -1909,6 +1929,7 @@ function bind() {
   if (acc !== 'open') { const o = document.getElementById('out'); if (o) o.innerHTML = lockedHtml(acc); return }
   whoBar()
 }
+const SELF_MODES = ['solo'] // 저장된 내 사주가 있으면 폼 없이 바로 결과를 보여주는 화면
 const PROFILE_MODES = ['today', 'ask', 'year', 'report', 'pick', 'exam', 'tojeong', 'gusung', 'mbti', 'astro', 'iching']
 
 /* ───────── 사주 선택 (점신식): 맨 위에 "사주정보 [이름] [변경]"을 항상 보여준다 ───────── */
@@ -1917,12 +1938,12 @@ function myProfile(): Profile | null {
   return memProfile
 }
 function selectedName(): string {
-  if (!guestProfile) return '나'
+  if (!guestProfile) return myProfile()?.name || '나'
   return loadFriends().find((f) => sameProfile(f.p, guestProfile!))?.name ?? '친구'
 }
 const birthLine = (p: Profile) => `${p.y}.${String(p.m).padStart(2, '0')}.${String(p.d).padStart(2, '0')} (양력) ${p.unk ? '시간 모름' : `${String(p.hh).padStart(2, '0')}:${String(p.mm).padStart(2, '0')}`} · ${p.gender === 'M' ? '남성' : '여성'}`
 function selBarHtml(): string {
-  if (lang !== 'ko' || !(mode === 'home' || mode === 'menu' || mode === 'detail' || PROFILE_MODES.includes(mode))) return ''
+  if (lang !== 'ko' || !(mode === 'home' || mode === 'menu' || mode === 'detail' || PROFILE_MODES.includes(mode) || SELF_MODES.includes(mode))) return ''
   if (!myProfile() && !guestProfile) return ''
   return `<div class="selbar"><span class="sbl">사주정보</span><b class="sbn">${esc(selectedName())}</b><button type="button" class="sbtn" id="selchg">변경</button></div>`
 }
@@ -1939,7 +1960,7 @@ function miniChart(p: Profile): string {
 function openSelectSheet() {
   const me = myProfile()
   type Row = { id: string; name: string; rel: string; p: Profile }
-  const rows = (): Row[] => [...(me ? [{ id: 'me', name: '나', rel: '본인', p: me }] : []), ...loadFriends().map((f) => ({ id: f.id, name: f.name, rel: f.rel || '친구', p: f.p }))]
+  const rows = (): Row[] => [...(me ? [{ id: 'me', name: me.name || '나', rel: '본인', p: me }] : []), ...loadFriends().map((f) => ({ id: f.id, name: f.name, rel: f.rel || '친구', p: f.p }))]
   let tab = '전체'
   let pick = guestProfile ? (loadFriends().find((f) => sameProfile(f.p, guestProfile!))?.id ?? 'me') : 'me'
   document.getElementById('selsheet')?.remove()
@@ -1951,7 +1972,7 @@ function openSelectSheet() {
     const list = all.filter((r) => tab === '전체' || (tab === '기타' ? !['가족', '친구', '회사', '본인'].includes(r.rel) : r.rel === tab))
     root.querySelector('.sheet')!.innerHTML = `<div class="shhead"><button type="button" class="shx" id="shx" aria-label="닫기">✕</button><b>사주 선택</b><button type="button" class="linkbtn" id="shadd">추가하기 +</button></div>
     <div class="shtabs" role="tablist">${tabs.map((t) => `<button type="button" role="tab" class="shtab${t === tab ? ' on' : ''}" data-tab="${t}" aria-selected="${t === tab}">${t} ${cnt(t)}</button>`).join('')}</div>
-    <ul class="shlist">${list.length ? list.map((r) => `<li><button type="button" class="shrow${r.id === pick ? ' on' : ''}" data-id="${r.id}" role="radio" aria-checked="${r.id === pick}"><span class="shn"><b>${esc(r.name)}</b>${r.id === 'me' ? '<i>본인</i>' : `<i>${esc(r.rel)}</i>`}<small>${esc(birthLine(r.p))}</small></span><span class="shrd" aria-hidden="true"></span></button>${r.id === 'me' ? '' : `<button type="button" class="shdel" data-del="${r.id}" aria-label="${esc(r.name)} 삭제">삭제</button>`}</li>`).join('') : '<li class="note">이 분류에 저장된 사람이 없어요. 위의 "추가하기"로 넣어 보세요.</li>'}</ul>
+    <ul class="shlist">${list.length ? list.map((r) => `<li><button type="button" class="shrow${r.id === pick ? ' on' : ''}" data-id="${r.id}" role="radio" aria-checked="${r.id === pick}"><span class="shn"><b>${esc(r.name)}</b>${r.id === 'me' ? '<i>본인</i>' : `<i>${esc(r.rel)}</i>`}<small>${esc(birthLine(r.p))}</small></span><span class="shrd" aria-hidden="true"></span></button>${r.id === 'me' ? '<button type="button" class="shdel" data-edit="me" aria-label="내 정보 수정">수정</button>' : `<button type="button" class="shdel" data-del="${r.id}" aria-label="${esc(r.name)} 삭제">삭제</button>`}</li>`).join('') : '<li class="note">이 분류에 저장된 사람이 없어요. 위의 "추가하기"로 넣어 보세요.</li>'}</ul>
     <p class="note">저장한 사람은 이 기기에만 저장돼요(로그인해서 계정 저장에 동의하면 계정에도 저장돼요).</p>
     <button type="button" class="go" id="shok">선택 완료</button>`
     root.querySelector('#shx')!.addEventListener('click', () => root.remove())
@@ -1964,7 +1985,8 @@ function openSelectSheet() {
       if (pick === b.dataset.del) pick = 'me'
       draw()
     }))
-    root.querySelector('#shadd')!.addEventListener('click', () => { root.remove(); guestProfile = null; guestAsk = true; if (!PROFILE_MODES.includes(mode)) mode = 'today'; window.scrollTo(0, 0); render() })
+    root.querySelector('[data-edit=me]')?.addEventListener('click', () => { root.remove(); guestProfile = null; guestAsk = false; editMine = true; if (!PROFILE_MODES.includes(mode) && !SELF_MODES.includes(mode)) mode = 'solo'; window.scrollTo(0, 0); render() })
+    root.querySelector('#shadd')!.addEventListener('click', () => { root.remove(); guestProfile = null; editMine = false; guestAsk = true; if (!PROFILE_MODES.includes(mode) && !SELF_MODES.includes(mode)) mode = 'solo'; window.scrollTo(0, 0); render() })
     root.querySelector('#shok')!.addEventListener('click', () => {
       guestProfile = pick === 'me' ? null : (loadFriends().find((f) => f.id === pick)?.p ?? null)
       dayOffset = 0; root.remove(); render()
@@ -1974,8 +1996,24 @@ function openSelectSheet() {
   draw()
 }
 
+/** 내 정보 수정: 저장해 둔 값을 입력칸에 미리 채운다 */
+function prefillMine(pr: Profile) {
+  const fs = app.querySelector<HTMLFieldSetElement>('fieldset[data-p=a]'); if (!fs) return
+  const ev = (el: Element) => el.dispatchEvent(new Event('change', { bubbles: true }))
+  const nm = fs.querySelector<HTMLInputElement>('input[name=nm]'); if (nm && pr.name) nm.value = pr.name
+  const setSel = (box: Element | null, k: string, v: number) => { const el = box?.querySelector<HTMLSelectElement>(`select[data-k=${k}]`); if (el) { el.value = String(v); ev(el) } }
+  const dbox = fs.querySelector('.dsel[data-dt=date]'), tbox = fs.querySelector('.dsel[data-dt=time]')
+  setSel(dbox, 'y', pr.y); setSel(dbox, 'm', pr.m); setSel(dbox, 'd', pr.d)
+  const unk = fs.querySelector<HTMLInputElement>('input[name=unk]')!
+  if (pr.unk) { unk.checked = true; ev(unk) } else { setSel(tbox, 'h', pr.hh); setSel(tbox, 'mi', pr.mm) }
+  const yj = fs.querySelector<HTMLInputElement>('[data-yj]'); if (yj && pr.yj) yj.checked = true
+  const g = fs.querySelector<HTMLInputElement>(`input[name=g-a][value=${pr.gender}]`); if (g) g.checked = true
+  const city = fs.querySelector<HTMLInputElement>('input[name=city]')
+  if (city && pr.place) { city.value = pr.place; const c = findCity(pr.place); if (c) cityState.a = c; city.dispatchEvent(new Event('input', { bubbles: true })) }
+}
 function whoBar() {
   document.getElementById('guestcancel')?.addEventListener('click', () => { guestAsk = false; render() })
+  document.getElementById('editcancel')?.addEventListener('click', () => { editMine = false; render() })
 }
 
 function readPerson(id: 'a' | 'b', label: string): Person | string {
@@ -2010,9 +2048,11 @@ function onSubmit(e: Event) {
   const err = document.getElementById('err')!
   err.textContent = ''
   const people: Person[] = []
-  const a = readPerson('a', x.me)
+  const useSaved = mode === 'match' && !guestAsk && !editMine && !!loadProfile() // 궁합: 내 쪽은 저장된 내 정보로 자동 입력
+  const a = useSaved ? personOf(loadProfile()!) : readPerson('a', x.me)
   if (typeof a === 'string') { err.textContent = a; return }
   people.push(a)
+  if (mode === 'solo' && (guestAsk || editMine || !loadProfile())) { saveProfile(a); dayOffset = 0; render(); return }
   if (mode === 'today' || mode === 'ask' || mode === 'year' || mode === 'report' || mode === 'pick' || mode === 'exam' || mode === 'tojeong' || mode === 'gusung' || mode === 'mbti' || mode === 'astro' || mode === 'iching') {
     saveProfile(a)
     dayOffset = 0

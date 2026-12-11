@@ -886,3 +886,6 @@ details.learn .mrow{padding:10px 0}
 .mgrid i{font-style:normal;display:grid;place-items:center;width:56px;height:56px;border-radius:18px;background:var(--card);border:1px solid var(--line);font:700 26px var(--serif);color:var(--gold)}
 .mgrid span{font-size:12.5px;line-height:1.25;text-align:center;word-break:keep-all}
 .morep{text-align:center;margin:6px 0 14px}
+
+/* 서비스 상세: 다른 사람으로 보기 */
+.dfix .dalt{display:block;margin:0 auto 8px;font-size:.92rem;text-decoration:underline;text-underline-offset:3px}
