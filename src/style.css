@@ -988,3 +988,10 @@ input[type=text],select,textarea{background:#fffaf0;border:2px solid var(--wd2);
 .pfb button{flex:1;padding:10px 0;font:700 15px var(--sans);cursor:pointer;border-radius:12px;border:2px solid var(--wd2);background:linear-gradient(180deg,#fff7e0,var(--hj2));color:var(--wd);box-shadow:0 3px 0 var(--wd2)}
 .pfb button.on{background:linear-gradient(180deg,#d8553c,var(--jh));color:#fff3d6;border-color:var(--wd);box-shadow:0 3px 0 var(--wd)}
 .pfb button:active{transform:translateY(3px);box-shadow:none}
+
+/* 지나온 해 카드: 시기별 풀이 */
+.pyh{margin:14px 0 6px;font-size:14px;font-weight:800;color:var(--wd,#4b2f1c)}
+.pm{border-left:3px solid var(--dg,#d9a93e);padding:2px 0 2px 10px;margin:8px 0}
+.pm>b{font-size:14px}
+.pm .dbody{margin:3px 0}
+.pm .adv{color:var(--mute)}

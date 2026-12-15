@@ -12,6 +12,7 @@ import tzlookup from '@photostructure/tz-lookup'
 import { buildPrompt, chartText, type Lang, type Person } from './prompt'
 import { readDreamFree } from './i18n/dreamfree'
 import { pastMarkers } from './myeongri/now'
+import { pastYearRead, usualMonths } from './myeongri/pastPlain'
 import { analyze, analysisText, GROUP_OF, mainStemOf, sipsinOf } from './myeongri'
 import { luckAt } from './myeongri/timing'
 import { freeCards, freePool } from './i18n/free'
@@ -723,17 +724,23 @@ function showPast() {
   try { fb = JSON.parse(localStorage.getItem(key) || '{}') } catch { /* 무시 */ }
   const list = pastMarkers(r, an, new Date(), 6).filter((m) => m.themes.length || m.turning).sort((a, b) => Number(b.turning) - Number(a.turning) || b.weight - a.weight).slice(0, 7)
   const card = (m: (typeof list)[number]) => {
-    const th = [...m.themes].sort((p, q) => q.weight - p.weight).slice(0, 3)
+    const rd = pastYearRead(r, an, m.year)
+    const th = [...m.themes].sort((p, q) => q.weight - p.weight).slice(0, 2)
     const st = fb[m.year]
-    return `<article class="rcard ym k-mid" data-yr="${m.year}"><div class="yh"><b>${m.year}년 무렵</b><span>만 ${m.age}세 · ${esc(m.ganzi)}년</span></div>
-    ${m.turning ? '<p class="dbody"><b>10년 단위 흐름이 바뀐 해입니다.</b> 생활의 무게중심과 역할이 움직이기 시작했을 수 있습니다.</p>' : ''}
-    ${th.length ? `<p class="dbody">이 무렵 이런 일이 있었을 수 있습니다.</p><ul class="dpts">${th.map((x) => `<li>${esc(x.text)}</li>`).join('')}</ul>` : ''}
-    <details class="learn"><summary>이렇게 짚었습니다</summary><p class="meta">${m.turning ? '대운이 바뀌는 해 · ' : ''}${esc(th.map((x) => x.basis).join(' / ') || '해의 간지와 내 사주의 관계')}</p></details>
-    <p class="dbody"><b>이 무렵, 맞나요?</b></p>
+    const ask = rd.months.length ? `${rd.areas.join(', ') || '생활'} 쪽으로 힘들거나 달라진 일이 있었나요?` : '이 무렵, 맞나요?'
+    return `<article class="rcard ym k-mid" data-yr="${m.year}"><div class="yh"><b>${m.year}년 무렵</b><span>만 ${m.age}세</span></div>
+    <p class="dbody"><b>${esc(rd.headline)}</b></p>
+    ${m.turning ? '<p class="dbody">이 해부터 10년 단위의 큰 흐름이 바뀌어, 생활의 무게중심과 맡은 역할이 달라지기 시작했을 수 있습니다.</p>' : ''}
+    ${rd.months.length ? `<h3 class="pyh">특히 흔들렸을 시기</h3>${rd.months.map((x) => `<div class="pm"><b>${esc(x.when)}</b><p class="dbody">${esc(x.text)}</p><p class="dbody adv">${esc(x.advice)}</p></div>`).join('')}` : ''}
+    ${th.length ? `<h3 class="pyh">이 해에 겹친 주제</h3><ul class="dpts">${th.map((x) => `<li>${esc(x.text)}</li>`).join('')}</ul>` : ''}
+    <details class="learn"><summary>계산 근거 보기</summary><p class="meta">${esc(m.turning ? '대운이 바뀌는 해 · ' : '')}${esc(m.ganzi)}년 · ${esc(th.map((x) => x.basis).join(' / '))}</p>${rd.months.map((x) => `<p class="meta">${esc(x.when)} — ${esc(x.basis)}</p>`).join('')}</details>
+    <p class="dbody"><b>${esc(ask)}</b></p>
     <div class="pfb"><button type="button" class="${st === 'y' ? 'on' : ''}" data-fb="y">맞아요</button><button type="button" class="${st === 'n' ? 'on' : ''}" data-fb="n">조금 달라요</button></div></article>`
   }
+  const um = usualMonths(r, an)
+  const usualLine = um.whens.length ? `<p class="dbody"><b>해마다 되풀이되는 시기</b><br>${esc(selectedName() === '나' ? '내' : selectedName() + '님')} 사주는 해마다 ${esc(um.whens.join(', '))} 무렵에 ${esc(um.areas.join(', ') || '생활')} 쪽이 예민해지기 쉬운 편입니다. 아래 해별 풀이에는 이 시기가 아니라, 그해에 평소보다 더 흔들린 시기만 올렸습니다.</p>` : ''
   const tally = () => { const v = Object.values(fb); return v.length ? `${v.length}개 중 ${v.filter((x) => x === 'y').length}개가 맞았다고 답하셨습니다.` : '각 해마다 맞았는지 눌러 주세요. 이 기기에만 기록됩니다.' }
-  out.innerHTML = `<article class="card yr"><h2>지나온 해 짚어 보기</h2><p class="dbody">${esc(selectedName() === '나' ? '내' : selectedName() + '님')} 사주에서 일이 몰렸을 가능성이 큰 해를 골랐습니다. 이미 지나온 시간이라 직접 맞춰 볼 수 있습니다.</p><p class="meta" id="pasttally">${tally()}</p></article>
+  out.innerHTML = `<article class="card yr"><h2>지나온 해 짚어 보기</h2><p class="dbody">${esc(selectedName() === '나' ? '내' : selectedName() + '님')} 사주에서 일이 몰렸을 가능성이 큰 해를 골랐습니다. 이미 지나온 시간이라 직접 맞춰 볼 수 있습니다.</p>${usualLine}<p class="meta" id="pasttally">${tally()}</p></article>
   ${list.length ? list.map(card).join('') : '<article class="card"><p class="dbody">뚜렷하게 짚을 해가 많지 않습니다. 태어난 시간을 넣으면 더 자세히 볼 수 있습니다.</p></article>'}
   <article class="card"><p class="note">사주로 어림해 본 참고용 풀이이며, 일어난 일을 확정하지 않습니다. 맞지 않는 해도 자연스럽습니다.</p></article>`
   out.querySelectorAll<HTMLElement>('[data-yr]').forEach((c) => c.querySelectorAll<HTMLButtonElement>('[data-fb]').forEach((b) => b.addEventListener('click', () => {
