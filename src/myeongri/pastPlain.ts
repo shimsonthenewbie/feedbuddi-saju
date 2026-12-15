@@ -5,7 +5,7 @@
  * 주의: 어떤 사주는 특정 달이 "해마다" 부담스럽게 계산된다(원국 글자와 그 달의 글자가 늘 부딪히는 경우).
  * 그런 달을 매년 "이 해에 특히 흔들렸다"고 하면 틀린 말이 되므로,
  *  - 해마다 반복되는 달은 따로 한 번만 알려 주고(usual),
- *  - 해별 카드에는 그해가 평소보다 더 나빴던 달만 올린다.
+ *  - 해별 카드에는 그해에 평소보다 변화가 컸던 달만 올린다.
  */
 import type { SajuResult } from '../engine/types'
 import type { Analysis } from './index'
@@ -49,11 +49,11 @@ const AREA: Record<string, { short: string; advice: string }> = {
 const TOPIC: Record<string, string> = { 년주: '집안 분위기', 월주: '부모·형제나 직장', 일주: '가까운 사람', 시주: '앞날 계획', 대운: '생활 전반', 세운: '생활 전반' }
 
 function kindClause(kind: string): string {
-  if (kind.startsWith('천극지충')) return '크게 뒤바뀌기 쉬운 시기'
-  if (kind.startsWith('충')) return '갈등이나 변화가 겉으로 드러나기 쉬운 시기'
-  if (kind.startsWith('형')) return '마음이 불편하게 쌓이기 쉬운 시기'
-  if (kind.startsWith('복음')) return '지난 일과 같은 주제가 되풀이되기 쉬운 시기'
-  return '서운함이나 오해가 쌓이기 쉬운 시기'
+  if (kind.startsWith('천극지충')) return '환경이 크게 바뀌기 쉬운 시기'
+  if (kind.startsWith('충')) return '변화가 눈에 띄게 찾아오기 쉬운 시기'
+  if (kind.startsWith('형')) return '신경 쓸 일이 늘어나기 쉬운 시기'
+  if (kind.startsWith('복음')) return '예전과 비슷한 일이 반복되기 쉬운 시기'
+  return '오해나 서운함이 생기기 쉬운 시기'
 }
 
 const part = (d: number) => (d <= 10 ? '초' : d <= 20 ? '중순' : '말')
@@ -136,8 +136,8 @@ export function pastYearRead(r: SajuResult, a: Analysis, year: number): PastYear
   const where = uniq.join(', ')
 
   let headline: string
-  if (months.length && yl.score >= 1) headline = `전체 흐름은 좋은 편이지만, ${where || '생활'} 쪽은 평소보다 더 흔들렸을 수 있는 해입니다.`
-  else if (months.length) headline = `${where || '생활'} 쪽이 평소보다 더 흔들렸을 수 있는 해입니다.`
+  if (months.length && yl.score >= 1) headline = `전체 흐름은 좋은 편이지만, ${where || '생활'} 쪽에서는 평소보다 변화가 많았을 수 있는 해입니다.`
+  else if (months.length) headline = `${where || '생활'} 쪽에서 평소보다 변화가 많았을 수 있는 해입니다.`
   else if (yl.score >= 1) headline = '전반적으로 풀리는 흐름이었을 수 있는 해입니다.'
   else headline = '평소와 크게 달라지는 신호는 약한 해입니다.'
 

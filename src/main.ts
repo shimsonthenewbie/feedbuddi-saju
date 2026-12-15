@@ -730,15 +730,15 @@ function showPast() {
     const ask = rd.months.length ? `${rd.areas.join(', ') || '생활'} 쪽으로 힘들거나 달라진 일이 있었나요?` : '이 무렵, 맞나요?'
     return `<article class="rcard ym k-mid" data-yr="${m.year}"><div class="yh"><b>${m.year}년 무렵</b><span>만 ${m.age}세</span></div>
     <p class="dbody"><b>${esc(rd.headline)}</b></p>
-    ${m.turning ? '<p class="dbody">이 해부터 10년 단위의 큰 흐름이 바뀌어, 생활의 무게중심과 맡은 역할이 달라지기 시작했을 수 있습니다.</p>' : ''}
-    ${rd.months.length ? `<h3 class="pyh">특히 흔들렸을 시기</h3>${rd.months.map((x) => `<div class="pm"><b>${esc(x.when)}</b><p class="dbody">${esc(x.text)}</p><p class="dbody adv">${esc(x.advice)}</p></div>`).join('')}` : ''}
-    ${th.length ? `<h3 class="pyh">이 해에 겹친 주제</h3><ul class="dpts">${th.map((x) => `<li>${esc(x.text)}</li>`).join('')}</ul>` : ''}
+    ${m.turning ? '<p class="dbody"><b>이 무렵부터 하던 일의 방식이나 사는 자리, 맡은 역할이 바뀌기 시작했을 수 있습니다.</b> 10년 단위의 큰 흐름이 넘어가는 해입니다.</p>' : ''}
+    ${rd.months.length ? `<h3 class="pyh">변화가 컸을 시기</h3>${rd.months.map((x) => `<div class="pm"><b>${esc(x.when)}</b><p class="dbody">${esc(x.text)}</p><p class="dbody adv">${esc(x.advice)}</p></div>`).join('')}` : ''}
+    ${th.length ? `<h3 class="pyh">이 해의 주요 흐름</h3><ul class="dpts">${th.map((x) => `<li>${esc(x.text)}</li>`).join('')}</ul>` : ''}
     <details class="learn"><summary>계산 근거 보기</summary><p class="meta">${esc(m.turning ? '대운이 바뀌는 해 · ' : '')}${esc(m.ganzi)}년 · ${esc(th.map((x) => x.basis).join(' / '))}</p>${rd.months.map((x) => `<p class="meta">${esc(x.when)} — ${esc(x.basis)}</p>`).join('')}</details>
     <p class="dbody"><b>${esc(ask)}</b></p>
     <div class="pfb"><button type="button" class="${st === 'y' ? 'on' : ''}" data-fb="y">맞아요</button><button type="button" class="${st === 'n' ? 'on' : ''}" data-fb="n">조금 달라요</button></div></article>`
   }
   const um = usualMonths(r, an)
-  const usualLine = um.whens.length ? `<p class="dbody"><b>해마다 되풀이되는 시기</b><br>${esc(selectedName() === '나' ? '내' : selectedName() + '님')} 사주는 해마다 ${esc(um.whens.join(', '))} 무렵에 ${esc(um.areas.join(', ') || '생활')} 쪽이 예민해지기 쉬운 편입니다. 아래 해별 풀이에는 이 시기가 아니라, 그해에 평소보다 더 흔들린 시기만 올렸습니다.</p>` : ''
+  const usualLine = um.whens.length ? `<p class="dbody"><b>해마다 되풀이되는 시기</b><br>${esc(selectedName() === '나' ? '내' : selectedName() + '님')} 사주는 해마다 ${esc(um.whens.join(', '))} 무렵에 ${esc(um.areas.join(', ') || '생활')} 쪽으로 신경 쓸 일이 늘어나는 편입니다. 아래 해별 풀이에는 이 시기를 빼고, 그해에 유난히 변화가 컸던 시기만 올렸습니다.</p>` : ''
   const tally = () => { const v = Object.values(fb); return v.length ? `${v.length}개 중 ${v.filter((x) => x === 'y').length}개가 맞았다고 답하셨습니다.` : '각 해마다 맞았는지 눌러 주세요. 이 기기에만 기록됩니다.' }
   out.innerHTML = `<article class="card yr"><h2>지나온 해 짚어 보기</h2><p class="dbody">${esc(selectedName() === '나' ? '내' : selectedName() + '님')} 사주에서 일이 몰렸을 가능성이 큰 해를 골랐습니다. 이미 지나온 시간이라 직접 맞춰 볼 수 있습니다.</p>${usualLine}<p class="meta" id="pasttally">${tally()}</p></article>
   ${list.length ? list.map(card).join('') : '<article class="card"><p class="dbody">뚜렷하게 짚을 해가 많지 않습니다. 태어난 시간을 넣으면 더 자세히 볼 수 있습니다.</p></article>'}

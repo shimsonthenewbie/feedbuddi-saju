@@ -995,3 +995,67 @@ input[type=text],select,textarea{background:#fffaf0;border:2px solid var(--wd2);
 .pm>b{font-size:14px}
 .pm .dbody{margin:3px 0}
 .pm .adv{color:var(--mute)}
+
+/* ═════ 색 정리: 갈색·한옥 장식을 걷어내고 남색(밤하늘) + 흰 카드 + 금색 포인트 ═════ */
+:root{
+  --wd:#1c2255; --wd2:#3b4590; --wd3:#6f78bd; --hj:#ffffff; --hj2:#eef0fa; --dg:#e2ad3f; --dgd:#b88a22;
+  --jh:#4b57d9; --jhd:#2e37a8; --cg:#3b4590; --cgd:#2a3270; --nk:#2f8f6b;
+  --line:#dde1f2; --card:#ffffff; --inset:#eef0fa; --r:16px;
+  --mute:#6a708f;
+}
+body{background:#f3f4fb;background-image:none;color:#1d2140}
+.top::before{display:none}
+.top{padding-top:22px}
+.top h1{color:var(--wd);text-shadow:none}
+.emblem{color:var(--wd)}
+.langbtn,.homebtn{background:#fff;border:1px solid var(--line);color:var(--wd);box-shadow:none;font-weight:700}
+.card,.hero0,.pcard,.freebox,.rcard,.hot,.svc,.lockcard{
+  background:#fff;border:1px solid var(--line);border-radius:16px;
+  box-shadow:0 6px 18px -10px rgba(28,34,85,.28)}
+.sheet,.modal .sheet{background:#fff;border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;box-shadow:0 -10px 30px -12px rgba(28,34,85,.35)}
+.sheetbg{background:rgba(20,24,60,.5)}
+.card h2,.card>h3:first-child,.sec2,.shhead b{font-family:inherit}
+.sec2{display:block;margin:18px 0 8px;padding:0;background:none;color:var(--wd);border:0;border-radius:0;font-size:17px;font-weight:800;box-shadow:none}
+.tag{background:var(--wd);color:#fff;border:0;border-radius:999px;padding:2px 10px;box-shadow:none;font-size:11.5px}
+.go,.bgo{background:linear-gradient(180deg,#5b67e8,var(--jh));border:0;border-radius:14px;color:#fff;
+  box-shadow:0 5px 0 var(--jhd);text-shadow:none;letter-spacing:0;font-size:17px;font-weight:800}
+.go::after,.bgo::after{border-color:#fff;background:rgba(255,255,255,.18)}
+.go:active,.bgo:active{transform:translateY(3px);box-shadow:0 2px 0 var(--jhd)}
+.pm{border-left-color:var(--dg)}
+.pyh{color:var(--wd)}
+.cat,.chip,.seg span,.calseg button{background:#fff;border:1.5px solid var(--line);color:var(--wd);box-shadow:none;font-weight:600}
+.cat.on,.chip.on,.seg input:checked+span,.calseg button[aria-pressed=true]{background:var(--wd);border-color:var(--wd);color:#fff;box-shadow:none}
+.fth,.mgrid i,.dhero .fth.big{background:var(--hj2);border:0;border-radius:16px;color:var(--wd2);box-shadow:none}
+.selbar{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 12px;box-shadow:none;color:var(--wd)}
+.selbar .sbl{opacity:.6}
+.selbar .sbn{font-family:inherit;font-weight:800;font-size:16px;color:var(--wd)}
+.selbar .sbtn{background:var(--wd);color:#fff;border:0;box-shadow:none}
+.bnav{background:#fff;border-top:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -8px 20px -14px rgba(28,34,85,.4);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.bnav button{color:#8b91ad;background:none;box-shadow:none;border-radius:12px}
+.bnav .hj{color:#8b91ad;font-size:20px}
+.bnav button.on{background:var(--hj2);color:var(--wd);box-shadow:none;font-weight:800}
+.bnav button.on .hj{color:var(--wd)}
+.ghostb,.darkb,.sbtn{border-radius:12px;border:0;font-weight:700;box-shadow:none}
+.darkb,.sbtn{background:var(--wd);color:#fff}
+.ghostb{background:var(--hj2);color:var(--wd)}
+.ghostb:active,.darkb:active,.sbtn:active{transform:none}
+.quick button{background:#fff;border:1px solid var(--line);box-shadow:none;color:var(--wd);font-weight:700}
+.quick i{background:var(--hj2);color:var(--wd2);border:0}
+.bnc{border:0;border-radius:18px;box-shadow:0 10px 22px -14px rgba(28,34,85,.6)}
+.bnc.b1{background:linear-gradient(135deg,#2e37a8,#5b67e8)}
+.bnc.b2{background:linear-gradient(135deg,#1f5f8b,#3a98c9)}
+.bnc.b3{background:linear-gradient(135deg,#6a3fb5,#9a6be0)}
+.bnc.b4{background:linear-gradient(135deg,#1f7a6b,#3fb59a)}
+.hbtn,.dfix{border-top:1px solid var(--line)}
+.lbtn{border-radius:12px}
+:root{--gold:#3b4590;--gold2:#8a93d6;--bg:#f3f4fb}
+input[type=text],select,textarea{background:#fff;border:1.5px solid var(--line);border-radius:12px;box-shadow:none}
+.bng{background:rgba(255,255,255,.92);color:var(--wd);border:0;font-weight:700}
+.mini4 .mx,.mx{border:0;box-shadow:none}
+.dfix{background:#fff;border-top:1px solid var(--line);padding-top:10px}
+.dfix .dalt,.dfix a,.dfix button.linkbtn{color:var(--wd2);border-color:var(--wd3)}
+.shrow{border:1.5px solid var(--line);border-radius:14px;background:#fff;box-shadow:none}
+.shrow.on{border-color:var(--wd2);box-shadow:0 0 0 2px var(--wd3)}
+.pfb button{border:1.5px solid var(--line);background:#fff;color:var(--wd);box-shadow:none;border-radius:12px}
+.pfb button.on{background:var(--wd);border-color:var(--wd);color:#fff}
+.hotb,.badge,.beta{background:var(--jh);color:#fff}
