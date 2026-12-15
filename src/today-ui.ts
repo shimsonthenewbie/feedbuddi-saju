@@ -95,7 +95,7 @@ export function todayHtml(r: SajuResult, a: Analysis, date: Date, dayLabel: stri
       <div class="t2hl"><span class="t2lab">${esc(v.label)}</span><h2>${esc(v.headline)}</h2><span class="t2dl">${esc(v.delta)}</span></div>
     </div>
     <p class="t2basis">내 사주의 앞뒤 한 달 흐름 안에서 오늘이 어느 정도인지 나타낸 점수입니다. 다른 앱과는 점수 기준이 달라서 숫자보다 좋은 영역과 시간대를 참고하시기 바랍니다.</p>
-    ${(() => { const S = storyOf(t); return `<div class="t2story"><h3 class="t2h0">오늘 나에게 온 기운</h3><div class="t2vs"><div>${ico('stem-' + S.meKey, t.who.dayStem, 'stem')}<span>나</span><b>${esc(S.meName)}</b><small>${esc(S.meImage)}</small></div><i>×</i><div>${ico('stem-' + S.skyKey, t.dayGanzi[0], 'stem')}<span>오늘 하늘 기운</span><b>${esc(S.skyName)}</b><small>${esc(S.skyImage)}</small></div></div>${S.sky === S.earth ? `<p><b>하늘·땅</b> ${esc(S.sky)} 하늘과 땅이 같은 기운이라 오늘은 이 흐름이 더 뚜렷해요.</p>` : `<p><b>하늘</b> ${esc(S.sky)}</p><p><b>땅(${esc(S.earthName)})</b> ${esc(S.earth)}</p>`}${S.extra ? `<p class="t2ex">${esc(S.extra)}</p>` : ''}</div>` })()}
+    ${(() => { const S = storyOf(t); return `<div class="t2story"><h3 class="t2h0">오늘 나에게 온 기운</h3><div class="t2vs"><div>${ico('stem-' + S.meKey, t.who.dayStem, 'stem')}<span>나</span><b>${esc(S.meName)}</b><small>${esc(S.meImage)}</small></div><i>×</i><div>${ico('stem-' + S.skyKey, t.dayGanzi[0], 'stem')}<span>오늘 하늘 기운</span><b>${esc(S.skyName)}</b><small>${esc(S.skyImage)}</small></div></div>${S.sky === S.earth ? `<p><b>하늘·땅</b> ${esc(S.sky)} 하늘과 땅이 같은 기운이라 오늘은 이 흐름이 더 뚜렷합니다.</p>` : `<p><b>하늘</b> ${esc(S.sky)}</p><p><b>땅(${esc(S.earthName)})</b> ${esc(S.earth)}</p>`}${S.extra ? `<p class="t2ex">${esc(S.extra)}</p>` : ''}</div>` })()}
     <div class="t2acts"><div class="t2act ok"><span>체크</span><b>${esc(v.check.title)}</b><p>${esc(v.check.text)}</p></div><div class="t2act warn"><span>주의</span><b>${esc(v.caution.title)}</b><p>${esc(v.caution.text)}</p></div></div>
     <div class="t2tabs" role="tablist">${tabs.map((x, i) => `<button type="button" role="tab" data-t="${x.id}" aria-selected="${i === 0}" class="${i === 0 ? 'on' : ''} ${band(x.score)}">${mini(x.score)}<b>${esc(x.name)}</b><span>${esc(x.range)}</span></button>`).join('')}</div>
     <div class="t2panel" data-p="all"><p class="dbody">${esc(v.total)}</p></div>
@@ -104,7 +104,7 @@ export function todayHtml(r: SajuResult, a: Analysis, date: Date, dayLabel: stri
     <h3 class="t2h">영역별 운세 한눈에</h3>
     ${radar(v.axes)}
     <div class="t2secs">${v.sections.map((s) => `<section class="t2sec"><div class="t2sh">${pic('ico-' + s.key, 'sm')}<b>${esc(s.name)}</b>${bar(s.score)}</div><p>${esc(s.text)}</p></section>`).join('')}</div>
-    <h3 class="t2h">왜 이 점수일까요?</h3>
+    <h3 class="t2h">점수가 나온 이유</h3>
     <div class="t2why">${v.reason.rows.map(([k, x]) => `<div><b>${esc(k)}</b><p>${esc(x)}</p></div>`).join('')}<p class="t2whyn">${esc(v.reason.note)}</p></div>
     <h3 class="t2h">5일 흐름</h3>
     ${flowChart(v.flow)}
@@ -113,19 +113,19 @@ export function todayHtml(r: SajuResult, a: Analysis, date: Date, dayLabel: stri
     <div class="t2week">${v.week.map((w) => `<div class="${band(w.score)}${w.best ? ' best' : ''}${w.low ? ' low' : ''}"><span>${esc(w.dow)}</span><b>${w.score}</b><i>${w.best ? '최고' : w.low ? '조심' : esc(w.date)}</i></div>`).join('')}</div>
     <h3 class="t2h">오늘의 행운</h3>
     <div class="t2lucky">${v.lucky.map((i, n) => `<div>${pic(LUCKY_ART[n] ?? '', 'lk')}<span>${esc(i.label)}</span><b>${esc(i.value)}</b></div>`).join('')}</div>
-    <p class="t2avoid">오늘은 <b>${esc(v.avoid)}</b> 계열을 줄이면 더 편해요.</p>
-    ${(() => { const cl = (c: { name: string; tag: string; year: number }) => `<span><b>${esc(c.name)}</b>${c.tag ? `<i>${esc(c.tag)}</i>` : ''}<em>${c.year}</em></span>`; const same = sameDayPillar(t.who.dayStem + t.who.dayBranch).slice(0, 6); const [, mm, dd] = t.date.split('-').map(Number); const born = bornOn(mm, dd).slice(0, 6); if (!same.length && !born.length) return ''; return `<h3 class="t2h">유명인과 나</h3>${same.length ? `<p class="t2sub">나와 같은 날의 기운(일주)으로 태어난 유명인 · ${esc(ganziKo(t.who.dayStem + t.who.dayBranch))}</p><div class="t2celeb">${same.map(cl).join('')}</div>` : ''}${born.length ? `<p class="t2sub">${mm}월 ${dd}일에 태어난 유명인</p><div class="t2celeb">${born.map(cl).join('')}</div>` : ''}<p class="t2whyn">생일은 위키백과와 위키데이터가 서로 일치하는 사람만 담았어요. 태어난 시간은 알 수 없어 날짜 기준으로 계산했어요.</p>` })()}
+    <p class="t2avoid">오늘은 <b>${esc(v.avoid)}</b> 계열을 줄이면 더 편합니다.</p>
+    ${(() => { const cl = (c: { name: string; tag: string; year: number }) => `<span><b>${esc(c.name)}</b>${c.tag ? `<i>${esc(c.tag)}</i>` : ''}<em>${c.year}</em></span>`; const same = sameDayPillar(t.who.dayStem + t.who.dayBranch).slice(0, 6); const [, mm, dd] = t.date.split('-').map(Number); const born = bornOn(mm, dd).slice(0, 6); if (!same.length && !born.length) return ''; return `<h3 class="t2h">유명인과 나</h3>${same.length ? `<p class="t2sub">나와 같은 날의 기운(일주)으로 태어난 유명인 · ${esc(ganziKo(t.who.dayStem + t.who.dayBranch))}</p><div class="t2celeb">${same.map(cl).join('')}</div>` : ''}${born.length ? `<p class="t2sub">${mm}월 ${dd}일에 태어난 유명인</p><div class="t2celeb">${born.map(cl).join('')}</div>` : ''}<p class="t2whyn">생일은 위키백과와 위키데이터가 서로 일치하는 사람만 담았습니다. 태어난 시간은 알 수 없어 날짜 기준으로 계산했습니다.</p>` })()}
     <h3 class="t2h">오늘의 심리 카드</h3>
-    <p class="t2sub">내 사주와 오늘 날짜로 계산해요. 매일 결과가 바뀌어요. 카드를 눌러 열어 보세요.</p>
+    <p class="t2sub">내 사주와 오늘 날짜로 계산하며 매일 결과가 바뀝니다. 카드를 눌러 열어 볼 수 있습니다.</p>
     <div class="t2mind">${mindCards(t).map((m) => `<details><summary>${ico(m.art, m.emoji, 'big')}<span><b>${esc(m.title)}</b><i>${esc(m.ask)}</i></span></summary><div class="t2mr"><strong>${esc(m.name)}</strong><p>${esc(m.text)}</p><p class="t2mt">오늘의 한 가지: ${esc(m.tip)}</p><p class="t2mw">${esc(m.why)}</p></div></details>`).join('')}</div>
     </div>
 
     <div class="t2view" data-view="zodiac" hidden>
-      <p class="dbody">오늘은 ${esc(ganziKo(t.dayGanzi))}일이에요. 이 날의 땅 기운과 열두 띠가 맺는 관계(합·충·원진 등)로 본 오늘의 띠별 운세예요. 오늘 특히 힘이 실리는 띠는 <b>${esc(top3)}</b>예요.</p>
+      <p class="dbody">오늘은 ${esc(ganziKo(t.dayGanzi))}일입니다. 이 날의 땅 기운과 열두 띠가 맺는 관계로 본 오늘의 띠별 운세입니다. 오늘 특히 힘이 실리는 띠는 <b>${esc(top3)}</b>입니다.</p>
       <div class="t2secs">${[...zs].sort((p, q) => Number(q.mine) - Number(p.mine)).map(zRow).join('')}</div>
     </div>
     <div class="t2view" data-view="star" hidden>
-      <p class="dbody">오늘 달이 머무는 별자리와 열두 별자리가 맺는 관계로 본 오늘의 별자리 운세예요.</p>
+      <p class="dbody">오늘 달이 머무는 별자리와 열두 별자리가 맺는 관계로 본 오늘의 별자리 운세입니다.</p>
       <div class="t2secs">${[...ss].sort((p, q) => Number(q.mine) - Number(p.mine)).map(sRow).join('')}</div>
     </div>
     <p class="note">${esc(v.disclaimer)}</p>
@@ -151,14 +151,14 @@ let seen = ''
 /** 계산은 바로 끝나지만, 점신처럼 "분석 중"을 잠깐 보여 준다(하루 한 번, 사람이 같을 때는 건너뜀) */
 export function loadingHtml(): string {
   const tip = LOADING_TIPS[new Date().getSeconds() % LOADING_TIPS.length]
-  return `<article class="card t2load"><p class="t2lt">내 사주와 오늘의 기운을 맞춰 보는 중이에요</p><div class="t2prog"><i></i></div><p class="t2tip">💡 ${esc(tip)}</p></article>`
+  return `<article class="card t2load"><p class="t2lt">내 사주와 오늘의 기운을 맞춰 보는 중입니다</p><div class="t2prog"><i></i></div><p class="t2tip">💡 ${esc(tip)}</p></article>`
 }
 export const shouldLoad = (key: string) => { if (seen === key) return false; seen = key; return true }
 export type { AxisKey }
 
 /** 올해 운세 화면 맨 위: 나 × 올해 기운 */
 export function yearStoryHtml(S: YearStory, yearLabel: string): string {
-  return `<article class="card"><div class="t2story" style="margin:0"><h3 class="t2h0">${esc(yearLabel)} 나에게 온 기운</h3><div class="t2vs"><div>${ico('stem-' + S.me.key, S.me.hanja, 'stem')}<span>나</span><b>${esc(S.me.name)}</b><small>${esc(S.me.image)}</small></div><i>×</i><div>${ico('stem-' + S.sky.key, S.sky.hanja, 'stem')}<span>올해 하늘 기운</span><b>${esc(S.sky.name)}</b><small>${esc(S.sky.image)}</small></div></div>${S.skyLine === S.earthLine ? `<p><b>하늘·땅</b> ${esc(S.skyLine)} 하늘과 땅이 같은 기운이라 이 흐름이 한 해 내내 뚜렷해요.</p>` : `<p><b>하늘</b> ${esc(S.skyLine)}</p><p><b>땅(${esc(S.earthName)})</b> ${esc(S.earthLine)}</p>`}${S.extra ? `<p class="t2ex">${esc(S.extra)}</p>` : ''}</div></article>`
+  return `<article class="card"><div class="t2story" style="margin:0"><h3 class="t2h0">${esc(yearLabel)} 나에게 온 기운</h3><div class="t2vs"><div>${ico('stem-' + S.me.key, S.me.hanja, 'stem')}<span>나</span><b>${esc(S.me.name)}</b><small>${esc(S.me.image)}</small></div><i>×</i><div>${ico('stem-' + S.sky.key, S.sky.hanja, 'stem')}<span>올해 하늘 기운</span><b>${esc(S.sky.name)}</b><small>${esc(S.sky.image)}</small></div></div>${S.skyLine === S.earthLine ? `<p><b>하늘·땅</b> ${esc(S.skyLine)} 하늘과 땅이 같은 기운이라 이 흐름이 한 해 내내 뚜렷합니다.</p>` : `<p><b>하늘</b> ${esc(S.skyLine)}</p><p><b>땅(${esc(S.earthName)})</b> ${esc(S.earthLine)}</p>`}${S.extra ? `<p class="t2ex">${esc(S.extra)}</p>` : ''}</div></article>`
 }
 /** 궁합 화면: 두 사람의 타고난 기운이 만나면 */
 export function pairStoryHtml(S: PairStory, nameA: string, nameB: string): string {
