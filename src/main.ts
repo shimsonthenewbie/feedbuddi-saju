@@ -11,6 +11,7 @@ import type { SajuResult } from './engine/types'
 import tzlookup from '@photostructure/tz-lookup'
 import { buildPrompt, chartText, type Lang, type Person } from './prompt'
 import { readDreamFree } from './i18n/dreamfree'
+import { pastMarkers } from './myeongri/now'
 import { analyze, analysisText, GROUP_OF, mainStemOf, sipsinOf } from './myeongri'
 import { luckAt } from './myeongri/timing'
 import { freeCards, freePool } from './i18n/free'
@@ -57,7 +58,7 @@ import { composePick } from './i18n/pick'
 import { makeInviteUrl, readInvite, makeCard, makeFaceCard, type Invite } from './share'
 import { matchReading, matchPool } from './i18n/match'
 
-type Mode = 'home' | 'koname' | 'dream' | 'tarot' | 'astro' | 'name' | 'gusung' | 'mbti' | 'tojeong' | 'iching' | 'taegil' | 'exam' | 'legal' | 'pick' | 'report' | 'year' | 'newyear' | 'face' | 'hand' | 'invite' | 'star' | 'free' | 'today' | 'ask' | 'solo' | 'match' | 'shop' | 'detail' | 'menu'
+type Mode = 'home' | 'koname' | 'dream' | 'tarot' | 'astro' | 'name' | 'gusung' | 'mbti' | 'tojeong' | 'iching' | 'taegil' | 'exam' | 'legal' | 'pick' | 'report' | 'year' | 'newyear' | 'face' | 'hand' | 'invite' | 'star' | 'free' | 'today' | 'ask' | 'solo' | 'match' | 'shop' | 'detail' | 'menu' | 'past'
 const EL = ['tree', 'fire', 'earth', 'metal', 'water'] as const
 type El = (typeof EL)[number]
 const EL_CLASS: Record<El, string> = { tree: 'wood', fire: 'fire', earth: 'earth', metal: 'metal', water: 'water' }
@@ -712,6 +713,36 @@ function compass(rs: DirRead[], center: number): string {
   }
   return `<div class="cg">${['북서', '북', '북동', '서', null, '동', '남서', '남', '남동'].map((d) => d ? cell(d) : `<div class="cgc ctr"><b>${dn('중앙')}</b><span>${sn(center)}</span></div>`).join('')}</div>`
 }
+function showPast() {
+  const pr = loadProfile()!
+  const out = document.getElementById('out')!
+  const r = resultOf(pr)
+  const an = analyze(r)
+  const key = `fb-past-${pr.y}${pr.m}${pr.d}${pr.hh}${pr.mm}${pr.gender}`
+  let fb: Record<string, 'y' | 'n'> = {}
+  try { fb = JSON.parse(localStorage.getItem(key) || '{}') } catch { /* 무시 */ }
+  const list = pastMarkers(r, an, new Date(), 6).filter((m) => m.themes.length || m.turning).sort((a, b) => Number(b.turning) - Number(a.turning) || b.weight - a.weight).slice(0, 7)
+  const card = (m: (typeof list)[number]) => {
+    const th = [...m.themes].sort((p, q) => q.weight - p.weight).slice(0, 3)
+    const st = fb[m.year]
+    return `<article class="rcard ym k-mid" data-yr="${m.year}"><div class="yh"><b>${m.year}년 무렵</b><span>만 ${m.age}세 · ${esc(m.ganzi)}년</span></div>
+    ${m.turning ? '<p class="dbody"><b>10년 단위 흐름이 바뀐 해입니다.</b> 생활의 무게중심과 역할이 움직이기 시작했을 수 있습니다.</p>' : ''}
+    ${th.length ? `<p class="dbody">이 무렵 이런 일이 있었을 수 있습니다.</p><ul class="dpts">${th.map((x) => `<li>${esc(x.text)}</li>`).join('')}</ul>` : ''}
+    <details class="learn"><summary>이렇게 짚었습니다</summary><p class="meta">${m.turning ? '대운이 바뀌는 해 · ' : ''}${esc(th.map((x) => x.basis).join(' / ') || '해의 간지와 내 사주의 관계')}</p></details>
+    <p class="dbody"><b>이 무렵, 맞나요?</b></p>
+    <div class="pfb"><button type="button" class="${st === 'y' ? 'on' : ''}" data-fb="y">맞아요</button><button type="button" class="${st === 'n' ? 'on' : ''}" data-fb="n">조금 달라요</button></div></article>`
+  }
+  const tally = () => { const v = Object.values(fb); return v.length ? `${v.length}개 중 ${v.filter((x) => x === 'y').length}개가 맞았다고 답하셨습니다.` : '각 해마다 맞았는지 눌러 주세요. 이 기기에만 기록됩니다.' }
+  out.innerHTML = `<article class="card yr"><h2>지나온 해 짚어 보기</h2><p class="dbody">${esc(selectedName() === '나' ? '내' : selectedName() + '님')} 사주에서 일이 몰렸을 가능성이 큰 해를 골랐습니다. 이미 지나온 시간이라 직접 맞춰 볼 수 있습니다.</p><p class="meta" id="pasttally">${tally()}</p></article>
+  ${list.length ? list.map(card).join('') : '<article class="card"><p class="dbody">뚜렷하게 짚을 해가 많지 않습니다. 태어난 시간을 넣으면 더 자세히 볼 수 있습니다.</p></article>'}
+  <article class="card"><p class="note">사주로 어림해 본 참고용 풀이이며, 일어난 일을 확정하지 않습니다. 맞지 않는 해도 자연스럽습니다.</p></article>`
+  out.querySelectorAll<HTMLElement>('[data-yr]').forEach((c) => c.querySelectorAll<HTMLButtonElement>('[data-fb]').forEach((b) => b.addEventListener('click', () => {
+    fb[c.dataset.yr!] = b.dataset.fb as 'y' | 'n'
+    try { localStorage.setItem(key, JSON.stringify(fb)) } catch { /* 저장 못 해도 됨 */ }
+    c.querySelectorAll('[data-fb]').forEach((x) => x.classList.toggle('on', x === b))
+    document.getElementById('pasttally')!.textContent = tally()
+  })))
+}
 function showMbti() {
   const pr = loadProfile()!
   const out = document.getElementById('out')!
@@ -1099,6 +1130,7 @@ const KO_SVC: Svc[] = [
   { go: 'astro', hj: '☉', name: '별자리 출생차트', desc: '서양 점성술로 보는 나', price: '무료', cats: ['무료', '재미·점'] },
   { go: 'face', hj: '相', name: '관상 (사진으로 보기)', desc: '정면 사진 한 장, 기기 안에서만 분석', price: '베타 무료', cats: ['재미·점'], tag: 'NEW' },
   { go: 'hand', hj: '手', name: '손 모양 관상', desc: '손 모양으로 보는 성향', price: '무료', cats: ['무료', '재미·점'] },
+  { pts: ['내 사주로 짚어 본 지나온 해를 골라 보여 드립니다', '10년 단위 흐름이 바뀐 해와 일이 몰렸을 해를 먼저 짚습니다', '맞았는지 눌러 두면 얼마나 맞는지 기록합니다'], who: '지나온 시기가 사주로 어떻게 보이는지 궁금한 분', go: 'past', hj: '過', name: '지나온 해 짚어 보기', desc: '내 사주로 보는 지난 10여 년', price: '무료', cats: ['무료', '사주'], tag: 'NEW' },
   { go: 'iching', hj: '易', name: '주역 오늘의 한 괘', desc: '64괘 중 오늘의 한 괘', price: '무료', cats: ['무료', '재미·점', '오늘·올해'] },
   { go: 'gusung', hj: '星', name: '구성기학', desc: '본명성과 좋은 방위', price: '무료', cats: ['무료', '재미·점'] },
   { go: 'name', hj: '名', name: '이름 풀이·작명 비교', desc: '이름 글자의 기운 풀이', price: '무료', cats: ['무료', '재미·점'] },
@@ -1849,14 +1881,14 @@ function render() {
     <button class="langbtn" id="lang" type="button">${lang === 'ko' ? 'EN' : '한국어'}</button>
   </header>
   ${selBarHtml()}
-  ${mode === 'home' ? homeHtml() : mode === 'menu' ? menuHtml() : mode === 'detail' ? detailHtml() : koOnly() ? koOnlyHtml() : mode === 'face' ? faceHtml() : mode === 'hand' ? handHtml() : mode === 'legal' ? legalHtml() : mode === 'star' ? starHtml() : mode === 'free' ? '<section id="out"></section>' : mode === 'taegil' ? taegilHtml() : mode === 'name' ? nameHtml() : mode === 'tarot' ? tarotHtml() : mode === 'dream' ? dreamHtml() : mode === 'koname' ? konameHtml() : mode === 'shop' ? shopHtml() : mode === 'solo' && loadProfile() ? '<section id="out"></section>' : mode === 'match' && loadProfile() && !guestAsk ? matchSavedHtml() : (mode === 'today' || mode === 'ask' || mode === 'year' || mode === 'report' || mode === 'pick' || mode === 'exam' || mode === 'tojeong' || mode === 'gusung' || mode === 'mbti' || mode === 'astro' || mode === 'iching') && loadProfile() ? '<section id="out"></section>' : `<form id="form" novalidate>
+  ${mode === 'home' ? homeHtml() : mode === 'menu' ? menuHtml() : mode === 'detail' ? detailHtml() : koOnly() ? koOnlyHtml() : mode === 'face' ? faceHtml() : mode === 'hand' ? handHtml() : mode === 'legal' ? legalHtml() : mode === 'star' ? starHtml() : mode === 'free' ? '<section id="out"></section>' : mode === 'taegil' ? taegilHtml() : mode === 'name' ? nameHtml() : mode === 'tarot' ? tarotHtml() : mode === 'dream' ? dreamHtml() : mode === 'koname' ? konameHtml() : mode === 'shop' ? shopHtml() : mode === 'solo' && loadProfile() ? '<section id="out"></section>' : mode === 'match' && loadProfile() && !guestAsk ? matchSavedHtml() : (mode === 'today' || mode === 'ask' || mode === 'year' || mode === 'report' || mode === 'pick' || mode === 'exam' || mode === 'tojeong' || mode === 'gusung' || mode === 'mbti' || mode === 'astro' || mode === 'iching' || mode === 'past') && loadProfile() ? '<section id="out"></section>' : `<form id="form" novalidate>
     ${mode === 'invite' && invite ? `<section class="card promo"><img class="pimg" src="${art('dragon-hello')}" alt="" width="84" height="84"><div><h2>${esc(x.invT(invite.n))}</h2><p>${esc(x.invD)}</p></div></section>` : ''}
     ${guestAsk && editFriendId ? `<p class="whobar">저장된 정보를 고쳐 주세요. 저장하면 바로 반영돼요. <button type="button" class="linkbtn" id="guestcancel">취소</button></p>` : guestAsk ? `<p class="whobar">${lang === 'ko' ? '친구 정보를 넣어 주세요. 이름을 적으면 이 기기에 저장해 두고 다음에 바로 고를 수 있어요.' : 'Enter your friend’s birth info. It is saved on this device so you can pick it next time.'} <button type="button" class="linkbtn" id="guestcancel">${lang === 'ko' ? '취소' : 'Cancel'}</button></p>` : ''}
     ${editMine ? `<p class="whobar">내 정보를 고쳐 주세요. 저장하면 바로 반영돼요. <button type="button" class="linkbtn" id="editcancel">취소</button></p>` : ''}
     ${mode === 'match' && !guestAsk && !editMine && loadProfile() ? '' : personForm('a', guestAsk ? (lang === 'ko' ? '친구' : 'Friend') : x.me)}
     ${mode === 'match' ? personForm('b', x.fav) : ''}
     <p class="err" id="err" role="alert"></p>
-    <button class="go" type="submit">${mode === 'solo' ? x.go : mode === 'today' || mode === 'ask' || mode === 'year' || mode === 'report' || mode === 'pick' || mode === 'exam' || mode === 'tojeong' || mode === 'gusung' || mode === 'mbti' || mode === 'astro' || mode === 'iching' ? x.todayGo : mode === 'invite' ? x.invGo : x.goMatch}</button>
+    <button class="go" type="submit">${mode === 'solo' ? x.go : mode === 'today' || mode === 'ask' || mode === 'year' || mode === 'report' || mode === 'pick' || mode === 'exam' || mode === 'tojeong' || mode === 'gusung' || mode === 'mbti' || mode === 'astro' || mode === 'iching' || mode === 'past' ? x.todayGo : mode === 'invite' ? x.invGo : x.goMatch}</button>
   </form>
   <section id="out"></section>`}
   ${mode === 'detail' ? '' : navHtml()}
@@ -1931,6 +1963,7 @@ function bind() {
   if (mode === 'gusung' && loadProfile()) showGusung()
   if (mode === 'astro' && loadProfile()) void showAstro()
   if (mode === 'iching' && loadProfile()) showIching()
+  if (mode === 'past' && loadProfile()) showPast()
   if (mode === 'taegil' && !koOnly()) initTaegil()
   if (mode === 'name' && !koOnly()) initName()
   if (mode === 'tarot') initTarot()
@@ -1942,7 +1975,7 @@ function bind() {
   whoBar()
 }
 const SELF_MODES = ['solo'] // 저장된 내 사주가 있으면 폼 없이 바로 결과를 보여주는 화면
-const PROFILE_MODES = ['today', 'ask', 'year', 'report', 'pick', 'exam', 'tojeong', 'gusung', 'mbti', 'astro', 'iching']
+const PROFILE_MODES = ['today', 'ask', 'year', 'report', 'pick', 'exam', 'tojeong', 'gusung', 'mbti', 'astro', 'iching', 'past']
 
 /* ───────── 사주 선택 (점신식): 맨 위에 "사주정보 [이름] [변경]"을 항상 보여준다 ───────── */
 function myProfile(): Profile | null {
@@ -2069,7 +2102,7 @@ function onSubmit(e: Event) {
   if (typeof a === 'string') { err.textContent = a; return }
   people.push(a)
   if (mode === 'solo' && (guestAsk || editMine || !loadProfile())) { saveProfile(a); dayOffset = 0; render(); return }
-  if (mode === 'today' || mode === 'ask' || mode === 'year' || mode === 'report' || mode === 'pick' || mode === 'exam' || mode === 'tojeong' || mode === 'gusung' || mode === 'mbti' || mode === 'astro' || mode === 'iching') {
+  if (mode === 'today' || mode === 'ask' || mode === 'year' || mode === 'report' || mode === 'pick' || mode === 'exam' || mode === 'tojeong' || mode === 'gusung' || mode === 'mbti' || mode === 'astro' || mode === 'iching' || mode === 'past') {
     saveProfile(a)
     dayOffset = 0
     render()

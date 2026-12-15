@@ -108,7 +108,8 @@ export function pastMarkers(r: SajuResult, a: Analysis, now = new Date(), maxCou
   const recent = all.filter((m) => m.year >= cur - 2)
   const top = [...all].filter((m) => m.year < cur - 2).sort((p, q) => q.weight - p.weight).slice(0, maxCount)
   const set = new Map<number, PastMarker>()
-  for (const m of [...top, ...recent]) set.set(m.year, m)
+  // 대운이 바뀐 해는 가장 잘 짚이는 시기라 항상 넣는다
+  for (const m of [...top, ...recent, ...all.filter((x) => x.turning)]) set.set(m.year, m)
   return Array.from(set.values()).sort((p, q) => p.year - q.year)
 }
 

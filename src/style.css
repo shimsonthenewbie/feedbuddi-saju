@@ -984,3 +984,7 @@ input[type=text],select,textarea{background:#fffaf0;border:2px solid var(--wd2);
 .shn .mainb,.sbn+.mainb{display:inline-block;width:auto;align-self:flex-start;margin:2px 0 0}
 .shrow{border:2px solid var(--wd2);border-radius:12px;background:linear-gradient(180deg,#fff7e0,var(--hj2));box-shadow:0 3px 0 var(--wd2)}
 .shrow.on{border-color:var(--wd);box-shadow:inset 0 0 0 2px var(--dg),0 3px 0 var(--wd)}
+.pfb{display:flex;gap:10px;margin:6px 0 2px}
+.pfb button{flex:1;padding:10px 0;font:700 15px var(--sans);cursor:pointer;border-radius:12px;border:2px solid var(--wd2);background:linear-gradient(180deg,#fff7e0,var(--hj2));color:var(--wd);box-shadow:0 3px 0 var(--wd2)}
+.pfb button.on{background:linear-gradient(180deg,#d8553c,var(--jh));color:#fff3d6;border-color:var(--wd);box-shadow:0 3px 0 var(--wd)}
+.pfb button:active{transform:translateY(3px);box-shadow:none}
