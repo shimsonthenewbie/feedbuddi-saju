@@ -292,6 +292,10 @@ function loadFriends(): Friend[] {
   return memFriends
 }
 function storeFriends(f: Friend[]) { memFriends = f; try { localStorage.setItem(FKEY, JSON.stringify(f)) } catch { /* 저장 불가 환경 */ }; void pushData({ friends: f }) }
+/** 대표 사주: 앱을 열면 이 사람 기준으로 시작한다(기본은 '나'). 이 기기에만 저장. */
+const MKEY = 'fb-saju-main'
+function mainId(): string { try { return localStorage.getItem(MKEY) || 'me' } catch { return 'me' } }
+function setMain(id: string) { try { if (id === 'me') localStorage.removeItem(MKEY); else localStorage.setItem(MKEY, id) } catch { /* 무시 */ } }
 const sameProfile = (a: Profile, b: Profile) => a.y === b.y && a.m === b.m && a.d === b.d && a.hh === b.hh && a.mm === b.mm && a.gender === b.gender && a.unk === b.unk
 /** 친구로 본 사람은 이 기기에만 저장해 두었다가 다음에 한 번에 고르게 한다(최대 8명). */
 function rememberFriend(label: string, v: Profile, rel = '친구') {
@@ -1945,6 +1949,7 @@ function myProfile(): Profile | null {
   if (!memProfile) { try { const raw = localStorage.getItem(PKEY); if (raw) memProfile = JSON.parse(raw) } catch { /* 무시 */ } }
   return memProfile
 }
+function curId(): string { return guestProfile ? (loadFriends().find((f) => sameProfile(f.p, guestProfile!))?.id ?? '') : 'me' }
 function selectedName(): string {
   if (!guestProfile) return myProfile()?.name || '나'
   return loadFriends().find((f) => sameProfile(f.p, guestProfile!))?.name ?? '친구'
@@ -1953,7 +1958,7 @@ const birthLine = (p: Profile) => `${p.y}.${String(p.m).padStart(2, '0')}.${Stri
 function selBarHtml(): string {
   if (lang !== 'ko' || !(mode === 'home' || mode === 'menu' || mode === 'detail' || PROFILE_MODES.includes(mode) || SELF_MODES.includes(mode))) return ''
   if (!myProfile() && !guestProfile) return ''
-  return `<div class="selbar"><span class="sbl">사주정보</span><b class="sbn">${esc(selectedName())}</b><button type="button" class="sbtn" id="selchg">변경</button></div>`
+  return `<div class="selbar"><span class="sbl">사주정보</span><b class="sbn">${esc(selectedName())}</b>${curId() === mainId() ? '<i class="mainb">대표</i>' : ''}<button type="button" class="sbtn" id="selchg">변경</button></div>`
 }
 const EL_OF: Record<string, string> = { 甲: 'wood', 乙: 'wood', 丙: 'fire', 丁: 'fire', 戊: 'earth', 己: 'earth', 庚: 'metal', 辛: 'metal', 壬: 'water', 癸: 'water', 寅: 'wood', 卯: 'wood', 巳: 'fire', 午: 'fire', 辰: 'earth', 戌: 'earth', 丑: 'earth', 未: 'earth', 申: 'metal', 酉: 'metal', 亥: 'water', 子: 'water' }
 function miniChart(p: Profile): string {
@@ -1980,7 +1985,7 @@ function openSelectSheet() {
     const list = all.filter((r) => tab === '전체' || (tab === '기타' ? !['가족', '친구', '회사', '본인'].includes(r.rel) : r.rel === tab))
     root.querySelector('.sheet')!.innerHTML = `<div class="shhead"><button type="button" class="shx" id="shx" aria-label="닫기">✕</button><b>사주 선택</b><button type="button" class="linkbtn" id="shadd">추가하기 +</button></div>
     <div class="shtabs" role="tablist">${tabs.map((t) => `<button type="button" role="tab" class="shtab${t === tab ? ' on' : ''}" data-tab="${t}" aria-selected="${t === tab}">${t} ${cnt(t)}</button>`).join('')}</div>
-    <ul class="shlist">${list.length ? list.map((r) => `<li><button type="button" class="shrow${r.id === pick ? ' on' : ''}" data-id="${r.id}" role="radio" aria-checked="${r.id === pick}"><span class="shn"><b>${esc(r.name)}</b>${r.id === 'me' ? '<i>본인</i>' : `<i>${esc(r.rel)}</i>`}<small>${esc(birthLine(r.p))}</small></span><span class="shrd" aria-hidden="true"></span></button>${r.id === 'me' ? '<button type="button" class="shdel" data-edit="me" aria-label="내 정보 수정">수정</button>' : `<button type="button" class="shdel" data-fedit="${r.id}" aria-label="${esc(r.name)} 수정">수정</button><button type="button" class="shdel" data-del="${r.id}" aria-label="${esc(r.name)} 삭제">삭제</button>`}</li>`).join('') : '<li class="note">이 분류에 저장된 사람이 없어요. 위의 "추가하기"로 넣어 보세요.</li>'}</ul>
+    <ul class="shlist">${list.length ? list.map((r) => `<li><button type="button" class="shrow${r.id === pick ? ' on' : ''}" data-id="${r.id}" role="radio" aria-checked="${r.id === pick}"><span class="shn"><b>${esc(r.name)}</b>${r.id === 'me' ? '<i>본인</i>' : `<i>${esc(r.rel)}</i>`}${r.id === mainId() ? '<i class="mainb">대표</i>' : ''}<small>${esc(birthLine(r.p))}</small></span><span class="shrd" aria-hidden="true"></span></button>${r.id === mainId() ? '' : `<button type="button" class="shdel" data-main="${r.id}" aria-label="${esc(r.name)} 대표로 설정">대표</button>`}${r.id === 'me' ? '<button type="button" class="shdel" data-edit="me" aria-label="내 정보 수정">수정</button>' : `<button type="button" class="shdel" data-fedit="${r.id}" aria-label="${esc(r.name)} 수정">수정</button><button type="button" class="shdel" data-del="${r.id}" aria-label="${esc(r.name)} 삭제">삭제</button>`}</li>`).join('') : '<li class="note">이 분류에 저장된 사람이 없어요. 위의 "추가하기"로 넣어 보세요.</li>'}</ul>
     <p class="note">저장한 사람은 이 기기에만 저장돼요(로그인해서 계정 저장에 동의하면 계정에도 저장돼요).</p>
     <button type="button" class="go" id="shok">선택 완료</button>`
     root.querySelector('#shx')!.addEventListener('click', () => root.remove())
@@ -1988,11 +1993,12 @@ function openSelectSheet() {
     root.querySelectorAll<HTMLElement>('.shrow').forEach((b) => b.addEventListener('click', () => { pick = b.dataset.id!; draw() }))
     root.querySelectorAll<HTMLElement>('.shdel').forEach((b) => b.addEventListener('click', () => {
       const f = loadFriends().find((q) => q.id === b.dataset.del)
-      storeFriends(loadFriends().filter((q) => q.id !== b.dataset.del))
+      storeFriends(loadFriends().filter((q) => q.id !== b.dataset.del)); if (mainId() === b.dataset.del) setMain('me')
       if (f && guestProfile && sameProfile(guestProfile, f.p)) { guestProfile = null; pick = 'me' }
       if (pick === b.dataset.del) pick = 'me'
       draw()
     }))
+    root.querySelectorAll<HTMLElement>('[data-main]').forEach((b) => b.addEventListener('click', () => { setMain(b.dataset.main!); pick = b.dataset.main!; guestProfile = pick === 'me' ? null : (loadFriends().find((f) => f.id === pick)?.p ?? null); dayOffset = 0; draw() }))
     root.querySelectorAll<HTMLElement>('[data-fedit]').forEach((b) => b.addEventListener('click', () => { root.remove(); guestProfile = null; editMine = false; editFriendId = b.dataset.fedit!; guestAsk = true; if (!PROFILE_MODES.includes(mode) && !SELF_MODES.includes(mode)) mode = 'solo'; window.scrollTo(0, 0); render() }))
     root.querySelector('[data-edit=me]')?.addEventListener('click', () => { root.remove(); guestProfile = null; guestAsk = false; editMine = true; if (!PROFILE_MODES.includes(mode) && !SELF_MODES.includes(mode)) mode = 'solo'; window.scrollTo(0, 0); render() })
     root.querySelector('#shadd')!.addEventListener('click', () => { root.remove(); guestProfile = null; editMine = false; editFriendId = null; guestAsk = true; if (!PROFILE_MODES.includes(mode) && !SELF_MODES.includes(mode)) mode = 'solo'; window.scrollTo(0, 0); render() })
@@ -2286,6 +2292,8 @@ function bindShare() {
   }
 }
 
+{ const mid = mainId(); if (mid !== 'me') { const f = loadFriends().find((q) => q.id === mid); if (f) guestProfile = f.p; else setMain('me') } }
+{ const mid = mainId(); if (mid !== 'me') { const f = loadFriends().find((q) => q.id === mid); if (f) guestProfile = f.p; else setMain('me') } }
 render()
 setTimeout(() => void loadAstro(), 1200) // 첫 화면이 뜬 뒤 미리 받아 둔다
 // 탭을 켜 둔 채 날짜가 바뀌면(자정이 지나거나 다음 날 다시 열면) 어제 화면이 그대로 남는다.
