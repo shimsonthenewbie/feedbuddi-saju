@@ -48,11 +48,11 @@ const GATE: Record<AnimalKey, Gate[]> = {
 }
 const EVI = {
   ko: {
-    'eyeTilt+': '눈꼬리가 위로 올라가 또렷한 인상을 주기 쉽습니다.', 'eyeTilt-': '눈꼬리가 살짝 내려가 순한 인상을 주기 쉽습니다.', 'ratio+': '얼굴형이 갸름하고 길게 느껴지기 쉽습니다.', 'ratio-': '얼굴형이 둥글고 짧은 편으로 보이기 쉽습니다.',
-    'jaw+': '턱선이 단단하고 또렷하게 드러나기 쉽습니다.', 'jaw-': '턱선이 갸름해요', 'eyeW+': '눈이 시원하게 크고 또렷해 보이기 쉽습니다.', 'eyeW-': '눈이 작고 단정한 인상을 주기 쉽습니다.', 'mouthW+': '입이 시원하게 크고 선명해 보이기 쉽습니다.',
-    'mouthW-': '입이 작고 단정하게 여며져 보이기 쉽습니다.', 'lip+': '입술이 도톰해요', 'lip-': '입술이 얇아요', 'noseW+': '코가 풍성해요', 'noseW-': '코가 단정해요', 'noseLen+': '코 구간이 길어요',
-    'eyeGap-': '두 눈이 가까워요', 'eyeGap+': '두 눈 사이가 넓어 여유로운 인상을 주기 쉽습니다.', 'browArch-': '눈썹이 곧고 평평해 담백한 느낌을 주기 쉽습니다.', 'browArch+': '눈썹이 둥글게 휘어 부드러운 인상을 주기 쉽습니다.', 'eyeOpen+': '눈이 동그랗게 열려 맑은 인상을 주기 쉽습니다.',
-    'eyeOpen-': '눈매가 길고 가늘어 차분한 인상을 주기 쉽습니다.', 'browLen+': '길게 뻗은 눈썹 특징', 'browGap+': '눈썹과 눈 사이 여백 특징', 'mid+': '눈썹~코 사이 얼굴 길이 특징',
+    'eyeTilt+': '위로 올라간 눈꼬리', 'eyeTilt-': '살짝 내려간 순한 눈꼬리', 'ratio+': '갸름하고 긴 얼굴형', 'ratio-': '둥글고 짧은 얼굴형',
+    'jaw+': '단단하고 또렷한 턱선', 'jaw-': '갸름한 턱선', 'eyeW+': '시원하게 큰 눈', 'eyeW-': '작고 단정한 눈', 'mouthW+': '시원하게 큰 입',
+    'mouthW-': '작고 단정한 입', 'lip+': '도톰한 입술', 'lip-': '얇은 입술', 'noseW+': '풍성한 콧방울', 'noseW-': '단정한 콧방울', 'noseLen+': '긴 코 구간',
+    'eyeGap-': '가까운 두 눈 사이', 'eyeGap+': '넓은 두 눈 사이', 'browArch-': '곧고 평평한 눈썹', 'browArch+': '둥글게 굽은 눈썹', 'eyeOpen+': '동그랗게 열린 눈',
+    'eyeOpen-': '길고 가는 눈매', 'browLen+': '길게 뻗은 눈썹', 'browGap+': '눈썹과 눈 사이의 넉넉한 여백', 'mid+': '긴 얼굴 가운데 구간(눈썹~코)',
   } as Record<string, string>,
   en: {
     'eyeTilt+': 'Upturned eye corners', 'eyeTilt-': 'Slightly downturned, gentle eyes', 'ratio+': 'A slim, long face', 'ratio-': 'A round, short face',
