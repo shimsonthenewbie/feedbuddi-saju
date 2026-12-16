@@ -104,16 +104,16 @@ function todoHtml(d: HomeData): string {
   const rows = [...autoItems(d).map((a) => ({ id: a.id, text: a.text, tag: a.tag, done: !!st.done[a.id], mine: false })), ...st.mine.map((m) => ({ id: m.id, text: m.text, tag: '내 할 일', done: m.done, mine: true }))]
   const left = rows.filter((r) => !r.done).length
   return `<ul class="h3list" id="h3list">${rows.map((r) => `<li class="${r.done ? 'done' : ''}"><label><input type="checkbox" data-todo="${esc(r.id)}" data-mine="${r.mine ? 1 : 0}" ${r.done ? 'checked' : ''}><span class="h3box" aria-hidden="true"></span><span class="h3t">${esc(r.text)}<i>${esc(r.tag)}</i></span></label>${r.mine ? `<button type="button" class="h3x" data-del="${esc(r.id)}" aria-label="삭제">×</button>` : ''}</li>`).join('')}</ul>
-  <form class="h3add" id="h3add"><input type="text" id="h3in" maxlength="40" placeholder="내 할 일 추가하기" aria-label="내 할 일 추가"><button type="submit">추가</button></form>
+  <form class="h3add" id="h3add"><input type="text" id="h3in" maxlength="40" placeholder="할 일 직접 입력하기" aria-label="내 할 일 추가"><button type="submit">추가</button></form>
   <p class="h3left" id="h3left">${left ? `남은 할 일 ${left}개` : '오늘 할 일 모두 완료'}</p>`
 }
 function wxHtml(d: HomeData): string {
   const hs = d.axes.find((a) => a.key === 'health')?.score ?? 50
   if (wxState === 'ok' && wx) return `<div class="h3wx"><b>${Math.round(wx.temp)}°</b><span>${esc(wxName(wx.code))} · 최저 ${Math.round(wx.min)}° / 최고 ${Math.round(wx.max)}° · 강수 ${Math.round(wx.rain)}%</span></div>${wxTips.length ? `<p class="h3wtip">${wxTips.map((t) => esc(t)).join('<br>')}</p>` : '<p class="h3wtip">오늘 날씨는 무난한 편 · 건강 흐름: ' + (hs >= 46 ? '무난' : '낮은 편, 무리하지 않기') + '</p>'}`
   if (wxState === 'loading') return '<p class="h3wtip">날씨 불러오는 중</p>'
-  if (wxState === 'denied') return '<p class="h3wtip">위치 권한이 꺼져 있습니다. 브라우저 설정에서 허용하면 날씨와 함께 볼 수 있습니다.</p><button type="button" class="h3btn" id="h3geo">다시 시도하기</button>'
+  if (wxState === 'denied') return '<p class="h3wtip">위치 권한이 꺼져 있습니다. 브라우저 설정에서 권한을 켜면 맞춤 날씨 팁을 확인할 수 있습니다.</p><button type="button" class="h3btn" id="h3geo">다시 시도하기</button>'
   if (wxState === 'error') return '<p class="h3wtip">날씨를 가져오지 못했습니다. 잠시 뒤 다시 시도하기</p><button type="button" class="h3btn" id="h3geo">다시 시도하기</button>'
-  return `<p class="h3wtip">내 위치 날씨와 오늘 건강 흐름을 함께 보고 몸 챙기기 팁 받기. 위치는 날씨 확인에만 쓰고, 대략적인 좌표는 이 기기에만 저장합니다.</p><button type="button" class="h3btn" id="h3geo">내 위치 날씨 켜기</button>`
+  return `<p class="h3wtip">현재 날씨와 건강 흐름을 맞춘 맞춤 팁 제공. 위치는 날씨 확인에만 쓰며, 좌표는 기기에만 안전하게 저장합니다.</p><button type="button" class="h3btn" id="h3geo">현재 위치 날씨 켜기</button>`
 }
 
 export function homeV3Html(d: HomeData): string {
@@ -128,11 +128,11 @@ export function homeV3Html(d: HomeData): string {
     <h2 class="h3hl">${esc(d.headline)}</h2>
     ${lead ? `<p class="h3lead">${esc(lead)} · ${esc(pick!.todo)}</p>` : ''}
     <div class="h3sig">${sg.all.map((a) => `<span class="${a.sig}"><i></i>${esc(a.name)} ${SIG_LABEL[a.sig]}</span>`).join('')}</div>
-    <div class="h3btns"><button type="button" class="h3btn ghost" data-hero="tomorrow">내일 미리 보기</button><button type="button" class="h3btn solid" data-hero="today">오늘 풀이 전체 보기</button></div>
+    <div class="h3btns"><button type="button" class="h3btn ghost" data-hero="tomorrow">내일 흐름 보기</button><button type="button" class="h3btn solid" data-hero="today">오늘 운세 전체 보기</button></div>
   </section>
-  <section class="h3 h3todo" aria-label="오늘 해볼 것"><h3>오늘 해볼 것</h3><p class="h3sub">오늘의 흐름으로 고른 할 일 · 체크하고 내 할 일도 추가하기</p><div id="h3todo">${todoHtml(d)}</div></section>
+  <section class="h3 h3todo" aria-label="오늘 해볼 것"><h3>오늘 해볼 것</h3><p class="h3sub">오늘 흐름에 맞춘 추천 할 일 · 내 할 일 추가 가능</p><div id="h3todo">${todoHtml(d)}</div></section>
   <section class="h3 h3weather" aria-label="날씨와 컨디션"><h3>날씨와 컨디션</h3><div id="h3wx">${wxHtml(d)}</div></section>
-  <section class="h3 h3cookie-sec" aria-label="오늘의 쿠키"><h3>오늘의 쿠키</h3>
+  <section class="h3 h3cookie-sec" aria-label="오늘의 쿠키"><h3>오늘의 포춘쿠키</h3>
     <details class="h3ck"><summary>${COOKIE}<span>눌러서 쿠키 열기</span></summary><div class="h3slip"><b>${esc(d.caution.title)}</b><p>${esc(d.caution.text)}</p><small>행운의 ${esc(d.lucky[0]?.label.replace('행운의 ', '') ?? '색')}: ${esc(d.lucky[0]?.value ?? '')} · 줄이면 좋은 색: ${esc(d.avoid)}</small></div></details>
   </section>
   ${d.zodiac ? `<section class="h3 h3zod" aria-label="오늘의 한마디"><h3>${esc(d.zodiac.name)} 오늘의 한마디</h3><p class="h3say">${esc(d.zodiac.text)}</p></section>` : ''}`
