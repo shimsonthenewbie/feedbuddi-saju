@@ -69,9 +69,9 @@ export function weatherTips(w: Weather, healthScore: number): string[] {
 }
 
 /* ───────── 체크리스트 저장 ───────── */
-interface TodoState { done: Record<string, boolean>; mine: { id: string; text: string; done: boolean }[] }
+interface TodoState { done: Record<string, boolean>; mine: { id: string; text: string; done: boolean }[]; edit?: Record<string, string>; hide?: Record<string, boolean> }
 const todoKey = (d: string) => 'yy3_todo_' + d
-function loadTodo(d: string): TodoState { try { const j = JSON.parse(localStorage.getItem(todoKey(d)) || 'null'); if (j && j.done && Array.isArray(j.mine)) return j } catch { /* 무시 */ } return { done: {}, mine: [] } }
+function loadTodo(d: string): TodoState { try { const j = JSON.parse(localStorage.getItem(todoKey(d)) || 'null'); if (j && j.done && Array.isArray(j.mine)) return { edit: {}, hide: {}, ...j } } catch { /* 무시 */ } return { done: {}, mine: [], edit: {}, hide: {} } }
 function saveTodo(d: string, s: TodoState) { try { localStorage.setItem(todoKey(d), JSON.stringify(s)); for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('yy3_todo_') && k < todoKey(d)) { const dk = k.slice(9); if (dk < d) { /* 지난 날짜는 3일 뒤 정리 */ const old = new Date(dk).getTime(); if (Date.now() - old > 3 * 86400000) localStorage.removeItem(k) } } } } catch { /* 무시 */ } }
 
 let wx: Weather | null = null
@@ -80,11 +80,6 @@ let wxState: 'idle' | 'loading' | 'ok' | 'denied' | 'error' = 'idle'
 
 /* ───────── 손그림풍 선화 (잉크 선 + 포인트 한 가지) ───────── */
 const INK = 'stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"'
-function spot(band: 'hi' | 'mid' | 'lo'): string {
-  if (band === 'hi') return `<svg class="h3spot" viewBox="0 0 96 96" aria-hidden="true"><g ${INK}><path d="M48 24c5-.4 10 1.6 13.4 5.2 3.6 3.4 5.4 8.4 5 13.2-.4 5-3 9.6-7 12.4-4 2.8-9 3.6-13.6 2.6-4.6-1.2-8.6-4.4-10.4-8.8-1.8-4.4-1.4-9.6 1-13.6C38 29 42.6 25.2 48 24z"/><path d="M48 10v8M48 78v8M14 48h8M74 48h8M24 24l5.6 5.6M66.4 66.4L72 72M24 72l5.6-5.6M66.4 29.6L72 24"/></g><path d="M41 45c2 3 4 4 7 4s5-1 7-4" ${INK} stroke="#c8553d"/><circle cx="42" cy="40" r="1.2" fill="currentColor"/><circle cx="54" cy="40" r="1.2" fill="currentColor"/></svg>`
-  if (band === 'mid') return `<svg class="h3spot" viewBox="0 0 96 96" aria-hidden="true"><g ${INK}><path d="M28 66c-8.4.4-14-4.6-14-11 0-5.8 4.4-10.4 10.4-11 1.6-8 8.6-14 17.4-14 7.4 0 13.4 4 16 10 1-.4 2.2-.6 3.4-.6 6.4 0 11.4 4.8 11.4 10.8 0 6.2-5 11.4-11.6 11.8z"/><path d="M34 74l-3 6M48 74l-3 6M62 74l-3 6" stroke="#c8553d"/></g></svg>`
-  return `<svg class="h3spot" viewBox="0 0 96 96" aria-hidden="true"><g ${INK}><path d="M16 50c2-18 16-28 32-28s30 10 32 28z"/><path d="M48 50v22c0 5-4 8-8 6"/><path d="M30 50c1-8 5-14 10-17M66 50c-1-8-5-14-10-17" opacity=".5"/></g><path d="M58 14c2 3 3 5 0 8-3-3-2-5 0-8z" fill="#c8553d" stroke="none"/></svg>`
-}
 const COOKIE = `<svg class="h3cookie" viewBox="0 0 120 80" aria-hidden="true"><g ${INK}><path d="M18 52c2-17 18-28 38-26 10 1 18 6 22 14 4 6 3 12-2 16-8 2-14-2-22-2-10 0-20 4-34 2-3-1-4-2-2-4z"/><path d="M56 26c-4 8-4 18 2 28" opacity=".6"/><path d="M78 40c8-8 20-10 26-4-4 8-14 14-24 14" /></g><rect x="88" y="26" width="22" height="9" rx="1" transform="rotate(-14 99 30)" fill="#efd68f" stroke="currentColor" stroke-width="1.4"/></svg>`
 
 const band = (s: number) => (s >= 68 ? 'hi' : s >= 46 ? 'mid' : 'lo') as 'hi' | 'mid' | 'lo'
@@ -101,11 +96,13 @@ function autoItems(d: HomeData): { id: string; text: string; tag: string }[] {
 }
 function todoHtml(d: HomeData): string {
   const st = loadTodo(d.dateKey)
-  const rows = [...autoItems(d).map((a) => ({ id: a.id, text: a.text, tag: a.tag, done: !!st.done[a.id], mine: false })), ...st.mine.map((m) => ({ id: m.id, text: m.text, tag: '내 할 일', done: m.done, mine: true }))]
+  const hid = st.hide ?? {}; const ed = st.edit ?? {}
+  const rows = [...autoItems(d).filter((a) => !hid[a.id]).map((a) => ({ id: a.id, text: ed[a.id] ?? a.text, tag: a.tag, done: !!st.done[a.id], mine: false })), ...st.mine.map((m) => ({ id: m.id, text: m.text, tag: '내 할 일', done: m.done, mine: true }))]
+  const hiddenN = autoItems(d).filter((a) => hid[a.id]).length
   const left = rows.filter((r) => !r.done).length
-  return `<ul class="h3list" id="h3list">${rows.map((r) => `<li class="${r.done ? 'done' : ''}"><label><input type="checkbox" data-todo="${esc(r.id)}" data-mine="${r.mine ? 1 : 0}" ${r.done ? 'checked' : ''}><span class="h3box" aria-hidden="true"></span><span class="h3t">${esc(r.text)}<i>${esc(r.tag)}</i></span></label>${r.mine ? `<button type="button" class="h3x" data-del="${esc(r.id)}" aria-label="삭제">×</button>` : ''}</li>`).join('')}</ul>
+  return `<ul class="h3list" id="h3list">${rows.map((r) => `<li class="${r.done ? 'done' : ''}"><label><input type="checkbox" data-todo="${esc(r.id)}" data-mine="${r.mine ? 1 : 0}" ${r.done ? 'checked' : ''}><span class="h3box" aria-hidden="true"></span><span class="h3t">${esc(r.text)}<i>${esc(r.tag)}</i></span></label><button type="button" class="h3e" data-edit="${esc(r.id)}" data-mine="${r.mine ? 1 : 0}" aria-label="수정">수정</button><button type="button" class="h3x" data-del="${esc(r.id)}" data-mine="${r.mine ? 1 : 0}" aria-label="삭제">×</button></li>`).join('')}</ul>
   <form class="h3add" id="h3add"><input type="text" id="h3in" maxlength="40" placeholder="할 일 직접 입력하기" aria-label="내 할 일 추가"><button type="submit">추가</button></form>
-  <p class="h3left" id="h3left">${left ? `남은 할 일 ${left}개` : '오늘 할 일 모두 완료'}</p>`
+  <p class="h3left" id="h3left">${left ? `남은 할 일 ${left}개` : '오늘 할 일 모두 완료'}${hiddenN ? ' · <button type="button" class="h3rs" id="h3rs">지운 추천 다시 보기</button>' : ''}</p>`
 }
 function wxHtml(d: HomeData): string {
   const hs = d.axes.find((a) => a.key === 'health')?.score ?? 50
@@ -123,7 +120,7 @@ export function homeV3Html(d: HomeData): string {
   const lead = pick ? `${pick.name} 흐름 ${SIG_LABEL[pick.sig]}` : ''
   return `<section class="h3 h3today ${b}" aria-label="오늘 카드">
     <p class="h3date">${esc(d.dateLabel)} · ${esc(d.name)}의 하루</p>
-    <div class="h3top"><div class="h3sc"><b>${d.score}</b><span>점</span></div>${spot(b)}</div>
+    <div class="h3top"><div class="h3sc"><b>${d.score}</b><span>점</span></div></div>
     <p class="h3lab">${esc(d.label)}</p>
     <h2 class="h3hl">${esc(d.headline)}</h2>
     ${lead ? `<p class="h3lead">${esc(lead)} · ${esc(pick!.todo)}</p>` : ''}
@@ -131,11 +128,11 @@ export function homeV3Html(d: HomeData): string {
     <div class="h3btns"><button type="button" class="h3btn ghost" data-hero="tomorrow">내일 흐름 보기</button><button type="button" class="h3btn solid" data-hero="today">오늘 운세 전체 보기</button></div>
   </section>
   <section class="h3 h3todo" aria-label="오늘 해볼 것"><h3>오늘 해볼 것</h3><p class="h3sub">오늘 흐름에 맞춘 추천 할 일 · 내 할 일 추가 가능</p><div id="h3todo">${todoHtml(d)}</div></section>
-  <section class="h3 h3weather" aria-label="날씨와 컨디션"><h3>날씨와 컨디션</h3><div id="h3wx">${wxHtml(d)}</div></section>
   <section class="h3 h3cookie-sec" aria-label="오늘의 쿠키"><h3>오늘의 포춘쿠키</h3>
     <details class="h3ck"><summary>${COOKIE}<span>눌러서 쿠키 열기</span></summary><div class="h3slip"><b>${esc(d.caution.title)}</b><p>${esc(d.caution.text)}</p><small>행운의 ${esc(d.lucky[0]?.label.replace('행운의 ', '') ?? '색')}: ${esc(d.lucky[0]?.value ?? '')} · 줄이면 좋은 색: ${esc(d.avoid)}</small></div></details>
   </section>
-  ${d.zodiac ? `<section class="h3 h3zod" aria-label="오늘의 한마디"><h3>${esc(d.zodiac.name)} 오늘의 한마디</h3><p class="h3say">${esc(d.zodiac.text)}</p></section>` : ''}`
+  ${d.zodiac ? `<section class="h3 h3zod" aria-label="오늘의 한마디"><h3>${esc(d.zodiac.name)} 오늘의 한마디</h3><p class="h3say">${esc(d.zodiac.text)}</p></section>` : ''}
+  <section class="h3 h3weather" aria-label="날씨와 컨디션"><h3>날씨와 컨디션</h3><div id="h3wx">${wxHtml(d)}</div></section>`
 }
 
 export function bindHomeV3(root: HTMLElement, d: HomeData) {
@@ -146,7 +143,27 @@ export function bindHomeV3(root: HTMLElement, d: HomeData) {
       if (c.dataset.mine === '1') { const m = st.mine.find((x) => x.id === id); if (m) m.done = c.checked } else st.done[id] = c.checked
       saveTodo(d.dateKey, st); refreshTodo()
     }))
-    root.querySelectorAll<HTMLElement>('#h3list [data-del]').forEach((b) => b.addEventListener('click', () => { const st = loadTodo(d.dateKey); st.mine = st.mine.filter((x) => x.id !== b.dataset.del); saveTodo(d.dateKey, st); refreshTodo() }))
+    root.querySelectorAll<HTMLElement>('#h3list [data-del]').forEach((b) => b.addEventListener('click', () => {
+      const st = loadTodo(d.dateKey); const id = b.dataset.del!
+      if (b.dataset.mine === '1') st.mine = st.mine.filter((x) => x.id !== id); else (st.hide ??= {})[id] = true
+      saveTodo(d.dateKey, st); refreshTodo()
+    }))
+    root.querySelectorAll<HTMLElement>('#h3list [data-edit]').forEach((b) => b.addEventListener('click', () => {
+      const li = b.closest('li'); const t = li?.querySelector('.h3t'); if (!li || !t) return
+      const id = b.dataset.edit!; const cur = (t.firstChild?.textContent ?? '').trim()
+      li.innerHTML = '<input type="text" class="h3ein" maxlength="40" aria-label="할 일 수정">'
+      const inp = li.querySelector<HTMLInputElement>('.h3ein')!; inp.value = cur; inp.focus(); inp.select()
+      let done = false
+      const save = (ok: boolean) => {
+        if (done) return; done = true
+        const v = inp.value.trim(); const st = loadTodo(d.dateKey)
+        if (ok && v) { if (b.dataset.mine === '1') { const m = st.mine.find((x) => x.id === id); if (m) m.text = v } else (st.edit ??= {})[id] = v; saveTodo(d.dateKey, st) }
+        refreshTodo()
+      }
+      inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') save(true); if (e.key === 'Escape') save(false) })
+      inp.addEventListener('blur', () => save(true))
+    }))
+    root.querySelector('#h3rs')?.addEventListener('click', () => { const st = loadTodo(d.dateKey); st.hide = {}; saveTodo(d.dateKey, st); refreshTodo() })
     root.querySelector<HTMLFormElement>('#h3add')?.addEventListener('submit', (e) => {
       e.preventDefault(); const inp = root.querySelector<HTMLInputElement>('#h3in')!; const v = inp.value.trim(); if (!v) return
       const st = loadTodo(d.dateKey); if (st.mine.length >= 20) return

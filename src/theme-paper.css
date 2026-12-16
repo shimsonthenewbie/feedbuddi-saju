@@ -137,3 +137,7 @@ input[type=text],input[type=date],input[type=time],select,textarea{background:#f
 .t2bar{background:var(--line)}.t2bar i{background:var(--ink)}.t2bar.hi i{background:var(--sage)}.t2bar.lo i{background:var(--tc)}
 .t2views button,.t2tabs button{background:transparent;border:1.5px solid var(--ink)}
 .t2sec,.t2mind details,.t2story{background:var(--card2);border-color:var(--line)}
+.h3e{border:0;background:none;color:var(--mute);font-size:12px;cursor:pointer;padding:6px 6px;text-decoration:underline;text-underline-offset:3px}
+.h3ein{flex:1;font:inherit;font-size:15px;padding:9px 10px;border:1.5px solid var(--ink);border-radius:8px;background:var(--card);color:var(--ink)}
+.h3rs{border:0;background:none;color:var(--tc);font:inherit;font-size:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:0}
+.h3top{min-height:0}
