@@ -2,6 +2,7 @@ import { aiConsentHtml, aiConsentOk, looksSensitive, showSensitive } from './ai-
 import { ticketBanner } from './ticket-banner'
 import { acct, acctHtml, initAccount, pushData, consentSave, logout as acctLogout, deleteAccount } from './account'
 import './style.css'
+import './theme-paper.css'
 import { calculateSaju } from './engine/saju'
 import { SEOUL, filterCities, formatCityName, type City } from './engine/cities'
 import { BRANCH_ELEMENT, STEM_INFO } from './engine/constants'
@@ -20,6 +21,8 @@ import { dailyFortune } from './myeongri/daily'
 import { composeDaily } from './i18n/daily'
 import { access, CATALOG } from './pay/catalog'
 import { composeTodayKo } from './i18n/daily/todayKo'
+import { homeV3Html, bindHomeV3, type HomeData } from './home-v3'
+import { zodiacToday } from './i18n/daily/todayKo2'
 import { todayData } from './myeongri/today'
 import { todayHtml, bindToday, loadingHtml, shouldLoad, yearStory, yearStoryHtml, pairStory, pairStoryHtml } from './today-ui'
 import { getYearGanzi } from './engine/pillars'
@@ -1216,13 +1219,18 @@ function heroHtml(): string {
   }
   try {
     const r = resultOf(pr); const a = analyze(r)
-    const v = composeTodayKo(todayData(r, a, new Date()))
-    const d = new Date()
-    const days = ['일', '월', '화', '수', '목', '금', '토']
-    return `<section class="hero0 has"><p class="hd">${d.getMonth() + 1}월 ${d.getDate()}일 ${days[d.getDay()]}요일 · ${selectedName() === '나' ? '나의' : esc(selectedName()) + '님의'} 운세</p>
-      <div class="hs"><b>${v.score}</b><span>점</span></div><p class="hl">${esc(v.label)}</p><p class="hh">${esc(v.headline)}</p><p class="hdl">${esc(v.delta)}</p>
-      <div class="hbtn"><button type="button" class="ghostb" data-hero="tomorrow">다른 날 보기</button><button type="button" class="darkb" data-hero="today">자세히 보기</button></div></section>`
+    const hd = homeData(r, a)
+    return homeV3Html(hd)
   } catch { return '' }
+}
+function homeData(r: SajuResult, a: ReturnType<typeof analyze>): HomeData {
+  const d = new Date()
+  const t = todayData(r, a, d)
+  const v = composeTodayKo(t)
+  const zs = zodiacToday(t.dayGanzi[1], t.who.yearBranch, t.base.seed, t.dayGanzi[0]).find((z) => z.mine) ?? null
+  const days = ['일', '월', '화', '수', '목', '금', '토']
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return { dateKey: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, dateLabel: `${d.getMonth() + 1}월 ${d.getDate()}일 ${days[d.getDay()]}요일`, name: selectedName() === '나' ? '나' : selectedName() + '님', score: v.score, label: v.label, headline: v.headline, check: v.check, caution: v.caution, lucky: v.lucky, avoid: v.avoid, axes: v.axes, zodiac: zs ? { name: zs.name, text: zs.text } : null }
 }
 function quickHtml(): string {
   return `<div class="quick" role="list">${QUICK.map(([m, hj, n]) => `<button type="button" role="listitem" data-open="${m}"><i>${hj}</i>${n}</button>`).join('')}</div>`
@@ -1242,6 +1250,7 @@ function koHomeHtml(): string {
   <p class="morep"><button type="button" class="linkbtn" data-mode="menu">서비스 전체 보기 ›</button></p>`
 }
 function bindHome() {
+  { const pr = loadProfile(); if (pr && mode === 'home' && lang === 'ko') { try { const r = resultOf(pr); bindHomeV3(app, homeData(r, analyze(r))) } catch { /* 무시 */ } } }
   document.getElementById('regme')?.addEventListener('click', openSelectSheet.bind(null))
   document.querySelectorAll<HTMLElement>('[data-hero]').forEach((b) => b.addEventListener('click', () => { dayOffset = b.dataset.hero === 'tomorrow' ? 1 : 0; mode = 'today'; window.scrollTo(0, 0); render() }))
   document.querySelectorAll<HTMLElement>('[data-open]').forEach((b) => b.addEventListener('click', () => {
