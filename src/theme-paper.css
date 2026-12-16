@@ -122,3 +122,18 @@ input[type=text],input[type=date],input[type=time],select,textarea{background:#f
 .h3say{margin:0;font:600 16.5px/1.7 var(--serif);word-break:keep-all}
 .h3zod{background:var(--sage-bg)}
 @media (prefers-reduced-motion:no-preference){.h3btn,.go,.h3box{transition:transform .08s}}
+
+/* 오행 색: 한 칸씩 쓰이는 사주 글자 칸을 종이 톤으로 */
+:root{--wood:#7f9a82;--fire:#cf5f46;--earth:#e2bd62;--metal:#e8e3d6;--water:#56728c;--on-el:#2a2622}
+.ch,.pillar .ch{border:1.5px solid var(--ink)}
+.pillar{background:var(--card2);border:1.5px solid var(--line)}
+.pillar.me{border-color:var(--ink)}
+.t2hero{background:var(--paper2);border:1.5px solid var(--ink);border-radius:14px 18px 13px 19px}
+.t2hero .t2ring,.t2ring{color:var(--tc)}
+.t2lab{background:var(--tc);color:#fff}
+.t2act{background:var(--card2);border:1.5px solid var(--ink)}
+.t2act span{background:var(--sage)}
+.t2act.warn span{background:var(--tc)}
+.t2bar{background:var(--line)}.t2bar i{background:var(--ink)}.t2bar.hi i{background:var(--sage)}.t2bar.lo i{background:var(--tc)}
+.t2views button,.t2tabs button{background:transparent;border:1.5px solid var(--ink)}
+.t2sec,.t2mind details,.t2story{background:var(--card2);border-color:var(--line)}
