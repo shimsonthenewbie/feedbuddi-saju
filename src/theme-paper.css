@@ -76,7 +76,7 @@ input[type=text],input[type=date],input[type=time],select,textarea{background:#f
 .h3sig{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
 .h3sig span{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;padding:4px 10px;border:1.5px solid var(--ink);border-radius:999px;background:transparent}
 .h3sig i{width:8px;height:8px;border-radius:50%;background:var(--mute)}
-.h3sig .go i{background:var(--sage)}.h3sig .care i{background:var(--tc)}.h3sig .ok i{background:var(--butter);border:1px solid var(--ink)}
+.h3sig .sg-go i{background:var(--sage)}.h3sig .sg-care i{background:var(--tc)}.h3sig .sg-ok i{background:var(--butter);border:1px solid var(--ink)}
 .h3btns{display:grid;grid-template-columns:1fr 1.3fr;gap:10px}
 .h3btn{font:700 14.5px var(--sans);padding:11px 0;border-radius:12px;border:1.5px solid var(--ink);cursor:pointer;background:transparent;color:var(--ink)}
 .h3btn.solid{background:var(--ink);color:var(--paper)}

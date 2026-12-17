@@ -127,7 +127,7 @@ export function homeV3Html(d: HomeData): string {
     <p class="h3lab">${esc(d.label)}</p>
     <h2 class="h3hl">${esc(d.headline)}</h2>
     ${lead ? `<p class="h3lead">${esc(lead)} · ${esc(pick!.todo)}</p>` : ''}
-    <div class="h3sig">${sg.all.map((a) => `<span class="${a.sig}"><i></i>${esc(a.name)} ${SIG_LABEL[a.sig]}</span>`).join('')}</div>
+    <div class="h3sig">${sg.all.map((a) => `<span class="sg-${a.sig}"><i></i>${esc(a.name)} ${SIG_LABEL[a.sig]}</span>`).join('')}</div>
     <div class="h3btns"><button type="button" class="h3btn ghost" data-hero="tomorrow">내일 흐름 보기</button><button type="button" class="h3btn solid" data-hero="today">오늘 운세 전체 보기</button></div>
   </section>
   <section class="h3 h3story" aria-label="내 사주 이야기"><div><h3>내 사주 이야기</h3><p class="h3sub">여덟 글자와 오행을 한 장씩, 쉬운 말로 짚어 드립니다</p></div><button type="button" class="h3btn solid" data-story>이야기 듣기</button></section>
