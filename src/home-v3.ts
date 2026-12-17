@@ -104,7 +104,8 @@ function todoHtml(d: HomeData): string {
   const left = rows.filter((r) => !r.done).length
   return `<ul class="h3list" id="h3list">${rows.map((r) => `<li class="${r.done ? 'done' : ''}"><label><input type="checkbox" data-todo="${esc(r.id)}" data-mine="${r.mine ? 1 : 0}" ${r.done ? 'checked' : ''}><span class="h3box" aria-hidden="true"></span><span class="h3t">${esc(r.text)}<i>${esc(r.tag)}</i></span></label><button type="button" class="h3e" data-edit="${esc(r.id)}" data-mine="${r.mine ? 1 : 0}" aria-label="수정">수정</button><button type="button" class="h3x" data-del="${esc(r.id)}" data-mine="${r.mine ? 1 : 0}" aria-label="삭제">×</button></li>`).join('')}</ul>
   <form class="h3add" id="h3add"><input type="text" id="h3in" maxlength="40" placeholder="할 일 직접 입력하기" aria-label="내 할 일 추가"><button type="submit">추가</button></form>
-  <p class="h3left" id="h3left">${left ? `남은 할 일 ${left}개` : '오늘 할 일 모두 완료'}${hiddenN ? ' · <button type="button" class="h3rs" id="h3rs">지운 추천 다시 보기</button>' : ''}</p>`
+  <p class="h3left" id="h3left">${left ? `남은 할 일 ${left}개` : '오늘 할 일 모두 완료'}${hiddenN ? ' · <button type="button" class="h3rs" id="h3rs">지운 추천 다시 보기</button>' : ''}</p>
+  <p class="h3cal"><button type="button" class="h3rs" id="h3ics">달력에 추가하기 (.ics 파일)</button></p>`
 }
 function wxHtml(d: HomeData): string {
   const hs = d.axes.find((a) => a.key === 'health')?.score ?? 50
@@ -165,6 +166,16 @@ export function bindHomeV3(root: HTMLElement, d: HomeData) {
       inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') save(true); if (e.key === 'Escape') save(false) })
       inp.addEventListener('blur', () => save(true))
     }))
+    root.querySelector('#h3ics')?.addEventListener('click', () => {
+      const st = loadTodo(d.dateKey); const hid = st.hide ?? {}; const ed = st.edit ?? {}
+      const items = [...autoItems(d).filter((a) => !hid[a.id] && !st.done[a.id]).map((a) => ed[a.id] ?? a.text), ...st.mine.filter((m) => !m.done).map((m) => m.text)]
+      if (!items.length) return
+      const ymd = d.dateKey.replace(/-/g, ''); const nx = new Date(d.dateKey + 'T00:00:00'); nx.setDate(nx.getDate() + 1)
+      const end = nx.getFullYear() + String(nx.getMonth() + 1).padStart(2, '0') + String(nx.getDate()).padStart(2, '0')
+      const esc2 = (x: string) => x.replace(/[\\;,]/g, (c) => '\\' + c).replace(/\n/g, ' ')
+      const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//yongyong-saju//todo//KO', ...items.flatMap((t, i) => ['BEGIN:VEVENT', `UID:${ymd}-${i}-${Date.now()}@saju.feedbuddi.com`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`, `DTSTART;VALUE=DATE:${ymd}`, `DTEND;VALUE=DATE:${end}`, `SUMMARY:${esc2(t)}`, 'END:VEVENT']), 'END:VCALENDAR'].join('\r\n')
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = `오늘-할-일-${ymd}.ics`; document.body.appendChild(a); a.click(); a.remove()
+    })
     root.querySelector('#h3rs')?.addEventListener('click', () => { const st = loadTodo(d.dateKey); st.hide = {}; saveTodo(d.dateKey, st); refreshTodo() })
     root.querySelector<HTMLFormElement>('#h3add')?.addEventListener('submit', (e) => {
       e.preventDefault(); const inp = root.querySelector<HTMLInputElement>('#h3in')!; const v = inp.value.trim(); if (!v) return
