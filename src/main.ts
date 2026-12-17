@@ -22,6 +22,7 @@ import { composeDaily } from './i18n/daily'
 import { access, CATALOG } from './pay/catalog'
 import { composeTodayKo } from './i18n/daily/todayKo'
 import { homeV3Html, bindHomeV3, type HomeData } from './home-v3'
+import { openStory } from './story'
 import { zodiacToday } from './i18n/daily/todayKo2'
 import { todayData } from './myeongri/today'
 import { todayHtml, bindToday, loadingHtml, shouldLoad, yearStory, yearStoryHtml, pairStory, pairStoryHtml } from './today-ui'
@@ -1253,7 +1254,7 @@ function koHomeHtml(): string {
   <p class="morep"><button type="button" class="linkbtn" data-mode="menu">서비스 전체 보기 ›</button></p>`
 }
 function bindHome() {
-  { const pr = loadProfile(); if (pr && mode === 'home' && lang === 'ko') { try { const r = resultOf(pr); bindHomeV3(app, homeData(r, analyze(r))) } catch { /* 무시 */ } } }
+  { const pr = loadProfile(); if (pr && mode === 'home' && lang === 'ko') { try { const r = resultOf(pr); const an = analyze(r); bindHomeV3(app, homeData(r, an)); app.querySelector('[data-story]')?.addEventListener('click', () => openStory({ name: selectedName() === '나' ? '나' : selectedName(), r, a: an, onDetail: () => openDetail('report'), onAsk: () => { mode = 'ask'; window.scrollTo(0, 0); render() } })) } catch { /* 무시 */ } } }
   document.getElementById('regme')?.addEventListener('click', openSelectSheet.bind(null))
   document.querySelectorAll<HTMLElement>('[data-hero]').forEach((b) => b.addEventListener('click', () => { dayOffset = b.dataset.hero === 'tomorrow' ? 1 : 0; mode = 'today'; window.scrollTo(0, 0); render() }))
   document.querySelectorAll<HTMLElement>('[data-open]').forEach((b) => b.addEventListener('click', () => {

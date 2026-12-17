@@ -130,6 +130,7 @@ export function homeV3Html(d: HomeData): string {
     <div class="h3sig">${sg.all.map((a) => `<span class="${a.sig}"><i></i>${esc(a.name)} ${SIG_LABEL[a.sig]}</span>`).join('')}</div>
     <div class="h3btns"><button type="button" class="h3btn ghost" data-hero="tomorrow">내일 흐름 보기</button><button type="button" class="h3btn solid" data-hero="today">오늘 운세 전체 보기</button></div>
   </section>
+  <section class="h3 h3story" aria-label="내 사주 이야기"><div><h3>내 사주 이야기</h3><p class="h3sub">여덟 글자와 오행을 한 장씩, 쉬운 말로 짚어 드립니다</p></div><button type="button" class="h3btn solid" data-story>이야기 듣기</button></section>
   <section class="h3 h3todo" aria-label="오늘 해볼 것"><h3>오늘 해볼 것</h3><p class="h3sub">오늘 흐름에 맞춘 추천 할 일 · 내 할 일 추가 가능</p><div id="h3todo">${todoHtml(d)}</div></section>
   <section class="h3 h3cookie-sec" aria-label="오늘의 쿠키"><h3>오늘의 포춘쿠키</h3>
     <details class="h3ck"><summary>${COOKIE}<span>눌러서 쿠키 열기</span></summary><div class="h3slip"><b>${esc(d.caution.title)}</b><p>${esc(d.caution.text)}</p><small>행운의 ${esc(d.lucky[0]?.label.replace('행운의 ', '') ?? '색')}: ${esc(d.lucky[0]?.value ?? '')} · 줄이면 좋은 색: ${esc(d.avoid)}</small></div></details>
