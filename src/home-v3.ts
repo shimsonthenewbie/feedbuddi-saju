@@ -82,6 +82,8 @@ let wxState: 'idle' | 'loading' | 'ok' | 'denied' | 'error' = 'idle'
 const INK = 'stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"'
 const COOKIE = `<svg class="h3cookie" viewBox="0 0 120 80" aria-hidden="true"><g ${INK}><path d="M18 52c2-17 18-28 38-26 10 1 18 6 22 14 4 6 3 12-2 16-8 2-14-2-22-2-10 0-20 4-34 2-3-1-4-2-2-4z"/><path d="M56 26c-4 8-4 18 2 28" opacity=".6"/><path d="M78 40c8-8 20-10 26-4-4 8-14 14-24 14" /></g><rect x="88" y="26" width="22" height="9" rx="1" transform="rotate(-14 99 30)" fill="#efd68f" stroke="currentColor" stroke-width="1.4"/></svg>`
 
+const ZK: Record<string, string> = { 쥐: 'rat', 소: 'ox', 호: 'tiger', 토: 'rabbit', 용: 'dragon', 뱀: 'snake', 말: 'horse', 양: 'sheep', 원: 'monkey', 닭: 'rooster', 개: 'dog', 돼: 'pig' }
+const zodKey = (n: string) => ZK[n[0]] ?? ''
 const band = (s: number) => (s >= 68 ? 'hi' : s >= 46 ? 'mid' : 'lo') as 'hi' | 'mid' | 'lo'
 
 /* ───────── 화면 ───────── */
@@ -120,7 +122,7 @@ export function homeV3Html(d: HomeData): string {
   const lead = pick ? `${pick.name} 흐름 ${SIG_LABEL[pick.sig]}` : ''
   return `<section class="h3 h3today ${b}" aria-label="오늘 카드">
     <p class="h3date">${esc(d.dateLabel)} · ${esc(d.name)}의 하루</p>
-    <div class="h3top"><div class="h3sc"><b>${d.score}</b><span>점</span></div></div>
+    <div class="h3top"><div class="h3sc"><b>${d.score}</b><span>점</span></div>${d.zodiac && zodKey(d.zodiac.name) ? `<img class="h3char" src="/char/zodiac-${zodKey(d.zodiac.name)}.png" alt="" onerror="this.remove()">` : ''}</div>
     <p class="h3lab">${esc(d.label)}</p>
     <h2 class="h3hl">${esc(d.headline)}</h2>
     ${lead ? `<p class="h3lead">${esc(lead)} · ${esc(pick!.todo)}</p>` : ''}

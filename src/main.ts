@@ -165,7 +165,7 @@ const T = {
     who: '의 사주',
     dToday: '오늘', dYest: '어제', dTom: '내일', change: '정보 바꾸기',
     shopTitle: '준비 중인 풀이',
-    shopNote: '가격과 구성은 아직 정해지지 않았어요. 지금은 둘러보기만 가능해요.',
+    shopNote: '가격과 구성은 준비 중 · 지금은 둘러보기만 가능합니다.',
     shopItems: [
       ['運', '오늘의 운세', '매일 확인하는 하루 흐름', '무료'],
       ['歲', '올해 흐름', '월별로 보는 올해의 기회와 쉬어갈 때', '베타 무료'],
@@ -1109,13 +1109,16 @@ function showPick() {
   document.getElementById('reset')!.onclick = () => { clearProfile(); render() }
 }
 
+/** 캐릭터 이미지 자리: public/char/<키>.png 가 있으면 한자 타일 위에 덮고, 없으면 그대로 둔다. */
+const chImg = (key: string) => `<img class="chr" src="/char/${key}.png" alt="" loading="lazy" onerror="this.remove()">`
+
 function navHtml(): string {
   const x = t()
   const ko = lang === 'ko'
   const items: [Mode, string, string][] = ko
     ? [['home', '家', '홈'], ['menu', '運', '운세·타로'], ['ask', '問', '상담'], ['solo', '命', '내 사주'], ['shop', '福', '혜택']]
     : [['home', '家', x.home], ['today', '運', x.today], ['ask', '問', x.ask], ['solo', '命', x.solo], ['shop', '籤', x.shop]]
-  const onMenu = ko && (PROFILE_MODES.includes(mode) || mode === 'detail' || mode === 'tarot' || mode === 'dream' || mode === 'match' || mode === 'koname' || mode === 'taegil' || mode === 'name')
+  const onMenu = ko && !items.some(([m]) => m === mode) && (PROFILE_MODES.includes(mode) || mode === 'detail' || mode === 'tarot' || mode === 'dream' || mode === 'match' || mode === 'koname' || mode === 'taegil' || mode === 'name')
   return `<nav class="bnav" aria-label="menu">${items.map(([m, hj, label]) => `<button type="button" data-mode="${m}" class="${mode === m || (m === 'menu' && onMenu) ? 'on' : ''}" ${mode === m ? 'aria-current="page"' : ''}><span class="hj">${hj}</span>${esc(label)}</button>`).join('')}</nav>`
 }
 
@@ -1158,7 +1161,7 @@ function detailHtml(): string {
   const cur = loadProfile()
   const card = cur ? `<div class="pcard"><div class="pch"><b>${esc(selectedName())}</b>${guestProfile ? '' : '<i>본인</i>'}<button type="button" class="sbtn" id="selchg2">변경</button></div><p class="pcb">${esc(birthLine(cur))}</p>${miniChart(cur)}</div>` : ''
   return `<section class="card det">${card}
-    <div class="dhero"><span class="fth big" aria-hidden="true">${sv.hj}</span><h2>${esc(sv.name)}${sv.tag ? `<i class="ftag">${sv.tag}</i>` : ''}</h2><p class="dsub">${esc(sv.desc)}</p>
+    <div class="dhero"><span class="fth big" aria-hidden="true">${sv.hj}${chImg('menu-' + sv.go)}</span><h2>${esc(sv.name)}${sv.tag ? `<i class="ftag">${sv.tag}</i>` : ''}</h2><p class="dsub">${esc(sv.desc)}</p>
       <p class="dpr ${free ? 'free' : ''}">${esc(sv.price)}</p></div>
     ${sv.pts ? `<h3 class="sec2">이런 걸 알려 줘요</h3><ul class="dpts">${sv.pts.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
     ${sv.who ? `<h3 class="sec2">이런 분께 추천</h3><p class="dwho">${esc(sv.who)}</p>` : ''}
@@ -1205,7 +1208,7 @@ function bindBanner() {
 let homeCat = '전체'
 function feedHtml(): string {
   const list = KO_SVC.filter((s) => homeCat === '전체' || s.cats.includes(homeCat))
-  return list.map((s) => `<li><button type="button" class="fc" data-detail="${s.go}"><span class="fth" aria-hidden="true">${s.hj}</span><span class="fbody"><span class="ft">${esc(s.name)}${s.tag ? `<i class="ftag">${s.tag}</i>` : ''}</span><span class="fd">${esc(s.desc)}</span></span><span class="fpr ${/무료/.test(s.price) ? 'free' : ''}">${esc(s.price)}</span></button></li>`).join('')
+  return list.map((s) => `<li><button type="button" class="fc" data-detail="${s.go}"><span class="fth" aria-hidden="true">${s.hj}${chImg('menu-' + s.go)}</span><span class="fbody"><span class="ft">${esc(s.name)}${s.tag ? `<i class="ftag">${s.tag}</i>` : ''}</span><span class="fd">${esc(s.desc)}</span></span><span class="fpr ${/무료/.test(s.price) ? 'free' : ''}">${esc(s.price)}</span></button></li>`).join('')
 }
 
 
