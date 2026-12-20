@@ -1069,3 +1069,12 @@ input[type=text],select,textarea{background:#fff;border:1.5px solid var(--line);
 .bnc.bimg::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(24,12,40,.82) 0%,rgba(24,12,40,.45) 55%,rgba(24,12,40,0) 100%);border-radius:inherit}
 .bnc.bimg>*{position:relative}.bnc.bimg .bnh{display:none}
 .lovehero{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:50% 30%;border-radius:16px;margin:0 0 12px}
+
+/* 연애 상세: 큰 일러스트 위에 제목 얹기, 작은 캐릭터 타일·중복 제목 숨김 */
+.lovetop{position:relative;margin:-4px -4px 14px;border-radius:18px;overflow:hidden;aspect-ratio:4/5;max-height:520px;background:#14182c}
+.lovetop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.lovecap{position:absolute;left:0;right:0;bottom:0;padding:70px 18px 18px;color:#fff;background:linear-gradient(180deg,rgba(10,12,30,0) 0%,rgba(10,12,30,.82) 70%)}
+.lovecap h2{margin:0 0 6px;font-size:24px;line-height:1.3;color:#fff;word-break:keep-all}
+.lovecap p{margin:0 0 8px;font-size:14.5px;line-height:1.5;opacity:.92;word-break:keep-all}
+.lovecap .dpr{display:inline-block;font-weight:800;font-size:13px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.2);color:#fff}
+.lovedet .dhero{display:none}
