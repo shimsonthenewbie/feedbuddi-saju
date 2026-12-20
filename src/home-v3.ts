@@ -116,12 +116,13 @@ function wxHtml(d: HomeData): string {
   return `<p class="h3wtip">현재 날씨와 건강 흐름에 맞는 생활 팁을 알려줘요. 위치는 날씨 확인에만 사용하며, 좌표는 이 기기에만 안전하게 저장해요.</p><button type="button" class="h3btn" id="h3geo">현재 위치의 날씨 보기</button>`
 }
 
-export function homeV3Html(d: HomeData): string {
+export function homeV3Html(d: HomeData, part: 'all' | 'today' | 'rest' = 'all'): string {
   const b = band(d.score)
   const sg = signals(d.axes)
   const pick = sg.best && sg.best.sig === 'go' ? sg.best : sg.worst && sg.worst.sig === 'care' ? sg.worst : sg.best
   const lead = pick ? `${pick.name} 흐름 ${SIG_LABEL[pick.sig]}` : ''
-  return `<section class="h3 h3today ${b}" aria-label="오늘의 카드">
+  const secs: string[] = [
+    `<section class="h3 h3today ${b}" aria-label="오늘의 카드">
     <p class="h3date">${esc(d.dateLabel)} · ${esc(d.name)}의 하루</p>
     <div class="h3top"><div class="h3sc"><b>${d.score}</b><span>점</span></div>${d.zodiac && zodKey(d.zodiac.name) ? `<img class="h3char" src="/char/zodiac-${zodKey(d.zodiac.name)}.png" alt="" onerror="this.remove()">` : ''}</div>
     <p class="h3lab">${esc(d.label)}</p>
@@ -129,14 +130,19 @@ export function homeV3Html(d: HomeData): string {
     ${lead ? `<p class="h3lead">${esc(lead)} · ${esc(pick!.todo)}</p>` : ''}
     <div class="h3sig">${sg.all.map((a) => `<span class="sg-${a.sig}"><i></i>${esc(a.name)} ${SIG_LABEL[a.sig]}</span>`).join('')}</div>
     <div class="h3btns"><button type="button" class="h3btn ghost" data-hero="tomorrow">내일의 흐름 보기</button><button type="button" class="h3btn solid" data-hero="today">오늘의 운세 전체 보기</button></div>
-  </section>
-  <section class="h3 h3story" aria-label="내 사주 이야기"><div><h3>내 사주 이야기</h3><p class="h3sub">사주 여덟 글자와 오행을 한 장씩 쉽게 풀어드려요</p></div><button type="button" class="h3btn solid" data-story>이야기 듣기</button></section>
-  <section class="h3 h3todo" aria-label="오늘 실천할 일"><h3>오늘 실천할 일</h3><p class="h3sub">오늘의 흐름에 맞춘 추천 할 일 · 내 할 일도 추가 가능</p><div id="h3todo">${todoHtml(d)}</div></section>
-  <section class="h3 h3cookie-sec" aria-label="오늘의 쿠키"><h3>오늘의 포춘쿠키</h3>
+  </section>`,
+    `<section class="h3 h3story" aria-label="내 사주 이야기"><div><h3>내 사주 이야기</h3><p class="h3sub">사주 여덟 글자와 오행을 한 장씩 쉽게 풀어드려요</p></div><button type="button" class="h3btn solid" data-story>이야기 듣기</button></section>`,
+    `<section class="h3 h3todo" aria-label="오늘 실천할 일"><h3>오늘 실천할 일</h3><p class="h3sub">오늘의 흐름에 맞춘 추천 할 일 · 내 할 일도 추가 가능</p><div id="h3todo">${todoHtml(d)}</div></section>`,
+    `<section class="h3 h3cookie-sec" aria-label="오늘의 쿠키"><h3>오늘의 포춘쿠키</h3>
     <details class="h3ck"><summary>${COOKIE}<span>쿠키 눌러서 열기</span></summary><div class="h3slip"><b>${esc(d.caution.title)}</b><p>${esc(d.caution.text)}</p><small>행운의 ${esc(d.lucky[0]?.label.replace('행운의 ', '') ?? '색')}: ${esc(d.lucky[0]?.value ?? '')} · 줄이면 좋은 색: ${esc(d.avoid)}</small></div></details>
-  </section>
-  ${d.zodiac ? `<section class="h3 h3zod" aria-label="오늘의 한마디"><h3>${esc(d.zodiac.name)} 오늘의 한마디</h3><p class="h3say">${esc(d.zodiac.text)}</p></section>` : ''}
-  <section class="h3 h3weather" aria-label="날씨와 컨디션"><h3>날씨와 컨디션</h3><div id="h3wx">${wxHtml(d)}</div></section>`
+  </section>`,
+    `${d.zodiac ? `<section class="h3 h3zod" aria-label="오늘의 한마디"><h3>${esc(d.zodiac.name)} 오늘의 한마디</h3><p class="h3say">${esc(d.zodiac.text)}</p></section>` : ''}`,
+    `<section class="h3 h3weather" aria-label="날씨와 컨디션"><h3>날씨와 컨디션</h3><div id="h3wx">${wxHtml(d)}</div></section>`
+  ]
+  // 홈 첫 화면 순서: 내 운세 카드 → (배너는 main에서) → 나머지. 오늘 실천할 일(체크리스트)은 베타라 홈에서는 숨김
+  if (part === 'today') return secs[0]
+  if (part === 'rest') return [secs[1], secs[3], secs[4], secs[5]].join('\n  ')
+  return secs.join('\n  ')
 }
 
 export function bindHomeV3(root: HTMLElement, d: HomeData) {

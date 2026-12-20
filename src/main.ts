@@ -1128,7 +1128,7 @@ function navHtml(): string {
   const x = t()
   const ko = lang === 'ko'
   const items: [Mode, string, string][] = ko
-    ? [['home', '家', '홈'], ['menu', '運', '운세·타로'], ['ask', '問', '상담'], ['solo', '命', '내 사주'], ['shop', '福', '혜택']]
+    ? [['home', '家', '홈'], ['menu', '運', '전체 운세'], ['ask', '問', '용용이 상담'], ['solo', '命', '내 사주'], ['shop', '福', '혜택']]
     : [['home', '家', x.home], ['today', '運', x.today], ['ask', '問', x.ask], ['solo', '命', x.solo], ['shop', '籤', x.shop]]
   const onMenu = ko && !items.some(([m]) => m === mode) && (PROFILE_MODES.includes(mode) || mode === 'detail' || mode === 'tarot' || mode === 'dream' || mode === 'match' || mode === 'koname' || mode === 'taegil' || mode === 'name')
   return `<nav class="bnav" aria-label="menu">${items.map(([m, hj, label]) => `<button type="button" data-mode="${m}" class="${mode === m || (m === 'menu' && onMenu) ? 'on' : ''}" ${mode === m ? 'aria-current="page"' : ''}><span class="hj">${navIcon(m)}</span>${esc(label)}</button>`).join('')}</nav>`
@@ -1136,31 +1136,31 @@ function navHtml(): string {
 
 
 type Svc = { go: Mode; hj: string; name: string; desc: string; price: string; cats: string[]; tag?: string; pts?: string[]; who?: string }
-const KO_CATS = ['전체', '무료', '오늘·올해 운세', '사주', '궁합·연애', '재물·직업', '재미로 보는 운세', '좋은 날']
+const KO_CATS = ['전체', '오늘·미래', '나를 알아보기', '연애·궁합', '고민·좋은 시기', '재미로 보기']
 const KO_SVC: Svc[] = [
-  { pts: ['매일 보는 애정·재물·직장·건강 점수', '아침·점심·저녁의 좋은 시기와 쉬어 갈 때', '내 사주와 오늘의 합·충 관계 풀이'], who: '매일 아침 하루 계획을 세울 때', go: 'today', hj: '運', name: '오늘의 운세', desc: '애정·재물·직장·건강 점수와 시간대별 흐름', price: '무료', cats: ['무료', '오늘·올해 운세'], tag: 'HOT' },
-  { pts: ['사주 여덟 글자와 오행 분포 한눈에 보기', '타고난 성향과 강점·약점 풀이', '어려운 사주 용어를 쉽게 설명'], who: '내 사주를 처음 보는 분께 추천', go: 'solo', hj: '命', name: '내 사주 (무료 풀이)', desc: '사주 여덟 글자와 타고난 성향 풀이', price: '무료', cats: ['무료', '사주'] },
-  { pts: ['내 사주에 맞춘 고민 풀이', '직장·연애·돈·이직 고민과 좋은 시기', '질문권으로 이용하기'], who: '중요한 결정을 앞둔 분께 추천', go: 'ask', hj: '問', name: '고민 상담', desc: '고민에 맞는 좋은 시기 찾기', price: '베타 무료', cats: ['사주', '오늘·올해 운세'] },
-  { go: 'exam', hj: '試', name: '시험 날 사주', desc: '수능·자격시험 날 컨디션과 마음가짐', price: '베타 무료', cats: ['오늘·올해 운세', '좋은 날'] },
-  { pts: ['올해 월별 운세 그래프와 풀이', '기회가 오는 달과 쉬어 갈 달', '남은 달 중 좋은 시기 찾기'], who: '올해 남은 기간을 계획하는 분', go: 'year', hj: '歲', name: '올해 흐름 (월별)', desc: '월별 기회와 쉬어 갈 시기', price: '베타 무료', cats: ['오늘·올해 운세'] },
-  { pts: ['2027년 정미년의 월별 운세', '기회가 오는 달과 쉬어 갈 달', '내 사주에 맞춘 개인별 운세'], who: '새해 계획을 세우기 전 운세가 궁금한 분', go: 'newyear', hj: '歲', name: '2027 신년운세', desc: '정미년의 월별 운세', price: '베타 무료', cats: ['오늘·올해 운세'], tag: 'NEW' },
-  { pts: ['토정비결 원전 기반 올해 총운과 12개월 풀이', '월별 길흉과 주의할 점', '전통 방식으로 보는 참고용 풀이'], who: '매년 토정비결을 챙겨 보는 분', go: 'tojeong', hj: '卦', name: '토정비결', desc: '전통 방식으로 보는 올해 총운·12개월', price: '베타 무료', cats: ['오늘·올해 운세', '재미로 보는 운세'], tag: 'NEW' },
-  { pts: ['두 사주로 보는 끌림과 갈등의 이유', '궁합 점수와 서로 맞춰 가는 방법', '연애·결혼·동료 관계 풀이'], who: '썸·연애·결혼을 앞둔 분', go: 'match', hj: '緣', name: '두 사람의 궁합', desc: '서로 끌리는 이유와 부딪히는 부분', price: '베타 무료', cats: ['궁합·연애'], tag: 'NEW' },
-  { pts: ['내 사주와 잘 맞는 사람의 특징', '끌리는 유형과 오래 함께할 유형', '연애 상대를 찾을 때 참고'], who: '나와 잘 맞는 사람이 궁금한 분', go: 'pick', hj: '合', name: '나와 잘 맞는 사주', desc: '나와 잘 맞는 사람의 특징', price: '베타 무료', cats: ['궁합·연애', '사주'] },
-  { go: 'mbti', hj: '性', name: '내 사주와 잘 맞는 MBTI', desc: '사주로 보는 나와 어울리는 성향', price: '무료', cats: ['무료', '궁합·연애', '재미로 보는 운세'] },
-  { go: 'shop', hj: '財', name: '재물·직업 풀이', desc: '어울리는 일과 돈의 흐름', price: '990원', cats: ['재물·직업'] },
-  { pts: ['12단계 평생 사주 종합 리포트', '원국·대운·세운과 돈·직업·연애·결혼·건강 풀이', '어려운 사주 용어도 쉽게 풀이'], who: '인생 전체의 흐름을 깊이 보고 싶은 분', go: 'report', hj: '書', name: '종합 풀이 리포트', desc: '12단계 평생 사주', price: '9,900원', cats: ['사주', '재물·직업'] },
-  { pts: ['꿈 내용에 담긴 의미 풀이', '자주 등장하는 꿈속 상징 찾기', '재미와 참고용 풀이'], who: '어젯밤 꿈이 궁금한 분', go: 'dream', hj: '夢', name: '꿈해몽 (AI 상세 풀이)', desc: '꿈 내용에 맞춘 풀이', price: '무료', cats: ['무료', '재미로 보는 운세'] },
-  { go: 'tarot', hj: '🂠', name: '타로', desc: '오늘의 카드 3장 뽑기', price: '무료', cats: ['무료', '재미로 보는 운세'] },
-  { go: 'astro', hj: '☉', name: '별자리 출생 차트', desc: '서양 점성술로 보는 나', price: '무료', cats: ['무료', '재미로 보는 운세'] },
-  { go: 'face', hj: '相', name: '관상 (사진으로 보기)', desc: '정면 사진 1장으로 기기 안에서만 분석', price: '베타 무료', cats: ['재미로 보는 운세'], tag: 'NEW' },
-  { go: 'hand', hj: '手', name: '손 모양 관상', desc: '손 모양으로 보는 성향', price: '무료', cats: ['무료', '재미로 보는 운세'] },
-  { pts: ['내 사주를 바탕으로 지나온 해를 살펴봐요.', '10년 단위의 흐름이 바뀐 해와 일이 몰렸을 가능성이 있는 해를 먼저 살펴봐요.', '풀이가 맞았는지 선택하면 일치 여부를 기록해요.'], who: '지나온 시기의 사주 흐름이 궁금한 분', go: 'past', hj: '過', name: '지나온 해 돌아보기', desc: '내 사주로 보는 지난 10여 년', price: '무료', cats: ['무료', '사주'], tag: 'NEW' },
-  { go: 'iching', hj: '易', name: '주역으로 보는 오늘의 한 괘', desc: '64괘로 보는 오늘의 흐름', price: '무료', cats: ['무료', '재미로 보는 운세', '오늘·올해 운세'] },
-  { go: 'gusung', hj: '星', name: '구성기학', desc: '본명성과 좋은 방위', price: '무료', cats: ['무료', '재미로 보는 운세'] },
-  { go: 'name', hj: '名', name: '이름 풀이·작명 비교', desc: '이름에 담긴 글자의 기운 풀이', price: '무료', cats: ['무료', '재미로 보는 운세'] },
-  { go: 'koname', hj: '韓', name: '내 한국 이름 만들기', desc: '외국인 친구에게도 추천', price: '무료', cats: ['무료', '재미로 보는 운세'] },
-  { pts: ['이사·결혼·개업·계약에 좋은 날 고르기', '내 사주에 맞는 날 먼저 보기', '피해야 할 날짜 안내'], who: '중요한 일의 날짜를 정해야 하는 분', go: 'taegil', hj: '擇', name: '택일(좋은 날 고르기)', desc: '이사·결혼·개업에 좋은 날', price: '무료', cats: ['무료', '좋은 날'] },
+  { pts: ['매일 보는 애정·재물·직장·건강 점수', '아침·점심·저녁의 좋은 시기와 쉬어 갈 때', '내 사주와 오늘의 합·충 관계 풀이'], who: '매일 아침 하루 계획을 세울 때', go: 'today', hj: '運', name: '오늘의 운세', desc: '애정·재물·직장·건강 점수와 시간대별 흐름', price: '무료', cats: ['오늘·미래'], tag: 'HOT' },
+  { pts: ['사주 여덟 글자와 오행 분포 한눈에 보기', '타고난 성향과 강점·약점 풀이', '어려운 사주 용어를 쉽게 설명'], who: '내 사주를 처음 보는 분께 추천', go: 'solo', hj: '命', name: '내 사주 (무료 풀이)', desc: '사주 여덟 글자와 타고난 성향 풀이', price: '무료', cats: ['나를 알아보기'] },
+  { pts: ['내 사주에 맞춘 고민 풀이', '직장·연애·돈·이직 고민과 좋은 시기', '질문권으로 이용하기'], who: '중요한 결정을 앞둔 분께 추천', go: 'ask', hj: '問', name: '고민 상담', desc: '고민에 맞는 좋은 시기 찾기', price: '베타 무료', cats: ['고민·좋은 시기'] },
+  { go: 'exam', hj: '試', name: '시험 날 사주', desc: '수능·자격시험 날 컨디션과 마음가짐', price: '베타 무료', cats: ['고민·좋은 시기'] },
+  { pts: ['올해 월별 운세 그래프와 풀이', '기회가 오는 달과 쉬어 갈 달', '남은 달 중 좋은 시기 찾기'], who: '올해 남은 기간을 계획하는 분', go: 'year', hj: '歲', name: '올해 흐름 (월별)', desc: '월별 기회와 쉬어 갈 시기', price: '베타 무료', cats: ['오늘·미래'] },
+  { pts: ['2027년 정미년의 월별 운세', '기회가 오는 달과 쉬어 갈 달', '내 사주에 맞춘 개인별 운세'], who: '새해 계획을 세우기 전 운세가 궁금한 분', go: 'newyear', hj: '歲', name: '2027 신년운세', desc: '정미년의 월별 운세', price: '베타 무료', cats: ['오늘·미래'], tag: 'NEW' },
+  { pts: ['토정비결 원전 기반 올해 총운과 12개월 풀이', '월별 길흉과 주의할 점', '전통 방식으로 보는 참고용 풀이'], who: '매년 토정비결을 챙겨 보는 분', go: 'tojeong', hj: '卦', name: '토정비결', desc: '전통 방식으로 보는 올해 총운·12개월', price: '베타 무료', cats: ['오늘·미래'], tag: 'NEW' },
+  { pts: ['두 사주로 보는 끌림과 갈등의 이유', '궁합 점수와 서로 맞춰 가는 방법', '연애·결혼·동료 관계 풀이'], who: '썸·연애·결혼을 앞둔 분', go: 'match', hj: '緣', name: '두 사람의 궁합', desc: '서로 끌리는 이유와 부딪히는 부분', price: '베타 무료', cats: ['연애·궁합'], tag: 'NEW' },
+  { pts: ['내 사주와 잘 맞는 사람의 특징', '끌리는 유형과 오래 함께할 유형', '연애 상대를 찾을 때 참고'], who: '나와 잘 맞는 사람이 궁금한 분', go: 'pick', hj: '合', name: '나와 잘 맞는 사주', desc: '나와 잘 맞는 사람의 특징', price: '베타 무료', cats: ['연애·궁합'] },
+  { go: 'mbti', hj: '性', name: '내 사주와 잘 맞는 MBTI', desc: '사주로 보는 나와 어울리는 성향', price: '무료', cats: ['나를 알아보기', '연애·궁합'] },
+  { go: 'shop', hj: '財', name: '재물·직업 풀이', desc: '어울리는 일과 돈의 흐름', price: '990원', cats: ['고민·좋은 시기'] },
+  { pts: ['12단계 평생 사주 종합 리포트', '원국·대운·세운과 돈·직업·연애·결혼·건강 풀이', '어려운 사주 용어도 쉽게 풀이'], who: '인생 전체의 흐름을 깊이 보고 싶은 분', go: 'report', hj: '書', name: '종합 풀이 리포트', desc: '12단계 평생 사주', price: '9,900원', cats: ['나를 알아보기'] },
+  { pts: ['꿈 내용에 담긴 의미 풀이', '자주 등장하는 꿈속 상징 찾기', '재미와 참고용 풀이'], who: '어젯밤 꿈이 궁금한 분', go: 'dream', hj: '夢', name: '꿈해몽 (AI 상세 풀이)', desc: '꿈 내용에 맞춘 풀이', price: '무료', cats: ['재미로 보기'] },
+  { go: 'tarot', hj: '🂠', name: '타로', desc: '오늘의 카드 3장 뽑기', price: '무료', cats: ['재미로 보기'] },
+  { go: 'astro', hj: '☉', name: '별자리 출생 차트', desc: '서양 점성술로 보는 나', price: '무료', cats: ['나를 알아보기'] },
+  { go: 'face', hj: '相', name: '관상 (사진으로 보기)', desc: '정면 사진 1장으로 기기 안에서만 분석', price: '베타 무료', cats: ['나를 알아보기'], tag: 'NEW' },
+  { go: 'hand', hj: '手', name: '손 모양 관상', desc: '손 모양으로 보는 성향', price: '무료', cats: ['나를 알아보기'] },
+  { pts: ['내 사주를 바탕으로 지나온 해를 살펴봐요.', '10년 단위의 흐름이 바뀐 해와 일이 몰렸을 가능성이 있는 해를 먼저 살펴봐요.', '풀이가 맞았는지 선택하면 일치 여부를 기록해요.'], who: '지나온 시기의 사주 흐름이 궁금한 분', go: 'past', hj: '過', name: '지나온 해 돌아보기', desc: '내 사주로 보는 지난 10여 년', price: '무료', cats: ['나를 알아보기'], tag: 'NEW' },
+  { go: 'iching', hj: '易', name: '주역으로 보는 오늘의 한 괘', desc: '64괘로 보는 오늘의 흐름', price: '무료', cats: ['오늘·미래', '재미로 보기'] },
+  { go: 'gusung', hj: '星', name: '구성기학', desc: '본명성과 좋은 방위', price: '무료', cats: ['고민·좋은 시기'] },
+  { go: 'name', hj: '名', name: '이름 풀이·작명 비교', desc: '이름에 담긴 글자의 기운 풀이', price: '무료', cats: ['나를 알아보기'] },
+  { go: 'koname', hj: '韓', name: '내 한국 이름 만들기', desc: '외국인 친구에게도 추천', price: '무료', cats: ['재미로 보기'] },
+  { pts: ['이사·결혼·개업·계약에 좋은 날 고르기', '내 사주에 맞는 날 먼저 보기', '피해야 할 날짜 안내'], who: '중요한 일의 날짜를 정해야 하는 분', go: 'taegil', hj: '擇', name: '택일(좋은 날 고르기)', desc: '이사·결혼·개업에 좋은 날', price: '무료', cats: ['고민·좋은 시기'] },
 ]
 
 let detailGo: Mode = 'today'
@@ -1242,15 +1242,16 @@ function feedHtml(): string {
 /* ───────── 점신식 홈(보고서) / 운세·타로 ───────── */
 const QUICK: [Mode, string, string][] = [['today', '運', '오늘의 운세'], ['newyear', '歲', '2027 신년운세'], ['match', '緣', '궁합'], ['dream', '夢', '꿈해몽'], ['tarot', '牌', '타로'], ['taegil', '日', '좋은 날 고르기']]
 const GRID: [Mode | 'tomorrow', string, string][] = [['newyear', '歲', '신년 운세'], ['today', '運', '오늘의 운세'], ['tomorrow', '明', '내일의 운세'], ['year', '月', '월별 운세'], ['tojeong', '卦', '토정비결'], ['match', '緣', '궁합'], ['solo', '命', '내 사주'], ['tarot', '牌', '타로']]
-function heroHtml(): string {
+function heroHtml(part: 'today' | 'rest' = 'today'): string {
   const pr = loadProfile()
   if (!pr) {
+    if (part === 'rest') return ''
     return `<section class="hero0"><h2>내 사주를 등록하고<br>오늘의 운세 바로 보기</h2><p>생년월일과 태어난 시간만 있으면 돼요. 태어난 시간을 몰라도 괜찮아요.</p><button type="button" class="go" id="regme">내 사주 등록하기</button></section>`
   }
   try {
     const r = resultOf(pr); const a = analyze(r)
     const hd = homeData(r, a)
-    return homeV3Html(hd)
+    return homeV3Html(hd, part)
   } catch { return '' }
 }
 function homeData(r: SajuResult, a: ReturnType<typeof analyze>): HomeData {
@@ -1275,8 +1276,10 @@ function menuHtml(): string {
   <ul class="feed" id="feed">${feedHtml()}</ul>`
 }
 function koHomeHtml(): string {
-  return `${bannerHtml()}${quickHtml()}${heroHtml()}${acctHtml()}
+  return `${heroHtml('today')}${bannerHtml()}${acctHtml()}
   <h3 class="sec">바로 보기</h3>${gridHtml()}
+  <h3 class="sec">지금 많이 보는 운세</h3>${quickHtml()}
+  ${heroHtml('rest')}
   <p class="morep"><button type="button" class="linkbtn" data-mode="menu">서비스 전체 보기 ›</button></p>`
 }
 function bindHome() {
