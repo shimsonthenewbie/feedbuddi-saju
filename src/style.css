@@ -1063,3 +1063,9 @@ input[type=text],select,textarea{background:#fff;border:1.5px solid var(--line);
 /* 메뉴 캐릭터: 홈 바로 보기 타일 */
 .mgrid i{position:relative;overflow:hidden}
 .mgrid i img.chr{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--card);border-radius:inherit}
+
+/* 연애 웹툰풍 일러스트 */
+.bnc.bimg{background:#2a1a3a url(/char/love-wide.jpg) right center/cover no-repeat}
+.bnc.bimg::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(24,12,40,.82) 0%,rgba(24,12,40,.45) 55%,rgba(24,12,40,0) 100%);border-radius:inherit}
+.bnc.bimg>*{position:relative}.bnc.bimg .bnh{display:none}
+.lovehero{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:50% 30%;border-radius:16px;margin:0 0 12px}
