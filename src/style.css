@@ -1059,3 +1059,7 @@ input[type=text],select,textarea{background:#fff;border:1.5px solid var(--line);
 .pfb button{border:1.5px solid var(--line);background:#fff;color:var(--wd);box-shadow:none;border-radius:12px}
 .pfb button.on{background:var(--wd);border-color:var(--wd);color:#fff}
 .hotb,.badge,.beta{background:var(--jh);color:#fff}
+
+/* 메뉴 캐릭터: 홈 바로 보기 타일 */
+.mgrid i{position:relative;overflow:hidden}
+.mgrid i img.chr{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--card);border-radius:inherit}

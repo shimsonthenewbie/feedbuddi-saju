@@ -1267,7 +1267,7 @@ function quickHtml(): string {
   return `<div class="quick" role="list">${QUICK.map(([m, hj, n]) => `<button type="button" role="listitem" data-open="${m}"><i>${hj}</i>${n}</button>`).join('')}</div>`
 }
 function gridHtml(): string {
-  return `<div class="mgrid">${GRID.map(([m, hj, n]) => `<button type="button" data-open="${m}"><i>${hj}</i><span>${n}</span></button>`).join('')}</div>`
+  return `<div class="mgrid">${GRID.map(([m, hj, n]) => `<button type="button" data-open="${m}"><i>${hj}${chImg('menu-' + m)}</i><span>${n}</span></button>`).join('')}</div>`
 }
 function menuHtml(): string {
   return `<h3 class="sec">추천 메뉴</h3>${gridHtml()}
