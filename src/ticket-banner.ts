@@ -16,7 +16,7 @@ export async function ticketBanner(lang: string): Promise<void> {
     el.className = 'tk-banner'
     el.setAttribute('role', 'status')
     el.textContent = lang === 'ko'
-      ? (d.remainDays <= 1 ? '질문권이 곧 만료돼요. 오늘 안에 써 주세요.' : `질문권이 ${d.remainDays}일 뒤 만료돼요. 그전에 써 주세요.`)
+      ? (d.remainDays <= 1 ? '질문권 만료가 얼마 남지 않았어요. 오늘 안에 사용해 주세요.' : `질문권이 ${d.remainDays}일 뒤 만료돼요. 그전에 써 주세요.`)
       : (d.remainDays <= 1 ? 'Your ticket expires very soon. Please use it today.' : `Your ticket expires in ${d.remainDays} days. Please use it before then.`)
     document.body.prepend(el)
   } catch { /* 네트워크 오류는 조용히 넘어간다 */ }

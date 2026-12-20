@@ -6,7 +6,7 @@ export function showSplash() {
   try { if (sessionStorage.getItem('yy_splash')) return; sessionStorage.setItem('yy_splash', '1') } catch { /* 저장 불가면 그냥 보여 줌 */ }
   const el = document.createElement('div')
   el.className = 'splash'; el.setAttribute('aria-hidden', 'true')
-  el.innerHTML = '<div class="spin"><b>용용사주</b><span>쉬운 말로 풀어 주는 내 사주</span><i class="spdots"><u></u><u></u><u></u></i></div>'
+  el.innerHTML = '<div class="spin"><b>용용사주</b><span>쉬운 말로 보는 내 사주</span><i class="spdots"><u></u><u></u><u></u></i></div>'
   document.body.appendChild(el)
   const out = () => { el.classList.add('out'); setTimeout(() => el.remove(), 350) }
   const t = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 1100
@@ -16,8 +16,8 @@ export function showSplash() {
 /* ───────── 진입 공지: 실제 업데이트 소식만. id를 바꾸면 다시 뜬다 ───────── */
 export interface Notice { id: string; tag: string; title: string; body: string; go?: string; goLabel?: string }
 export const NOTICES: Notice[] = [
-  { id: 'n-story-1220', tag: '새 기능', title: '내 사주 이야기', body: '여덟 글자와 오행을 한 장씩 쉬운 말로 짚어 드립니다.', go: 'story', goLabel: '이야기 듣기' },
-  { id: 'n-todo-1220', tag: '새 기능', title: '오늘 할 일을 달력에 담기', body: '내 할 일을 직접 고치고, 달력 앱에 한 번에 추가할 수 있습니다.' },
+  { id: 'n-story-1220', tag: '새 기능', title: '내 사주 이야기', body: '사주 여덟 글자와 오행을 한 장씩 쉽게 풀어드려요.', go: 'story', goLabel: '이야기 듣기' },
+  { id: 'n-todo-1220', tag: '새 기능', title: '오늘 할 일 달력에 추가하기', body: '내 할 일을 직접 수정하고 달력 앱에 한 번에 추가할 수 있어요.' },
 ]
 export function maybeNotice(onGo: (go: string) => void) {
   const today = new Date().toISOString().slice(0, 10)
@@ -31,7 +31,7 @@ export function maybeNotice(onGo: (go: string) => void) {
   bg.className = 'sheetbg'; bg.id = 'noticebg'
   bg.innerHTML = `<div class="sheet notice" role="dialog" aria-modal="true" aria-label="새 소식"><b class="nth">새 소식</b>
     <ul>${NOTICES.map((n) => `<li><i>${esc(n.tag)}</i><b>${esc(n.title)}</b><p>${esc(n.body)}</p>${n.go ? `<button type="button" class="nlink" data-ngo="${esc(n.go)}">${esc(n.goLabel || '보러 가기')}</button>` : ''}</li>`).join('')}</ul>
-    <div class="nbar"><button type="button" id="nhide">오늘 하루 보지 않기</button><button type="button" id="nclose">닫기</button></div></div>`
+    <div class="nbar"><button type="button" id="nhide">오늘 하루 다시 보지 않기</button><button type="button" id="nclose">닫기</button></div></div>`
   document.body.appendChild(bg)
   const close = () => bg.remove()
   bg.onclick = (e) => { if (e.target === bg) close() }
@@ -61,7 +61,7 @@ export function openSearch(items: SearchItem[], popular: string[], onPick: (go: 
       const hit = items.filter((i) => (i.name + ' ' + i.desc).toLowerCase().includes(q))
       body.innerHTML = hit.length
         ? `<ul class="srchlist">${hit.map((i) => `<li><button type="button" data-g="${esc(i.go)}"><b>${esc(i.name)}</b><span>${esc(i.desc)}</span></button></li>`).join('')}</ul>`
-        : `<p class="srchempty">‘${esc(input.value.trim())}’에 맞는 메뉴가 없습니다.<br>다른 말로 찾아보세요. 예: 오늘, 궁합, 연애, 재물</p>`
+        : `<p class="srchempty">‘${esc(input.value.trim())}’에 맞는 메뉴가 없습니다.<br>다른 검색어로 찾아보세요. 예: 오늘, 궁합, 연애, 재물</p>`
     }
     body.querySelectorAll<HTMLElement>('[data-g]').forEach((b) => (b.onclick = () => { el.remove(); onPick(b.dataset.g!) }))
   }

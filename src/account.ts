@@ -51,17 +51,17 @@ export function acctHtml(): string {
   if (acct.in) {
     return `<section class="card acct" aria-label="로그인">
       ${msg}<div class="arow"><b>${PROV[acct.provider] ?? ''} 계정으로 로그인 중</b><button type="button" class="linkbtn" id="aout">로그아웃</button></div>
-      ${acct.askConsent ? `<div class="aconsent"><p><b>내 사주를 계정에 저장할까요?</b><br>저장하면 폰·PC 어디서 로그인해도 그대로 보여요.</p>
-        <label class="chk"><input type="checkbox" id="aok"> 생년월일·태어난 시각·성별·태어난 곳을 서버에 저장하는 것에 동의해요 (개인정보 수집·이용)</label>
-        <p class="note">풀이 계산과 기기 간 이동에만 쓰고, 탈퇴하면 바로 삭제해요. <button type="button" class="linkbtn" data-legal="privacy">개인정보 처리방침</button></p>
-        <button type="button" class="go" id="asave">내 사주 저장하기</button></div>` : acct.synced ? '<p class="note">내 사주가 계정에 저장돼 있어요. 다른 기기에서도 그대로 보여요.</p>' : ''}
-      <p class="note">로그아웃하면 이 기기에 남은 내 사주도 지워져요. <button type="button" class="linkbtn" id="adel">탈퇴하고 모두 지우기</button></p>
+      ${acct.askConsent ? `<div class="aconsent"><p><b>내 사주를 계정에 저장할까요?</b><br>저장하면 폰·PC 어디서든 로그인해 내 사주를 볼 수 있어요.</p>
+        <label class="chk"><input type="checkbox" id="aok"> 생년월일·태어난 시각·성별·태어난 곳을 서버에 저장하는 데 동의해요 (개인정보 수집·이용)</label>
+        <p class="note">사주 풀이 계산과 다른 기기에서의 이용에만 사용하며, 탈퇴하면 바로 삭제해요. <button type="button" class="linkbtn" data-legal="privacy">개인정보 처리방침</button></p>
+        <button type="button" class="go" id="asave">내 사주 저장하기</button></div>` : acct.synced ? '<p class="note">내 사주가 계정에 저장돼 있어요. 다른 기기에서도 같은 정보를 볼 수 있어요.</p>' : ''}
+      <p class="note">로그아웃하면 이 기기에 저장된 내 사주도 삭제돼요. <button type="button" class="linkbtn" id="adel">계정 탈퇴 및 모든 정보 삭제</button></p>
     </section>`
   }
   const live = acct.avail.kakao || acct.avail.google || acct.avail.naver
   const soon = '<button type="button" class="lbtn soon" disabled>카카오 · 네이버 · 구글 로그인 준비 중이에요</button>'
   const btns = [acct.avail.kakao ? '<a class="lbtn kakao" href="/api/auth/kakao/start">카카오로 시작하기</a>' : '', acct.avail.naver ? '<a class="lbtn naver" href="/api/auth/naver/start">네이버로 시작하기</a>' : '', acct.avail.google ? '<a class="lbtn google" href="/api/auth/google/start">구글로 시작하기</a>' : ''].join('')
-  return `<section class="card acct" aria-label="로그인">${msg}<b>로그인하고 내 사주 어디서나 보기</b>
-    <p class="note">폰·PC에서 한 번만 설정하면 돼요. 이름·이메일은 받지 않아요. 로그인 없이도 무료 체험 가능해요.</p>
+  return `<section class="card acct" aria-label="로그인">${msg}<b>로그인하고 어디서나 내 사주 보기</b>
+    <p class="note">한 번만 설정하면 폰·PC 어디서든 이용할 수 있어요. 이름·이메일은 수집하지 않아요. 로그인 없이도 무료로 체험할 수 있어요.</p>
     <div class="lbtns">${live ? btns : soon}</div></section>`
 }

@@ -76,52 +76,52 @@ const EL_EMOJI: Record<El, string> = { tree: '木', fire: '火', earth: '土', m
 const T = {
   ko: {
     title: '용용사주',
-    sub: '용하디 용한 사주, 용용이가 봐 드려요\n생년월일만 넣으면 오늘의 운세와 고민 상담까지',
+    sub: '용하디 용한 사주, 용용이가 봐드려요\n생년월일만 입력하면 오늘의 운세부터 고민 상담까지',
     today: '오늘',
     home: '홈',
     freeTitle: '무료 사주 맛보기',
     faceName: '관상 (사진으로 보기)', faceT: '얼굴로 보는 관상', faceD: '정면 사진 한 장이면 돼요. 사진은 내 기기 안에서만 분석하고 서버로 보내지 않아요.',
-    faceTips: ['밝은 곳에서 정면으로', '머리카락은 이마가 보이게 넘기기', '안경·마스크·모자는 벗기', '무표정에 가깝게'],
-    scan1: '얼굴에서 점을 하나씩 찾는 중', scan2: '눈 사이를 재어 기준을 잡는 중', scan3: '다섯 기운의 비율을 읽는 중', guideLabels: ['이마 상단', '눈썹 사이', '코 아래', '턱끝'],
+    faceTips: ['밝은 곳에서 정면으로', '머리카락은 이마가 보이게 넘기기', '안경·마스크·모자는 벗기', '편안한 무표정으로 찍기'],
+    scan1: '얼굴의 주요 특징을 찾는 중', scan2: '눈 사이의 거리를 재는 중', scan3: '다섯 가지 기운을 살펴보는 중', guideLabels: ['이마 상단', '눈썹 사이', '코 아래', '턱끝'],
     wuTitle: '오행 얼굴형', wuMix: (e: string) => `${e}의 성향이 함께 섞여 있어요. 한 가지 색으로만 설명되지 않는 얼굴이에요.`,
-    faceShare: '내 관상 카드 공유하기', faceShared: '카드 이미지를 저장했어요. 친구에게 보내 보세요.',
-    faceConsentT: '사진을 올리기 전에 확인해 주세요', faceAll: '아래 내용에 모두 동의해요', faceSlow: '분석이 오래 걸려요. 인터넷 연결을 확인하고 다시 시도해 주세요.', faceC1: '사진은 이 기기 안에서만 분석하고, 서버로 보내거나 저장하지 않는다는 점을 확인했어요.', faceC2: '내 사진이거나, 사진 속 사람의 허락을 받은 사진이에요. (만 14세 미만은 보호자 동의가 필요해요)', faceC3: '관상은 재미로 보는 경향 풀이이고, 성격·능력을 단정하지 않는다는 점을 알아요.', faceOk: '동의하고 사진 고르기', faceNo: '취소', legalPrivacy: '개인정보 처리방침', legalTerms: '이용약관', legalBack: '돌아가기',
+    faceShare: '내 관상 카드 공유하기', faceShared: '카드를 저장했어요. 친구에게 공유해 보세요.',
+    faceConsentT: '사진을 올리기 전에 확인해 주세요', faceAll: '아래 내용에 모두 동의해요', faceSlow: '분석이 지연되고 있어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.', faceC1: '사진은 이 기기 안에서만 분석하며, 서버로 전송하거나 저장하지 않는다는 점을 확인했어요.', faceC2: '내 사진이거나 사진 속 사람의 허락을 받은 사진이에요. (만 14세 미만은 보호자 동의가 필요해요)', faceC3: '관상은 재미로 보는 경향 풀이이며, 성격·능력을 단정하지 않는다는 점을 이해했어요.', faceOk: '동의하고 사진 고르기', faceNo: '취소', legalPrivacy: '개인정보 처리방침', legalTerms: '이용약관', legalBack: '돌아가기',
     faceCam: '카메라로 찍기', faceAlbum: '앨범에서 고르기', faceBusy: '용용이가 얼굴을 살펴보는 중…',
-    faceNone: '얼굴을 찾지 못했어요. 밝은 곳에서 정면으로 다시 찍어 주세요.', faceMany: '얼굴이 여러 개 보여요. 한 사람만 나오게 찍어 주세요.',
-    faceSide: '얼굴이 옆으로 돌아가 있어요. 정면을 보고 다시 찍어 주세요.', faceTilt: '고개가 많이 기울었어요. 바르게 세우고 다시 찍어 주세요.', faceAngle: (yw: number, pt: number, rl: number) => `정면을 바라보는 사진을 올려 주세요. (얼굴이 좌우 ${yw}°, 상하 ${pt}°, 기울기 ${rl}° 만큼 벗어나 있어요)`, ringCaps: ['얼굴을 분석하고 있어요…', '인상 특징을 읽고 있어요…', '성향을 해석하고 있어요…', '리포트를 작성하고 있어요…'], faceFail: '분석에 실패했어요. 잠시 뒤 다시 시도해 주세요.',
-    faceAgain: '다른 사진으로 다시 보기', faceToSaju: '사주도 같이 보기', faceKept: '사진은 저장되지 않아요. 이 화면을 닫으면 사라져요.',
-    rpT: '종합 사주 리포트', rpD: '내 사주를 12단계로 깊게 풀어 쓰는 상담서예요. 타고난 구조부터 평생 흐름, 돈·직업·연애·결혼·건강·가족, 대운과 중요한 해까지 한 번에 받아요.',
-    rpList: ['지금 상황 진단', '원국 핵심 구조', '평생 총운', '금전운', '직업운', '연애·결혼운', '건강·가족운', '대운·세운 해석', '현실 조언'],
-    rpTone: '말투', rpPro: '냉정한 전문가', rpWarm: '따뜻한 상담가', rpMake: 'AI 리포트 만들기', rpNoTicket: 'AI 리포트는 질문권이 있어야 만들 수 있어요. 결제는 준비 중이에요. 아래 방법으로는 지금 바로 무료로 받아볼 수 있어요.',
-    rpBusy: (n: number) => `${n}/4 파트를 쓰는 중이에요. 파트마다 1분쯤 걸려요. 화면을 닫지 마세요.`, rpFail: '일부 파트를 만들지 못했어요. 만든 부분까지 보여 드려요.', rpFailAll: 'AI가 응답하지 않아 질문권은 쓰지 않았어요. 잠시 뒤 다시 해 주세요.',
-    rpFreeT: '내 AI(제미나이·챗GPT)에서 무료로 받기', rpFreeD: '계산 데이터가 들어간 지시문을 복사해서 제미나이나 챗GPT에 붙여 넣으세요. 1/4부터 순서대로, 같은 대화창에 이어 붙이면 돼요.', rpCopy: (n: number) => `${n}/4 복사`, rpCopied: '복사했어요. AI에 붙여 넣으세요.',
-    rpNote: '리포트는 사주 구조로 계산한 경향이에요. 건강·사건은 확정이 아니고, 재미와 참고로 봐 주세요. 중요한 결정은 스스로 판단해 주세요.',
+    faceNone: '얼굴을 찾지 못했어요. 밝은 곳에서 정면으로 찍어 주세요.', faceMany: '여러 얼굴이 보여요. 한 사람만 나오게 찍어 주세요.',
+    faceSide: '얼굴이 옆으로 돌아가 있어요. 정면으로 다시 찍어 주세요.', faceTilt: '고개가 기울어져 있어요. 바르게 세우고 다시 찍어 주세요.', faceAngle: (yw: number, pt: number, rl: number) => `정면을 바라보는 사진을 올려 주세요. (얼굴이 좌우 ${yw}°, 상하 ${pt}°, 기울기 ${rl}° 만큼 벗어나 있어요)`, ringCaps: ['얼굴을 분석하는 중…', '인상의 특징을 살펴보는 중…', '타고난 성향을 읽는 중…', '리포트를 만드는 중…'], faceFail: '분석을 마치지 못했어요. 잠시 후 다시 시도해 주세요.',
+    faceAgain: '다른 사진으로 다시 보기', faceToSaju: '사주도 함께 보기', faceKept: '사진은 저장되지 않아요. 이 화면을 닫으면 사라져요.',
+    rpT: '종합 사주 리포트', rpD: '내 사주를 12단계로 깊이 있게 풀어봐요. 타고난 성향부터 평생의 흐름, 돈·직업·연애·결혼·건강·가족, 대운과 중요한 해까지 한눈에 살펴볼 수 있어요.',
+    rpList: ['현재 상황 풀이', '원국 핵심 구조', '평생 총운', '금전운', '직업운', '연애·결혼운', '건강·가족운', '대운·세운 해석', '생활 속 조언'],
+    rpTone: '말투', rpPro: '냉정한 전문가', rpWarm: '따뜻한 상담가', rpMake: 'AI 리포트 만들기', rpNoTicket: 'AI 리포트를 만들려면 질문권이 필요해요. 결제 기능은 준비 중이에요. 아래 방법으로 지금 바로 무료 풀이를 받아보세요.',
+    rpBusy: (n: number) => `${n}/4 파트를 쓰는 중이에요. 파트마다 1분쯤 걸려요. 화면을 닫지 마세요.`, rpFail: '일부 내용을 완성하지 못했어요. 완성된 내용부터 보여드려요.', rpFailAll: 'AI 응답이 없어요. 질문권은 그대로예요. 잠시 후 다시 시도해 주세요.',
+    rpFreeT: '내 AI(제미나이·챗GPT)에서 무료로 받기', rpFreeD: '사주 데이터가 담긴 요청문을 복사해 제미나이나 챗GPT에 붙여 넣어 주세요. 1/4부터 순서대로 같은 대화창에 보내면 돼요.', rpCopy: (n: number) => `${n}/4 복사`, rpCopied: '복사했어요. AI 대화창에 붙여 넣어 주세요.',
+    rpNote: '리포트는 사주 구조를 바탕으로 계산한 경향이에요. 건강·사건을 확정하지 않으며, 재미와 참고용으로 봐 주세요. 중요한 결정은 스스로 판단해 주세요.',
     yThis: '올해', yNext: '내년',
     selY: '연도', selM: '월', selD: '일', selH: '시', selMi: '분',
-    shT: '친구와 나누기', again: '나도 다른 사람과 궁합 보기', shSend: '친구에게 궁합 보내기', shCard: '결과 카드 저장', shPriv: '링크에는 내 생년월일이 들어 있어요. 믿는 사람에게만 보내세요.', shCopied: '링크를 복사했어요. 친구에게 붙여 넣어 보내세요.', shSaved: '카드를 저장했어요.', shText: (sc: number, hl: string) => `용용이가 본 우리 궁합은 ${sc}점, "${hl}"! 너랑도 궁합 볼래?`,
-    invT: (n: string) => (n ? `${n}님이 궁합을 보내왔어요` : '친구가 궁합을 보내왔어요'), invD: '내 생년월일만 넣으면 둘의 궁합을 바로 볼 수 있어요. 가입은 필요 없어요.', invGo: '우리 궁합 보기',
-    starTag: '해외 인기', starT: '해외에선 이렇게 봐요', starD: '서양 별자리로 보는 내 성격. 생일만 넣으면 태양·달·상승 별자리를 풀어 드려요.', starCta: '별자리 맛보기',
+    shT: '친구에게 공유하기', again: '다른 사람과 궁합 보기', shSend: '친구에게 궁합 보내기', shCard: '결과 카드 저장하기', shPriv: '링크에는 내 생년월일이 들어 있어요. 믿는 사람에게만 보내세요.', shCopied: '링크를 복사했어요. 친구에게 보내 보세요.', shSaved: '카드를 저장했어요.', shText: (sc: number, hl: string) => `용용이가 본 우리 궁합은 ${sc}점, "${hl}"! 너랑도 궁합 볼래?`,
+    invT: (n: string) => (n ? `${n}님이 궁합을 보내왔어요` : '친구가 궁합을 보내왔어요'), invD: '내 생년월일만 입력하면 바로 궁합을 볼 수 있어요. 가입할 필요 없어요.', invGo: '우리 궁합 보기',
+    starTag: '해외 인기 운세', starT: '해외에서 즐겨 보는 운세', starD: '서양 별자리로 내 성격을 알아봐요. 생일만 입력하면 태양·달·상승 별자리를 풀어드려요.', starCta: '별자리 맛보기',
     starPageT: '별자리 맛보기', starPageD: '생일만 넣으면 돼요. 해외에서 가장 많이 보는 방식이에요.', starGo: '별자리 보기', starMore: '내 사주도 보기',
     introT: '', introD: '', introL: [] as string[], introCta: '',
-    freeSub: '이름도 가입도 필요 없어요. 생일만 알려주면 용용이가 슬쩍 봐 줄게요!',
+    freeSub: '이름도 가입도 필요 없어요. 생년월일만 알려주면 용용이가 사주를 봐드려요!',
     freeGo: '무료 사주 보기',
-    freeBack: '다시 입력',
+    freeBack: '다시 입력하기',
     todayLockT: '오늘의 운세',
-    todayLockD: '로그인하면 매일 열려요',
-    todayLockB: '베타 체험으로 열기',
+    todayLockD: '로그인하고 매일 운세 보기',
+    todayLockB: '베타 체험 시작하기',
     svcTitle: '모든 운세 보기',
     homeBannerT: '용용이에게 물어보기',
-    homeBannerD: '고민 적으면 좋은 시기 안내',
+    homeBannerD: '고민에 맞는 좋은 시기 찾기',
     homeBannerB: '질문하기',
     homeBeta: '베타 기간 무료',
     pickName: '나와 잘 맞는 사주', examName: '시험 날 사주 (수능)',
     quick: [['today', '運', '오늘의 운세'], ['solo', '命', '내 사주'], ['ask', '問', '고민 상담'], ['match', '緣', '궁합'], ['shop', '籤', '풀이 목록']],
     newTitle: '새로 나온 운세',
-    newItems: [['NEW', '토정비결', '원전 방식 올해 총운·12개월', '베타 무료', 'tojeong'], ['NEW', '관상', '사진 한 장으로 얼굴 읽기', '베타 무료', 'face'], ['NEW', '2027 신년운세', '정미년 한 해 월별 흐름', '베타 무료', 'newyear'], ['NEW', '두 사람의 궁합', '끌리는 이유와 부딪히는 점', '베타 무료', 'match']],
+    newItems: [['NEW', '토정비결', '전통 방식으로 보는 올해 총운·12개월', '베타 무료', 'tojeong'], ['NEW', '관상', '사진 한 장으로 얼굴 읽기', '베타 무료', 'face'], ['NEW', '2027 신년운세', '정미년의 월별 운세', '베타 무료', 'newyear'], ['NEW', '두 사람의 궁합', '서로 끌리는 이유와 부딪히는 부분', '베타 무료', 'match']],
     hotTitle: '지금 많이 보는 운세',
-    hotItems: [['시험 날 사주 (수능 D-3)', '베타 무료', 'exam'], ['오늘의 운세', '무료', 'today'], ['무료 사주 풀이', '무료', 'solo'], ['고민 상담 (시기 짚기)', '베타 무료', 'ask'], ['사주 궁합', '베타 무료', 'match'], ['올해 흐름 (월별)', '베타 무료', 'year'], ['재물·직업 풀이', '990원', 'shop'], ['종합 풀이 리포트', '9,900원', 'report']],
+    hotItems: [['시험 날 사주 (수능 D-3)', '베타 무료', 'exam'], ['오늘의 운세', '무료', 'today'], ['무료 사주 풀이', '무료', 'solo'], ['고민 상담 (좋은 시기 찾기)', '베타 무료', 'ask'], ['사주 궁합', '베타 무료', 'match'], ['올해 흐름 (월별)', '베타 무료', 'year'], ['재물·직업 풀이', '990원', 'shop'], ['종합 풀이 리포트', '9,900원', 'report']],
     pieceTitle: '사주 한 조각',
-    pieces: ['오행은 목·화·토·금·수예요. 하나가 많거나 없다고 나쁜 게 아니라 그 기운을 어떻게 쓰는지가 성향을 만들어요.', '일간은 태어난 날의 하늘 글자로, 사주에서 "나"를 뜻해요.', '대운은 약 10년 단위로 바뀌는 큰 흐름이에요.'],
+    pieces: ['오행은 목·화·토·금·수예요. 특정 기운이 많거나 없다고 나쁜 건 아니에요. 그 기운을 어떻게 쓰느냐에 따라 성향이 달라져요.', '일간은 태어난 날의 하늘 글자로, 사주에서 "나"를 뜻해요.', '대운은 약 10년 단위로 바뀌는 큰 흐름이에요.'],
     ask: '상담',
     shop: '풀이',
     solo: '내 사주',
@@ -130,7 +130,7 @@ const T = {
     fav: '상대',
     date: '생년월일',
     time: '태어난 시각',
-    unknownTime: '시간을 몰라요',
+    unknownTime: '태어난 시간 모름',
     gender: '성별',
     male: '남',
     female: '여',
@@ -138,43 +138,43 @@ const T = {
     placeHint: '도시 이름 검색 (예: 서울, 도쿄, 뉴욕)',
     nm: '이름 또는 별명 (선택)', nmHint: '결과에 이 이름으로 불러 드려요. 서버에 저장하지 않아요.',
     acc: '풀이 정확도', accDate: '생년월일', accTime: '태어난 시간', accPlace: '태어난 곳',
-    accTimeTip: '태어난 시간을 알면 +25%예요. 모르면 가족에게 물어보거나 출생증명서·생활기록부에서 찾을 수 있어요.',
-    accPlaceTip: '태어난 곳이 서울이 아니라면 도시를 바꿔 주세요(+10%). 지역마다 해 뜨는 시각이 달라 계산이 더 정확해져요. 서울이 맞으면 그대로 두셔도 돼요.',
-    accFull: '좋아요! 가장 정확한 풀이가 나와요.',
+    accTimeTip: '태어난 시간을 알면 정확도가 +25% 높아져요. 모른다면 가족에게 물어보거나 출생증명서·생활기록부를 찾아보세요.',
+    accPlaceTip: '서울에서 태어나지 않았다면 도시를 바꿔 주세요(+10%). 지역마다 해 뜨는 시각이 달라요. 태어난 도시를 선택하면 계산이 더 정확해져요.',
+    accFull: '풀이에 필요한 정보를 모두 입력했어요.',
     go: '사주 보기',
     todayGo: '오늘의 운세 보기',
     goMatch: '궁합 보기',
     pillars: ['시', '일', '월', '년'],
     dayMaster: '나를 나타내는 글자 (일간)',
     elements: ['목', '화', '토', '금', '수'],
-    elTitle: '다섯 기운 분포 (오행)',
-    luck: '10년 단위 큰 흐름 (대운)',
+    elTitle: '다섯 기운의 분포 (오행)',
+    luck: '10년마다 바뀌는 큰 흐름 (대운)',
     age: '세',
-    aiTitle: 'AI에게 풀이 받기',
-    aiDesc: '아래 요청문을 복사해서 AI에 붙여넣으면, 이 차트를 바탕으로 풀이해줘요.',
+    aiTitle: 'AI에게 풀이받기',
+    aiDesc: '아래 요청문을 복사해 AI에 붙여 넣으면 내 사주 차트를 바탕으로 풀이해 줘요.',
     copy: '요청문 복사하기',
-    copied: '복사했어요! AI에 붙여넣으세요',
+    copied: '복사했어요! AI 대화창에 붙여 넣어 주세요',
     open: '복사하고 열기',
     preview: '요청문 미리보기',
-    privacy: '계산은 이 브라우저 안에서만 해요. 입력한 생년월일은 이 기기에만 저장돼요. 단, AI에 붙여넣으면 그 서비스로 전송되니 참고하세요.',
-    fun: '재미와 참고용이에요. 중요한 결정은 스스로 판단해 주세요. 모든 풀이는 명리학 이론, 그중 자평명리 기준으로 계산한 결과예요.',
+    privacy: '계산은 이 브라우저 안에서만 이루어져요. 입력한 생년월일은 이 기기에만 저장돼요. 단, AI에 붙여 넣으면 해당 서비스로 전송돼요.',
+    fun: '재미와 참고용이에요. 중요한 결정은 스스로 판단해 주세요. 모든 풀이는 명리학 이론 중 자평명리를 기준으로 계산해요.',
     errDate: '생년월일을 입력해 주세요.',
-    errTime: '태어난 시각을 입력하거나 "시간을 몰라요"를 체크해 주세요.',
-    errPlace: '출생지를 찾지 못했어요. 도시 이름을 다시 검색해 주세요.',
-    errCalc: '계산에 실패했어요. 날짜와 출생지를 확인해 주세요.',
+    errTime: '태어난 시각을 입력하거나 "태어난 시간 모름"를 체크해 주세요.',
+    errPlace: '태어난 곳을 찾지 못했어요. 도시 이름을 다시 검색해 주세요.',
+    errCalc: '사주를 계산하지 못했어요. 날짜와 출생지를 확인해 주세요.',
     reading: '풀이 언어',
-    footer: '사주 계산은 용용사주 자체 엔진으로 해요(절기 계산: lunar-javascript, MIT). 조후 풀이는 옛 고전 궁통보감의 표(위키문헌, CC BY-SA 4.0)를 바탕으로 해요.',
+    footer: '사주는 용용사주 자체 엔진으로 계산해요(절기 계산: lunar-javascript, MIT). 조후 풀이는 고전 궁통보감의 표(위키문헌, CC BY-SA 4.0)를 바탕으로 해요.',
     source: '소스 코드 보기',
     who: '의 사주',
-    dToday: '오늘', dYest: '어제', dTom: '내일', change: '정보 바꾸기',
+    dToday: '오늘', dYest: '어제', dTom: '내일', change: '내 정보 수정하기',
     shopTitle: '준비 중인 풀이',
-    shopNote: '가격과 구성은 준비 중 · 지금은 둘러보기만 가능합니다.',
+    shopNote: '가격과 구성은 준비 중 · 지금은 미리보기만 가능해요.',
     shopItems: [
-      ['運', '오늘의 운세', '매일 확인하는 하루 흐름', '무료'],
-      ['歲', '올해 흐름', '월별로 보는 올해의 기회와 쉬어갈 때', '베타 무료'],
-      ['緣', '연애·궁합', '나의 인연 스타일과 시기', '990원'],
+      ['運', '오늘의 운세', '매일 살펴보는 하루의 흐름', '무료'],
+      ['歲', '올해 흐름', '월별로 알아보는 기회와 쉬어갈 시기', '베타 무료'],
+      ['緣', '연애·궁합', '나의 연애 성향과 인연의 시기', '990원'],
       ['財', '재물·직업', '어울리는 일과 돈의 흐름', '990원'],
-      ['健', '건강·컨디션', '타고난 체질 경향과 생활 팁', '990원'],
+      ['健', '건강·컨디션', '타고난 체질 경향과 생활 습관', '990원'],
       ['書', '종합 풀이 리포트', '12단계 평생 사주', '9,900원'],
     ],
     shared: '궁합',
@@ -387,7 +387,7 @@ function showToday() {
       const ac = AS!.astroTodayCard(AS!.natal(ni), mt, lang)
       out.innerHTML = todayHtml(r, a, date, label2, dstr2, { moon: Number(mt), sun: AS!.natal(ni).planets.Sun.sign }) +
         `<article class="card"><h3 class="dh">${esc(ac.title)}</h3>${ac.paras.map((q) => `<p class="dbody">${esc(q)}</p>`).join('')}</article>
-        <article class="card"><h3>더 깊게 보고 싶다면</h3><div class="row"><button class="go" data-mode="year" type="button">올해 월별 흐름</button><button class="go ghost" data-mode="solo" type="button">내 사주 풀이</button><button class="go ghost" data-mode="ask" type="button">고민 상담</button></div></article>
+        <article class="card"><h3>더 깊이 보는 내 사주</h3><div class="row"><button class="go" data-mode="year" type="button">올해 월별 흐름</button><button class="go ghost" data-mode="solo" type="button">내 사주 풀이</button><button class="go ghost" data-mode="ask" type="button">고민 상담</button></div></article>
         <p class="mine">${esc(pr.y + '.' + pr.m + '.' + pr.d)} · ${esc(pr.place)} <button type="button" id="reset" class="linkbtn">${x.change}</button></p>`
       bindToday(out, (d) => { const b0 = new Date(base.getFullYear(), base.getMonth(), base.getDate()); dayOffset = Math.round((d.getTime() - b0.getTime()) / 86400000); showToday() })
       out.querySelectorAll<HTMLElement>('[data-mode]').forEach((b) => (b.onclick = () => { mode = b.dataset.mode as Mode; window.scrollTo(0, 0); render() }))
@@ -605,7 +605,7 @@ function showIching() {
     <p class="meta">${en ? 'Upper' : '위'} ${esc(h.upper)} · ${en ? 'Lower' : '아래'} ${esc(h.lower)}</p>
     <p class="dbody">${esc(h.message)}</p>
     <p class="dtip">✦ ${esc(h.tip)}</p>
-    <p class="note">${en ? 'The hexagram shape (upper/lower trigram) is as in the I Ching; the wording is newly written by Yongyong Saju. One hexagram per day, set by today’s date (different per person if you saved your birthday). For fun and reference only.' : '괘의 모양(상괘·하괘)은 주역 그대로고, 풀이 글은 용용사주가 오늘 말로 새로 쓴 거예요. 하루 한 번, 오늘 날짜로 정해져요(내 생일을 입력해 두었다면 사람마다 달라요). 재미와 참고용이에요.'}</p></article>
+    <p class="note">${en ? 'The hexagram shape (upper/lower trigram) is as in the I Ching; the wording is newly written by Yongyong Saju. One hexagram per day, set by today’s date (different per person if you saved your birthday). For fun and reference only.' : '괘의 모양(상괘·하괘)은 주역을 그대로 따르고, 풀이 글은 용용사주가 현대적인 말로 새로 썼어요. 하루 한 번, 오늘 날짜를 기준으로 정해져요(내 생일을 입력해 두었다면 사람마다 달라요). 재미와 참고용이에요.'}</p></article>
   <button class="go ghost" id="icback" type="button">${en ? 'Home' : '홈으로'}</button>`
   document.getElementById('icback')!.onclick = () => { mode = 'home'; render() }
 }
@@ -633,12 +633,12 @@ function taegilHtml(): string {
   const def = pr ? yearBranch(pr.y) : ''
   const ZB = '子丑寅卯辰巳午未申酉戌亥'
   return `<section class="card tg"><h2>택일 — 좋은 날 고르기</h2>
-    <p class="meta">이사, 결혼, 개업처럼 날짜가 중요한 일의 좋은 날을 옛 책력 규칙과 내 띠로 골라 드려요.</p>
-    <label class="lbl" for="tgcat">무슨 일인가요?</label>
+    <p class="meta">이사, 결혼, 개업처럼 중요한 일의 날짜를 전통 책력과 내 띠를 바탕으로 골라드려요.</p>
+    <label class="lbl" for="tgcat">어떤 일의 날짜를 고를까요?</label>
     <select id="tgcat">${(Object.keys(CATS) as CatKey[]).map((k) => `<option value="${k}">${esc(CATS[k].name)} — ${esc(CATS[k].hint)}</option>`).join('')}</select>
-    <label class="lbl" for="tgper">언제부터 언제까지?</label>
+    <label class="lbl" for="tgper">날짜를 찾을 기간</label>
     <select id="tgper"><option value="30">앞으로 30일</option><option value="90" selected>앞으로 3개월</option><option value="180">앞으로 6개월</option><option value="365">앞으로 1년</option></select>
-    <label class="lbl" for="tgzod">내 띠 (충이 되는 날을 피해 줘요)</label>
+    <label class="lbl" for="tgzod">내 띠 (충이 되는 날은 제외)</label>
     <select id="tgzod"><option value="">모름·선택 안 함</option>${ZB.split('').map((b) => `<option value="${b}"${b === def ? ' selected' : ''}>${esc(zodiacOf(b))}띠 (${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((k) => yNow - k).find((yy) => yearBranch(yy) === b)}·${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((k) => yNow - 12 - k).find((yy) => yearBranch(yy) === b)}년생…)</option>`).join('')}</select>
     <label class="chk"><input type="checkbox" id="tgwk"> 주말만 보기</label>
     <button class="go" id="tggo" type="button">좋은 날 찾기</button></section>
@@ -676,34 +676,34 @@ function initTaegil() {
       <article class="card"><p class="note">A simple scoring of the traditional almanac (no-evil-spirits days, the Twelve Day Officers, auspicious/inauspicious days, daily advice) plus clashes and harmonies with your zodiac sign and day branch. Schools differ, so the same day can be rated differently. For entertainment and reference only.</p></article>`
       return
     }
-    out.innerHTML = `<article class="card"><h2>${esc(CATS[cat].name)} 좋은 날</h2><p class="meta">${r.total}일을 살펴 좋은 날 ${r.best.length}일을 골랐어요.${zod ? ` 내 띠(${esc(zodiacOf(zod))})${dayBranch ? '·일주' : ''}를 반영했어요.` : ' 띠를 고르면 나와 충이 되는 날을 더 정확히 피해요.'}</p></article>
-      ${r.best.length ? r.best.map((p) => tgCard(p)).join('') : '<article class="card"><p>이 기간에는 뚜렷하게 좋은 날이 없어요. 기간을 늘려 보세요.</p></article>'}
-      ${r.worst.length ? `<article class="card"><h3>가능하면 피할 날</h3><p class="meta">꺼리는 요소가 겹친 날이에요.</p></article>${r.worst.map((p) => tgCard(p, true)).join('')}` : ''}
-      <section class="card tg" id="tgai">${rpTicket() ? `<h3>내 사정에 맞춘 AI 추천 (질문권 1장)</h3><p class="meta">일정·제약을 적으면 위 후보 중에서 내게 맞는 날을 1~3순위로 골라 이유와 준비물까지 알려 드려요.</p><textarea id="tgsit" rows="4" maxlength="600" placeholder="예: 이번 달 안에 중요한 계약을 해야 하고, 평일 오후만 가능해요. 상대방은 20일 이후를 원해요."></textarea>${aiConsentHtml(lang, true)}<button class="go" id="tgaib" type="button">맞춤 날짜 추천받기</button><p class="note" id="tgmsg" role="status"></p><div id="tgaiout"></div>` : '<p class="note">내 사정(일정·제약)을 반영한 AI 맞춤 추천은 질문권이 있을 때 쓸 수 있어요. 질문권은 곧 판매를 시작해요.</p>'}</section>
-      <article class="card"><p class="note">손 없는 날, 건제 12신, 황도·흑도, 의기(옛 책력의 일 별 길흉)와 내 띠·일지와의 충·합을 합산한 용용사주의 간단한 규칙이에요. 유파에 따라 기준이 달라 같은 날도 평가가 다를 수 있어요. 예식장·계약 일정·가족 사정이 우선이고, 재미와 참고용으로 봐 주세요.</p></article>`
+    out.innerHTML = `<article class="card"><h2>${esc(CATS[cat].name)} 좋은 날</h2><p class="meta">${r.total}일을 살펴 좋은 날 ${r.best.length}일을 골랐어요.${zod ? ` 내 띠(${esc(zodiacOf(zod))})${dayBranch ? '·일주' : ''}를 반영했어요.` : ' 내 띠를 선택하면 충이 되는 날을 더 정확히 걸러낼 수 있어요.'}</p></article>
+      ${r.best.length ? r.best.map((p) => tgCard(p)).join('') : '<article class="card"><p>이 기간에는 추천할 만한 날이 없어요. 기간을 늘려 보세요.</p></article>'}
+      ${r.worst.length ? `<article class="card"><h3>가능하면 피할 날</h3><p class="meta">피해야 할 조건이 겹친 날이에요.</p></article>${r.worst.map((p) => tgCard(p, true)).join('')}` : ''}
+      <section class="card tg" id="tgai">${rpTicket() ? `<h3>내 상황에 맞는 AI 추천 (질문권 1장)</h3><p class="meta">가능한 일정을 적으면 내게 맞는 날을 1~3순위로 골라드려요. 추천 이유와 준비물도 알려드려요.</p><textarea id="tgsit" rows="4" maxlength="600" placeholder="예: 이번 달 안에 중요한 계약을 해야 하고, 평일 오후만 가능해요. 상대방은 20일 이후를 원해요."></textarea>${aiConsentHtml(lang, true)}<button class="go" id="tgaib" type="button">맞춤 날짜 추천받기</button><p class="note" id="tgmsg" role="status"></p><div id="tgaiout"></div>` : '<p class="note">내 상황(일정·제약)에 맞는 AI 추천에는 질문권이 필요해요. 질문권은 곧 판매할 예정이에요.</p>'}</section>
+      <article class="card"><p class="note">손 없는 날, 건제 12신, 황도·흑도, 의기(옛 책력의 일 별 길흉), 내 띠·일지와의 충·합을 종합한 용용사주의 간단한 계산 방식이에요. 유파마다 기준이 달라 같은 날도 풀이가 다를 수 있어요. 예식장·계약 일정·가족 사정을 우선하고, 재미와 참고용으로 봐 주세요.</p></article>`
     const toCand = (p: DayPick): TaegilCand => ({ date: `${p.date.getMonth() + 1}월 ${p.date.getDate()}일`, weekday: WD[p.date.getDay()], lunar: p.lunar, ganji: p.ganji, grade: p.grade, reasons: p.reasons, cautions: p.cautions, note: p.note })
     const aib = document.getElementById('tgaib') as HTMLButtonElement | null
     if (aib) aib.onclick = async () => {
       const m = document.getElementById('tgmsg')!
       const sit = (document.getElementById('tgsit') as HTMLTextAreaElement).value.trim()
       const box = document.getElementById('tgai') as HTMLElement
-      if (sit.length < 10) { m.textContent = '사정을 10자 이상 적어 주세요.'; return }
-      if (looksSensitive(sit)) { showSensitive(box, true); m.textContent = '번호나 이메일처럼 보이는 글이 있어요. 지우고 다시 눌러 주세요.'; return }
+      if (sit.length < 10) { m.textContent = '상황을 10자 이상 적어 주세요.'; return }
+      if (looksSensitive(sit)) { showSensitive(box, true); m.textContent = '전화번호나 이메일로 보이는 내용이 있어요. 지우고 다시 시도해 주세요.'; return }
       if (!aiConsentOk(box)) { m.textContent = 'AI 풀이를 쓰려면 위의 동의 칸을 체크해 주세요.'; return }
-      const tk = rpTicket(); if (!tk) { m.textContent = '질문권이 없어요.'; return }
-      if (!r.best.length) { m.textContent = '추천할 후보가 없어요. 기간을 늘려 보세요.'; return }
+      const tk = rpTicket(); if (!tk) { m.textContent = '사용할 수 있는 질문권이 없어요.'; return }
+      if (!r.best.length) { m.textContent = '추천할 날짜가 없어요. 기간을 늘려 보세요.'; return }
       let chart = ''
       if (pr) { try { const rr = resultOf(pr); chart = chartText({ label: '나', placeName: pr.place, result: rr }) + '\n' + analysisText(analyze(rr)).slice(0, 2000) } catch { chart = '' } }
-      aib.disabled = true; m.textContent = '날짜를 고르고 있어요. 1분 정도 걸릴 수 있어요…'
+      aib.disabled = true; m.textContent = '좋은 날을 찾는 중… 1분 정도 걸릴 수 있어요.'
       try {
         const res = await fetch('/api/taegil', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${tk}` }, body: JSON.stringify({ category: CATS[cat].name, situation: sit, zodiac: zod ? zodiacOf(zod) : '', candidates: r.best.map(toCand), avoid: r.worst.map(toCand), chart }) })
         const j = await res.json() as { mode?: string; text?: string }
         if (j.mode === 'ai' && j.text) {
           try { localStorage.removeItem('fb-saju-ticket') } catch { /* 사용한 질문권은 지운다 */ }
           m.textContent = ''
-          ;(document.getElementById('tgaiout') as HTMLElement).innerHTML = `<article class="rcard rp">${mdLite(j.text)}</article><p class="note">AI가 쓴 글이에요. 날짜 하나가 결과를 정하지 않아요. 재미와 참고용이에요.</p>`
-        } else m.textContent = '지금은 AI 풀이를 받지 못했어요. 질문권은 차감되지 않았어요. 잠시 뒤 다시 시도해 주세요.'
-      } catch { m.textContent = '연결에 문제가 있어요. 질문권은 차감되지 않았어요.' }
+          ;(document.getElementById('tgaiout') as HTMLElement).innerHTML = `<article class="rcard rp">${mdLite(j.text)}</article><p class="note">AI가 작성한 풀이예요. 날짜 하나로 결과가 정해지지는 않아요. 재미와 참고용이에요.</p>`
+        } else m.textContent = 'AI 풀이를 받지 못했어요. 질문권은 그대로예요. 잠시 후 다시 시도해 주세요.'
+      } catch { m.textContent = '연결이 원활하지 않아요. 질문권은 그대로예요. 다시 시도해 주세요.' }
       aib.disabled = false
     }
   }
@@ -736,19 +736,19 @@ function showPast() {
     const ask = rd.months.length ? `${rd.areas.join(', ') || '생활'} 쪽으로 힘들거나 달라진 일이 있었나요?` : '이 무렵, 맞나요?'
     return `<article class="rcard ym k-mid" data-yr="${m.year}"><div class="yh"><b>${m.year}년 무렵</b><span>만 ${m.age}세</span></div>
     <p class="dbody"><b>${esc(rd.headline)}</b></p>
-    ${m.turning ? '<p class="dbody"><b>이 무렵부터 하던 일의 방식이나 사는 자리, 맡은 역할이 바뀌기 시작했을 수 있습니다.</b> 10년 단위의 큰 흐름이 넘어가는 해입니다.</p>' : ''}
-    ${rd.months.length ? `<h3 class="pyh">변화가 컸을 시기</h3>${rd.months.map((x) => `<div class="pm"><b>${esc(x.when)}</b><p class="dbody">${esc(x.text)}</p><p class="dbody adv">${esc(x.advice)}</p></div>`).join('')}` : ''}
+    ${m.turning ? '<p class="dbody"><b>이 무렵부터 일하는 방식이나 생활 환경, 맡은 역할이 바뀌기 시작했을 수 있어요.</b> 10년 단위의 큰 흐름이 바뀌는 해예요.</p>' : ''}
+    ${rd.months.length ? `<h3 class="pyh">변화가 컸을 가능성이 있는 시기</h3>${rd.months.map((x) => `<div class="pm"><b>${esc(x.when)}</b><p class="dbody">${esc(x.text)}</p><p class="dbody adv">${esc(x.advice)}</p></div>`).join('')}` : ''}
     ${th.length ? `<h3 class="pyh">이 해의 주요 흐름</h3><ul class="dpts">${th.map((x) => `<li>${esc(x.text)}</li>`).join('')}</ul>` : ''}
     <details class="learn"><summary>계산 근거 보기</summary><p class="meta">${esc(m.turning ? '대운이 바뀌는 해 · ' : '')}${esc(m.ganzi)}년 · ${esc(th.map((x) => x.basis).join(' / '))}</p>${rd.months.map((x) => `<p class="meta">${esc(x.when)} — ${esc(x.basis)}</p>`).join('')}</details>
     <p class="dbody"><b>${esc(ask)}</b></p>
     <div class="pfb"><button type="button" class="${st === 'y' ? 'on' : ''}" data-fb="y">맞아요</button><button type="button" class="${st === 'n' ? 'on' : ''}" data-fb="n">조금 달라요</button></div></article>`
   }
   const um = usualMonths(r, an)
-  const usualLine = um.whens.length ? `<p class="dbody"><b>해마다 되풀이되는 시기</b><br>${esc(selectedName() === '나' ? '내' : selectedName() + '님')} 사주는 해마다 ${esc(um.whens.join(', '))} 무렵에 ${esc(um.areas.join(', ') || '생활')} 쪽으로 신경 쓸 일이 늘어나는 편입니다. 아래 해별 풀이에는 이 시기를 빼고, 그해에 유난히 변화가 컸던 시기만 올렸습니다.</p>` : ''
+  const usualLine = um.whens.length ? `<p class="dbody"><b>해마다 반복되는 흐름</b><br>${esc(selectedName() === '나' ? '내' : selectedName() + '님')} 사주는 해마다 ${esc(um.whens.join(', '))} 무렵에 ${esc(um.areas.join(', ') || '생활')} 쪽으로 신경 쓸 일이 늘어나는 편입니다. 아래 해별 풀이에는 이 시기를 빼고, 그해에 유난히 변화가 컸던 시기만 올렸습니다.</p>` : ''
   const tally = () => { const v = Object.values(fb); return v.length ? `${v.length}개 중 ${v.filter((x) => x === 'y').length}개가 맞았다고 답하셨습니다.` : '각 해마다 맞았는지 눌러 주세요. 이 기기에만 기록됩니다.' }
-  out.innerHTML = `<article class="card yr"><h2>지나온 해 짚어 보기</h2><p class="dbody">${esc(selectedName() === '나' ? '내' : selectedName() + '님')} 사주에서 일이 몰렸을 가능성이 큰 해를 골랐습니다. 이미 지나온 시간이라 직접 맞춰 볼 수 있습니다.</p>${usualLine}<p class="meta" id="pasttally">${tally()}</p></article>
-  ${list.length ? list.map(card).join('') : '<article class="card"><p class="dbody">뚜렷하게 짚을 해가 많지 않습니다. 태어난 시간을 넣으면 더 자세히 볼 수 있습니다.</p></article>'}
-  <article class="card"><p class="note">사주로 어림해 본 참고용 풀이이며, 일어난 일을 확정하지 않습니다. 맞지 않는 해도 자연스럽습니다.</p></article>`
+  out.innerHTML = `<article class="card yr"><h2>지나온 해 돌아보기</h2><p class="dbody">${esc(selectedName() === '나' ? '내' : selectedName() + '님')} 사주에서 일이 몰렸을 가능성이 큰 해를 골랐습니다. 이미 지나온 시간이라 직접 맞춰 볼 수 있습니다.</p>${usualLine}<p class="meta" id="pasttally">${tally()}</p></article>
+  ${list.length ? list.map(card).join('') : '<article class="card"><p class="dbody">뚜렷한 변화의 시기가 많지 않아요. 태어난 시간을 입력하면 더 자세히 볼 수 있어요.</p></article>'}
+  <article class="card"><p class="note">사주를 바탕으로 추정한 참고용 풀이이며, 실제로 일어난 일을 확정하지 않아요. 맞지 않는 해가 있는 것도 자연스러워요.</p></article>`
   out.querySelectorAll<HTMLElement>('[data-yr]').forEach((c) => c.querySelectorAll<HTMLButtonElement>('[data-fb]').forEach((b) => b.addEventListener('click', () => {
     fb[c.dataset.yr!] = b.dataset.fb as 'y' | 'n'
     try { localStorage.setItem(key, JSON.stringify(fb)) } catch { /* 저장 못 해도 됨 */ }
@@ -765,12 +765,12 @@ function showMbti() {
   <article class="card yr"><h2>내 사주와 잘 맞는 MBTI</h2><p class="dbody">${esc(m.head)}</p></article>
   <article class="card"><h2>잘 맞는 유형</h2></article>
   ${m.best.map((r) => card(r, 'good')).join('')}
-  <article class="card"><h2>서로 신경 써야 하는 유형</h2></article>
+  <article class="card"><h2>서로 배려가 필요한 유형</h2></article>
   ${m.worst.map((r) => card(r, 'care')).join('')}
-  <article class="card"><h2>내 MBTI와 비교해 보기</h2><p class="meta">내 MBTI를 고르면 내 사주와 겹치는 점, 어긋나는 점을 알려 줘요.</p>
+  <article class="card"><h2>내 MBTI와 비교하기</h2><p class="meta">내 MBTI를 선택하면 사주와 비슷한 점, 다른 점을 알려줘요.</p>
     <div class="chips" id="mbtipick">${TYPE_LIST.map((x) => `<label class="chip"><input type="radio" name="mt" value="${x}"> ${x}</label>`).join('')}</div></article>
   <div id="mbtiown"></div>
-  <article class="card"><p class="note">재미로 보는 풀이예요. MBTI와 사주는 서로 다른 체계라 정해진 대응 관계는 없어요. 각 유형의 성향을 오행으로 어림 환산해서 내 사주의 필요한 기운과 견준 거예요. 맞지 않는 유형과도 잘 지내는 사람은 아주 많아요. MBTI는 해당 상표권자의 공식 검사와 관계가 없어요.</p></article>
+  <article class="card"><p class="note">재미로 보는 풀이예요. MBTI와 사주는 서로 다른 체계로, 정해진 대응 관계는 없어요. 각 유형의 성향을 오행으로 대략 환산해 내 사주에 필요한 기운과 비교했어요. 잘 맞지 않는 유형과도 좋은 관계를 맺을 수 있어요. MBTI는 해당 상표권자의 공식 검사와 관계가 없어요.</p></article>
   <p class="mine">${esc(pr.y + '.' + pr.m + '.' + pr.d)} · ${esc(pr.place)} <button type="button" id="reset" class="linkbtn">${t().change}</button></p>`
   document.getElementById('reset')!.onclick = () => { clearProfile(); render() }
   const an = analyze(resultOf(pr))
@@ -809,7 +809,7 @@ function showGusung() {
     <p class="dbody"><b>${esc(tx[0])}</b> ${esc(tx[1])}</p></article>
   <article class="card"><h2>${g.yearLabel}년 방위 (입춘 기준)</h2><p class="meta">올해 중앙 별은 ${esc(STARS[g.yearStar].hanja)}이에요. 이사·여행·큰 일의 방향을 고를 때 참고하세요.</p>${compass(g.year, g.yearStar)}<ul class="rs">${list(g.year)}</ul></article>
   <article class="card"><h2>이번 달 방위 (${esc(g.monthLabel)})</h2>${compass(g.month, g.monthStar)}<ul class="rs">${list(g.month)}</ul></article>
-  <article class="card"><p class="note">구성기학은 태어난 해의 별(본명성)과 해·달마다 바뀌는 방위의 별을 맞춰 보는 방법이에요. 오황살·암검살·본명살·본명적살 방위를 꺼리고, 나머지는 내 별과의 상생·상극으로 봐요. 이사나 여행처럼 방향을 고를 수 있을 때 참고용으로만 보세요. 풀이 글은 용용사주가 새로 쓴 거예요.</p></article>
+  <article class="card"><p class="note">구성기학은 태어난 해의 별(본명성)과 해·달마다 바뀌는 방위의 별을 비교하는 방법이에요. 오황살·암검살·본명살·본명적살 방위는 피하고, 나머지는 내 별과의 상생·상극을 살펴봐요. 이사나 여행처럼 방향을 선택할 때 참고용으로만 봐 주세요. 풀이 글은 용용사주가 새로 썼어요.</p></article>
   <p class="mine">${esc(pr.y + '.' + pr.m + '.' + pr.d)} · ${esc(pr.place)} <button type="button" id="reset" class="linkbtn">${t().change}</button></p>`
   document.getElementById('reset')!.onclick = () => { clearProfile(); render() }
 }
@@ -820,9 +820,9 @@ function koOnlyHtml(): string {
 }
 function nameHtml(): string {
   return `<section class="card tg"><h2>이름 풀이 · 작명 비교</h2>
-    <p class="meta">한글 이름의 발음오행과 획수로 원·형·이·정 네 가지 운을 봐요. 후보 이름을 여러 개 넣으면 비교해 줘요.</p>
+    <p class="meta">한글 이름의 발음오행과 획수로 원·형·이·정 네 가지 운을 살펴봐요. 여러 이름을 입력하면 서로 비교할 수 있어요.</p>
     <label class="lbl" for="nmf">성</label><input id="nmf" maxlength="2" placeholder="예: 김" autocomplete="off">
-    <label class="lbl" for="nmg">이름 (후보를 줄마다 하나씩, 최대 8개)</label>
+    <label class="lbl" for="nmg">이름 (한 줄에 하나씩, 최대 8개)</label>
     <textarea id="nmg" rows="4" placeholder="서연&#10;하윤&#10;지안"></textarea>
     <button class="go" id="nmgo" type="button">이름 풀이 보기</button></section>
   <section id="nmout"></section>`
@@ -842,7 +842,7 @@ function initName() {
       } catch { /* 사주 보완 없이 진행 */ }
     }
     const rs = gs.map((g) => readName(fam, g)).filter((r): r is NonNullable<typeof r> => !!r)
-    if (!fam || !rs.length) { out.innerHTML = '<article class="card"><p>성과 이름을 한글로 넣어 주세요. (성 1~2글자, 이름 1~3글자)</p></article>'; return }
+    if (!fam || !rs.length) { out.innerHTML = '<article class="card"><p>성과 이름을 한글로 입력해 주세요. (성 1~2글자, 이름 1~3글자)</p></article>'; return }
     const rank = [...rs].sort((a, b) => b.score - a.score)
     out.innerHTML = `${rs.length > 1 ? `<article class="card"><h2>후보 비교</h2><ol class="rs">${rank.map((r) => `<li><b>${esc(r.name)}</b> — 점수 ${r.score} · ${esc(r.summary)}</li>`).join('')}</ol></article>` : ''}
       ${rs.map((r) => `<article class="card"><h2>${esc(r.name)}</h2><p class="meta">발음오행 ${r.syls.map((s) => `${esc(s.ch)}(${WX_KO[s.wx]}·${s.strokes}획)`).join(' ')}</p>
@@ -850,14 +850,14 @@ function initName() {
         <p class="dbody">글자 흐름: ${r.flow.map((f) => `${esc(f.pair)} ${f.rel}`).join(' · ')}</p>
         ${miss.length ? `<p class="dtip">✦ 내 사주에 부족한 기운(${miss.map((w) => WX_KO[w]).join('·')}) ${miss.some((w) => r.wxCount[w] > 0) ? '을 이름이 채워 줘요.' : '은 이 이름에 없어요.'}</p>` : ''}
         <p class="dbody"><b>${esc(r.summary)}</b></p></article>`).join('')}
-      <article class="card"><p class="note">한글 이름의 초성 발음오행(ㄱㅋ 목, ㄴㄷㄹㅌ 화, ㅇㅎ 토, ㅅㅈㅊ 금, ㅁㅂㅍ 수)과 한글 획수로 보는 간단한 방식이에요. 전통 성명학은 한자 획수를 쓰고 유파마다 기준이 달라 결과가 다를 수 있어요. 이름은 부르기 좋고 뜻이 좋은 것이 가장 중요하니 참고용으로만 보세요.</p></article>`
+      <article class="card"><p class="note">한글 이름의 초성 발음오행(ㄱㅋ 목, ㄴㄷㄹㅌ 화, ㅇㅎ 토, ㅅㅈㅊ 금, ㅁㅂㅍ 수)과 한글 획수를 바탕으로 한 간단한 풀이예요. 전통 성명학은 한자 획수를 사용하며, 유파마다 기준과 결과가 다를 수 있어요. 부르기 쉽고 뜻이 좋은 이름이 가장 중요해요. 참고용으로만 봐 주세요.</p></article>`
   }
 }
 
 async function showAstro() {
   const pr = loadProfile()!
   const out = document.getElementById('out')!
-  out.innerHTML = `<article class="card"><p>${lang === 'en' ? 'Calculating the sky…' : '하늘의 위치를 계산하는 중이에요…'}</p></article>`
+  out.innerHTML = `<article class="card"><p>${lang === 'en' ? 'Calculating the sky…' : '천체의 위치를 계산하는 중…'}</p></article>`
   const { natalChart } = await import('./myeongri/natal')
   const { composeAstro } = await import('./i18n/natal')
   const v = composeAstro(natalChart(pr.y, pr.m, pr.d, pr.hh, pr.mm, pr.unk, pr.lat, pr.lon), lang)
@@ -871,7 +871,7 @@ async function showAstro() {
 function tarotHtml(): string {
   const en = lang === 'en'
   return `<section class="card tg"><h2>${en ? 'Tarot' : '타로'}</h2>
-    <p class="meta">${en ? 'Hold one question in mind and draw. Writing the question is optional.' : '마음속으로 질문을 하나 떠올리고 카드를 뽑아 보세요. 질문은 적어도 되고 안 적어도 돼요.'}</p>
+    <p class="meta">${en ? 'Hold one question in mind and draw. Writing the question is optional.' : '마음속으로 질문을 하나 떠올린 뒤 카드를 뽑아 보세요. 질문 입력은 선택이에요.'}</p>
     <label class="lbl" for="trq">${en ? 'Question (optional)' : '질문 (선택)'}</label><input id="trq" maxlength="80" placeholder="${en ? 'e.g. Should I prepare for a job change this month?' : '예: 이번 달 이직을 준비해도 될까요?'}" autocomplete="off">
     <div class="trbtns"><button class="go" id="trd" type="button">${en ? 'Card of the day (1 card)' : '오늘의 카드 1장'}</button><button class="go" id="tr3" type="button">${en ? 'Draw 3 (situation · obstacle · advice)' : '3장 뽑기 (상황·걸림돌·조언)'}</button></div></section>
   <section id="trout"></section>`
@@ -890,16 +890,16 @@ function initTarot() {
   const head = () => (q() ? `<article class="card"><p class="meta">${en ? 'Question' : '질문'}</p><p class="dbody">${esc(q())}</p></article>` : '')
   const note = en
     ? '<article class="card"><p class="note">Card readings are newly written by Yongyong Saju. Tarot helps you think rather than deciding for you. For health, legal or investment matters, consult a professional. For fun and reference only.</p></article>'
-    : '<article class="card"><p class="note">카드 풀이는 용용사주가 새로 쓴 글이에요. 타로는 답을 정해 주기보다 생각을 돕는 도구예요. 건강·법률·투자처럼 중요한 결정은 전문가와 상의하세요. 재미와 참고용이에요.</p></article>'
+    : '<article class="card"><p class="note">카드 풀이 글은 용용사주가 새로 썼어요. 타로는 정답을 알려주기보다 생각을 정리하도록 돕는 도구예요. 건강·법률·투자처럼 중요한 결정은 전문가와 상의하세요. 재미와 참고용이에요.</p></article>'
   ;(document.getElementById('trd') as HTMLButtonElement).onclick = () => {
     const n = new Date()
     const pr = loadProfile()
     const d = dailyCard(`${n.getFullYear()}-${n.getMonth() + 1}-${n.getDate()}`, pr ? `${pr.y}-${pr.m}-${pr.d}` : '', lang)
-    out.innerHTML = trCard(d, en ? 'Card of the day (the same card all day)' : '오늘의 카드 (하루 동안 같은 카드예요)') + note
+    out.innerHTML = trCard(d, en ? 'Card of the day (the same card all day)' : '오늘의 카드 (하루 동안 같은 카드)') + note
   }
   ;(document.getElementById('tr3') as HTMLButtonElement).onclick = () => {
     const ds = draw(3, lang)
-    out.innerHTML = head() + (en ? ['Current situation', 'Obstacle or hidden factor', 'Advice'] : ['지금의 상황', '걸림돌 또는 숨은 변수', '조언']).map((l, i) => trCard(ds[i], l)).join('') + note
+    out.innerHTML = head() + (en ? ['Current situation', 'Obstacle or hidden factor', 'Advice'] : ['현재 상황', '걸림돌 또는 숨은 변수', '조언']).map((l, i) => trCard(ds[i], l)).join('') + note
   }
 }
 
@@ -919,17 +919,17 @@ function dreamHtml(): string {
   <section id="drout"></section>`
   }
   return `<section class="card tg"><h2>꿈해몽</h2>
-    <p class="meta">꿈의 장면과 그때 느낀 감정을 자세히 적을수록 풀이가 정확해져요. 자세한 AI 풀이는 질문권 1장으로 받아요.</p>
+    <p class="meta">꿈속 장면과 느꼈던 감정을 자세히 적으면 더 구체적인 풀이를 볼 수 있어요. 자세한 AI 풀이에는 질문권 1장이 필요해요.</p>
     <label class="lbl" for="drm">꿈 내용 (20자 이상, 기억나는 대로)</label>
     <textarea id="drm" rows="6" maxlength="1500" placeholder="예: 아주 큰 구렁이가 우리 집 마루에 누워 있었는데 도망가지 않고 가만히 저를 쳐다봤어요…"></textarea>
-    <label class="lbl" for="drs">가장 강하게 남은 장면 (선택)</label><input id="drs" maxlength="200" autocomplete="off">
+    <label class="lbl" for="drs">가장 기억에 남는 장면 (선택)</label><input id="drs" maxlength="200" autocomplete="off">
     <p class="lbl">꿈속에서 느낀 감정 (여러 개 선택)</p>
     <div class="chips" id="drf">${FEELS.map((f) => `<label class="chip"><input type="checkbox" value="${f}"> ${f}</label>`).join('')}</div>
-    <label class="lbl" for="dra">깨어난 직후 느낌 (선택)</label><input id="dra" maxlength="120" placeholder="예: 가슴이 두근거렸어요 / 이상하게 개운했어요" autocomplete="off">
+    <label class="lbl" for="dra">잠에서 깬 직후의 느낌 (선택)</label><input id="dra" maxlength="120" placeholder="예: 가슴이 두근거렸어요 / 이상하게 개운했어요" autocomplete="off">
     <label class="lbl" for="drsit">요즘 마음에 걸리는 일 (선택)</label><input id="drsit" maxlength="200" placeholder="예: 이직 고민, 시험 준비, 헤어진 사람" autocomplete="off">
-    ${pr ? '<label class="chk"><input type="checkbox" id="drchart" checked> 내 사주의 요즘 흐름도 함께 연결하기</label>' : ''}
-    <button class="go ghost" id="drfree" type="button">무료로 상징만 보기</button>
-    ${rpTicket() ? `${aiConsentHtml(lang, true)}<button class="go" id="drai" type="button">AI로 자세히 풀이받기 (질문권 1장)</button>` : '<p class="note">자세한 AI 풀이는 질문권이 있을 때 쓸 수 있어요. 질문권은 곧 판매를 시작해요.</p>'}
+    ${pr ? '<label class="chk"><input type="checkbox" id="drchart" checked> 내 사주의 최근 흐름과 함께 풀이하기</label>' : ''}
+    <button class="go ghost" id="drfree" type="button">무료로 꿈속 상징 보기</button>
+    ${rpTicket() ? `${aiConsentHtml(lang, true)}<button class="go" id="drai" type="button">AI로 자세히 풀이받기 (질문권 1장)</button>` : '<p class="note">자세한 AI 풀이에는 질문권이 필요해요. 질문권은 곧 판매할 예정이에요.</p>'}
     <p class="note" id="drmsg" role="status"></p></section>
   <section id="drout"></section>`
 }
@@ -963,38 +963,38 @@ function initDream() {
     if (i.dream.length < 20) { msg.textContent = '꿈 내용을 20자 이상 적어 주세요.'; return }
     msg.textContent = ''
     const r = readDreamFree(i)
-    const TAG: Record<string, string> = { good: '좋은 기운 쪽', warn: '마음 점검 신호', change: '변화의 신호', mixed: '감정에 따라 갈리는 꿈' }
+    const TAG: Record<string, string> = { good: '긍정적인 기운', warn: '마음을 살펴볼 신호', change: '변화의 신호', mixed: '감정에 따라 달라지는 풀이' }
     out.innerHTML = `<article class="card"><h2>${esc(r.headline)}</h2><p class="meta"><b>${esc(TAG[r.tone])}</b> · ${esc(r.toneLine)}</p></article>
       <article class="card"><h3>이 꿈은 이렇게 읽혀요</h3>${r.story.map((p) => `<p class="dbody">${esc(p)}</p>`).join('')}</article>
       ${r.symbols.length ? `<article class="card"><h3>꿈속 상징 풀이</h3>${r.symbols.map((s) => `<p class="dbody"><b>${esc(s.name)}</b><br>전통 해몽 — ${esc(s.trad)}<br>마음으로 보면 — ${esc(s.mind)}</p>`).join('')}</article>` : ''}
-      ${r.feelLines.length ? `<article class="card"><h3>꿈속 감정이 말해 주는 것</h3>${r.feelLines.slice(0, 4).map(([f, l]) => `<p class="dbody"><b>${esc(f)}</b> ${esc(l)}</p>`).join('')}</article>` : ''}
-      ${r.context.length ? `<article class="card"><h3>요즘 상황과 연결해 보면</h3>${r.context.map((c) => `<p class="dbody">${esc(c)}</p>`).join('')}</article>` : ''}
-      <article class="card"><h3>오늘 해볼 한 가지</h3><p class="dbody">${esc(r.action)}</p><h3>스스로에게 물어볼 것</h3><p class="dbody">${esc(r.ask)}</p></article>
-      <article class="card"><p class="note">무료 풀이는 글에서 장면과 상징을 찾아 읽는 방식이에요. 꿈의 모든 디테일과 내 사주의 요즘 흐름까지 연결한 깊은 풀이는 AI 풀이에서 해 드려요. 꿈은 미래를 정하는 것이 아니라 마음 상태를 보여 주는 거울이에요. 재미와 참고용이에요.</p></article>`
+      ${r.feelLines.length ? `<article class="card"><h3>꿈속 감정의 의미</h3>${r.feelLines.slice(0, 4).map(([f, l]) => `<p class="dbody"><b>${esc(f)}</b> ${esc(l)}</p>`).join('')}</article>` : ''}
+      ${r.context.length ? `<article class="card"><h3>요즘 내 상황과의 연결점</h3>${r.context.map((c) => `<p class="dbody">${esc(c)}</p>`).join('')}</article>` : ''}
+      <article class="card"><h3>오늘 실천할 한 가지</h3><p class="dbody">${esc(r.action)}</p><h3>나에게 던지는 질문</h3><p class="dbody">${esc(r.ask)}</p></article>
+      <article class="card"><p class="note">무료 풀이는 꿈 내용에서 주요 장면과 상징을 찾아 해석하는 방식이에요. AI 풀이에서는 꿈의 세부 내용과 내 사주의 최근 흐름까지 함께 살펴봐요. 꿈은 미래를 정하기보다 마음 상태를 비추는 거울이에요. 재미와 참고용이에요.</p></article>`
   }
   const ai = document.getElementById('drai') as HTMLButtonElement | null
   if (ai) ai.onclick = async () => {
     const i = input()
     if (i.dream.length < 20) { msg.textContent = '꿈 내용을 20자 이상 적어 주세요.'; return }
-    if (looksSensitive(all())) { showSensitive(root, true); msg.textContent = '번호나 이메일처럼 보이는 글이 있어요. 지우고 다시 눌러 주세요.'; return }
+    if (looksSensitive(all())) { showSensitive(root, true); msg.textContent = '전화번호나 이메일로 보이는 내용이 있어요. 지우고 다시 시도해 주세요.'; return }
     if (!aiConsentOk(root)) { msg.textContent = 'AI 풀이를 쓰려면 위의 동의 칸을 체크해 주세요.'; return }
     const tk = rpTicket()
-    if (!tk) { msg.textContent = '질문권이 없어요.'; return }
+    if (!tk) { msg.textContent = '사용할 수 있는 질문권이 없어요.'; return }
     let chart = ''
     const pr = loadProfile()
     if (pr && (document.getElementById('drchart') as HTMLInputElement | null)?.checked) {
       try { const r = resultOf(pr); chart = chartText({ label: '나', placeName: pr.place, result: r }) + '\n' + analysisText(analyze(r)).slice(0, 2500) } catch { chart = '' }
     }
-    ai.disabled = true; msg.textContent = '꿈을 읽고 있어요. 1분 정도 걸릴 수 있어요…'
+    ai.disabled = true; msg.textContent = '꿈의 의미를 풀이하는 중… 1분 정도 걸릴 수 있어요.'
     try {
       const res = await fetch('/api/dream', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${tk}` }, body: JSON.stringify({ ...i, chart }) })
       const j = await res.json() as { mode?: string; text?: string; reason?: string }
       if (j.mode === 'ai' && j.text) {
         try { localStorage.removeItem('fb-saju-ticket') } catch { /* 사용한 질문권은 지운다 */ }
         msg.textContent = ''
-        out.innerHTML = `<article class="rcard rp">${mdLite(j.text)}</article><article class="card"><p class="note">AI가 쓴 글이에요. 꿈은 미래를 정하는 게 아니라 마음과 상황을 비추는 거울이에요. 재미와 참고용이에요.</p></article>`
-      } else msg.textContent = '지금은 AI 풀이를 받지 못했어요. 질문권은 차감되지 않았어요. 잠시 뒤 다시 시도해 주세요.'
-    } catch { msg.textContent = '연결에 문제가 있어요. 질문권은 차감되지 않았어요.' }
+        out.innerHTML = `<article class="rcard rp">${mdLite(j.text)}</article><article class="card"><p class="note">AI가 작성한 풀이예요. 꿈은 미래를 정하기보다 마음과 상황을 비추는 거울이에요. 재미와 참고용이에요.</p></article>`
+      } else msg.textContent = 'AI 풀이를 받지 못했어요. 질문권은 그대로예요. 잠시 후 다시 시도해 주세요.'
+    } catch { msg.textContent = '연결이 원활하지 않아요. 질문권은 그대로예요. 다시 시도해 주세요.' }
     ai.disabled = false
   }
 }
@@ -1002,13 +1002,13 @@ function initDream() {
 function konameHtml(): string {
   const ko = lang === 'ko'
   return `<section class="card tg"><h2>${ko ? '내 한국 이름 만들기' : 'Get Your Korean Name'}</h2>
-    <p class="meta">${ko ? '외국인 친구 이름을 넣으면 한국 이름이 나와요. 친구에게 보내 주세요!' : 'Type your name and get a Korean name with a meaning behind it — just for fun.'}</p>
+    <p class="meta">${ko ? '외국인 친구의 이름을 입력하면 한국 이름을 만들어 줘요. 친구에게 선물해 보세요!' : 'Type your name and get a Korean name with a meaning behind it — just for fun.'}</p>
     <label class="lbl" for="knn">${ko ? '이름 (영문)' : 'Your name (English letters)'}</label>
     <input id="knn" maxlength="30" placeholder="e.g. Emily" autocomplete="off">
-    <label class="lbl" for="knb">${ko ? '생년월일 (선택) — 내 사주에 필요한 기운에 맞춰 줘요' : 'Birth date (optional): matches the name to what your birth chart needs'}</label>
+    <label class="lbl" for="knb">${ko ? '생년월일 (선택) — 사주에 필요한 기운 반영' : 'Birth date (optional): matches the name to what your birth chart needs'}</label>
     <input id="knb" type="date" min="1920-01-01" max="2030-12-31" autocomplete="off">
-    <p class="lbl">${ko ? '어떤 느낌의 이름?' : 'Style'}</p>
-    <div class="chips" id="kng"><label class="chip"><input type="radio" name="kg" value="F"> ${ko ? '여성스러운' : 'Feminine'}</label><label class="chip"><input type="radio" name="kg" value="M"> ${ko ? '남성스러운' : 'Masculine'}</label><label class="chip"><input type="radio" name="kg" value="N" checked> ${ko ? '상관없음' : 'Any'}</label></div>
+    <p class="lbl">${ko ? '원하는 이름 분위기' : 'Style'}</p>
+    <div class="chips" id="kng"><label class="chip"><input type="radio" name="kg" value="F"> ${ko ? '여성스러운 느낌' : 'Feminine'}</label><label class="chip"><input type="radio" name="kg" value="M"> ${ko ? '남성스러운 느낌' : 'Masculine'}</label><label class="chip"><input type="radio" name="kg" value="N" checked> ${ko ? '상관없음' : 'Any'}</label></div>
     <button class="go" id="kngo" type="button">${ko ? '한국 이름 만들기' : 'Make my Korean name'}</button></section>
   <section id="knout"></section>`
 }
@@ -1033,16 +1033,16 @@ function initKoname() {
       } catch { need = [] }
     }
     const k = makeKoName(nm, g || 'N', variant, need)
-    if (!k) { out.innerHTML = `<article class="card"><p>${lang === 'ko' ? '영문 이름을 2글자 이상 넣어 주세요.' : 'Please type at least 2 English letters.'}</p></article>`; return }
+    if (!k) { out.innerHTML = `<article class="card"><p>${lang === 'ko' ? '영문 이름을 2글자 이상 입력해 주세요.' : 'Please type at least 2 English letters.'}</p></article>`; return }
     const share = `${nm} → ${k.full} (${k.rom})\n${k.story[0]}\n#용용사주`
     out.innerHTML = `<article class="card ic"><p class="meta">${esc(nm)}</p>
       <h2 class="kbig">${esc(k.full)}</h2><p class="icn">${esc(k.rom)}</p>
       <ul class="rs"><li><b>${esc(k.family)}</b> — ${esc(k.surnameGloss[0])}${lang === 'ko' ? ` (${esc(k.surnameGloss[1])})` : ''}</li>
       ${k.parts.map((p) => `<li><b>${esc(p.h)}</b> ${esc(p.r)} — ${esc(lang === 'ko' ? p.ko : p.en)}</li>`).join('')}</ul>
       <p class="dbody">${esc(k.story[1])}</p>${needTxt ? `<p class="meta">${esc(needTxt)}</p>` : ''}
-      <div class="trbtns"><button class="go" id="knshare" type="button">${lang === 'ko' ? '복사해서 공유하기' : 'Copy to share'}</button><button class="go ghost" id="knagain" type="button">${lang === 'ko' ? '다른 이름으로 다시' : 'Try another'}</button></div>
+      <div class="trbtns"><button class="go" id="knshare" type="button">${lang === 'ko' ? '복사해서 공유하기' : 'Copy to share'}</button><button class="go ghost" id="knagain" type="button">${lang === 'ko' ? '다른 이름 만들기' : 'Try another'}</button></div>
       <p class="note" id="knmsg" role="status"></p>
-      <p class="note">${lang === 'ko' ? '재미로 만든 이름이에요. 글자 뜻은 흔히 쓰는 한자 하나를 기준으로 한 예시예요.' : 'Just for fun. Meanings are examples based on one commonly used Hanja for each syllable.'}</p></article>`
+      <p class="note">${lang === 'ko' ? '재미로 만든 이름이에요. 글자의 뜻은 흔히 쓰이는 한자 하나를 기준으로 소개한 예시예요.' : 'Just for fun. Meanings are examples based on one commonly used Hanja for each syllable.'}</p></article>`
     document.getElementById('knagain')!.onclick = () => { variant++; make() }
     document.getElementById('knshare')!.onclick = async () => {
       const m = document.getElementById('knmsg')!
@@ -1136,31 +1136,31 @@ function navHtml(): string {
 
 
 type Svc = { go: Mode; hj: string; name: string; desc: string; price: string; cats: string[]; tag?: string; pts?: string[]; who?: string }
-const KO_CATS = ['전체', '무료', '오늘·올해', '사주', '궁합·연애', '재물·직업', '재미·점', '좋은 날']
+const KO_CATS = ['전체', '무료', '오늘·올해 운세', '사주', '궁합·연애', '재물·직업', '재미로 보는 운세', '좋은 날']
 const KO_SVC: Svc[] = [
-  { pts: ['애정·재물·직장·건강 점수 하루 단위 제공', '아침·점심·저녁 시간대별 좋은 때와 쉴 때 안내', '내 사주와 오늘의 합·충 관계로 풀이'], who: '매일 아침 하루 계획 세울 때', go: 'today', hj: '運', name: '오늘의 운세', desc: '애정·재물·직장·건강 점수와 시간대별 흐름', price: '무료', cats: ['무료', '오늘·올해'], tag: 'HOT' },
-  { pts: ['사주 여덟 글자와 오행 분포 한눈에 보기', '타고난 성향과 강점·약점 쉽게 풀이', '어려운 용어는 아래 용어 설명에서 확인'], who: '내 사주를 처음 보는 분', go: 'solo', hj: '命', name: '내 사주 (무료 풀이)', desc: '사주 여덟 글자와 성향·풀이', price: '무료', cats: ['무료', '사주'] },
-  { pts: ['고민 적으면 내 사주에 맞춰 풀이', '직장·연애·돈·이직 고민과 좋은 시기 안내', '질문권으로 이용'], who: '결정이 필요한 분', go: 'ask', hj: '問', name: '고민 상담', desc: '고민 적으면 좋은 시기 안내', price: '베타 무료', cats: ['사주', '오늘·올해'] },
-  { go: 'exam', hj: '試', name: '시험 날 사주', desc: '수능·자격시험 날 컨디션과 마음가짐', price: '베타 무료', cats: ['오늘·올해', '좋은 날'] },
-  { pts: ['올해 월별 운세 흐름 그래프와 풀이 제공', '기회의 달과 쉬어 갈 달 구분', '남은 달 중 좋은 때 찾기'], who: '올해 남은 기간 계획할 분', go: 'year', hj: '歲', name: '올해 흐름 (월별)', desc: '월별 기회와 쉬어 갈 때', price: '베타 무료', cats: ['오늘·올해'] },
-  { pts: ['2027년 정미년 월별 흐름 짚기', '기회가 오는 달과 쉬어 갈 달 구분', '내 사주 기준 계산으로 사람마다 다르게 제공'], who: '새해 계획 전 흐름 알고 싶은 분', go: 'newyear', hj: '歲', name: '2027 신년운세', desc: '정미년 한 해 월별 흐름', price: '베타 무료', cats: ['오늘·올해'], tag: 'NEW' },
-  { pts: ['토정비결 원전으로 올해 총운과 12개월 풀이', '월별 길흉과 조심할 점 안내', '옛 방식 참고용 풀이'], who: '토정비결 매년 챙겨 보는 분', go: 'tojeong', hj: '卦', name: '토정비결', desc: '원전 방식 올해 총운·12개월', price: '베타 무료', cats: ['오늘·올해', '재미·점'], tag: 'NEW' },
-  { pts: ['두 사주 겹쳐 끌리는 이유와 부딪힘 안내', '궁합 점수와 맞춰 가는 법 안내', '연애·결혼·동료 관계 보기'], who: '썸·연애·결혼 앞둔 분', go: 'match', hj: '緣', name: '두 사람의 궁합', desc: '끌리는 이유와 부딪히는 점', price: '베타 무료', cats: ['궁합·연애'], tag: 'NEW' },
-  { pts: ['내 사주와 잘 맞는 사람 특징 안내', '끌리는 유형과 오래 갈 유형 구분', '연애 상대 찾을 때 참고용'], who: '나와 맞을 사람 궁금한 분', go: 'pick', hj: '合', name: '나와 잘 맞는 사주', desc: '잘 맞는 사람 특징', price: '베타 무료', cats: ['궁합·연애', '사주'] },
-  { go: 'mbti', hj: '性', name: '내 사주와 잘 맞는 MBTI', desc: '사주로 본 어울리는 성향', price: '무료', cats: ['무료', '궁합·연애', '재미·점'] },
+  { pts: ['매일 보는 애정·재물·직장·건강 점수', '아침·점심·저녁의 좋은 시기와 쉬어 갈 때', '내 사주와 오늘의 합·충 관계 풀이'], who: '매일 아침 하루 계획을 세울 때', go: 'today', hj: '運', name: '오늘의 운세', desc: '애정·재물·직장·건강 점수와 시간대별 흐름', price: '무료', cats: ['무료', '오늘·올해 운세'], tag: 'HOT' },
+  { pts: ['사주 여덟 글자와 오행 분포 한눈에 보기', '타고난 성향과 강점·약점 풀이', '어려운 사주 용어를 쉽게 설명'], who: '내 사주를 처음 보는 분께 추천', go: 'solo', hj: '命', name: '내 사주 (무료 풀이)', desc: '사주 여덟 글자와 타고난 성향 풀이', price: '무료', cats: ['무료', '사주'] },
+  { pts: ['내 사주에 맞춘 고민 풀이', '직장·연애·돈·이직 고민과 좋은 시기', '질문권으로 이용하기'], who: '중요한 결정을 앞둔 분께 추천', go: 'ask', hj: '問', name: '고민 상담', desc: '고민에 맞는 좋은 시기 찾기', price: '베타 무료', cats: ['사주', '오늘·올해 운세'] },
+  { go: 'exam', hj: '試', name: '시험 날 사주', desc: '수능·자격시험 날 컨디션과 마음가짐', price: '베타 무료', cats: ['오늘·올해 운세', '좋은 날'] },
+  { pts: ['올해 월별 운세 그래프와 풀이', '기회가 오는 달과 쉬어 갈 달', '남은 달 중 좋은 시기 찾기'], who: '올해 남은 기간을 계획하는 분', go: 'year', hj: '歲', name: '올해 흐름 (월별)', desc: '월별 기회와 쉬어 갈 시기', price: '베타 무료', cats: ['오늘·올해 운세'] },
+  { pts: ['2027년 정미년의 월별 운세', '기회가 오는 달과 쉬어 갈 달', '내 사주에 맞춘 개인별 운세'], who: '새해 계획을 세우기 전 운세가 궁금한 분', go: 'newyear', hj: '歲', name: '2027 신년운세', desc: '정미년의 월별 운세', price: '베타 무료', cats: ['오늘·올해 운세'], tag: 'NEW' },
+  { pts: ['토정비결 원전 기반 올해 총운과 12개월 풀이', '월별 길흉과 주의할 점', '전통 방식으로 보는 참고용 풀이'], who: '매년 토정비결을 챙겨 보는 분', go: 'tojeong', hj: '卦', name: '토정비결', desc: '전통 방식으로 보는 올해 총운·12개월', price: '베타 무료', cats: ['오늘·올해 운세', '재미로 보는 운세'], tag: 'NEW' },
+  { pts: ['두 사주로 보는 끌림과 갈등의 이유', '궁합 점수와 서로 맞춰 가는 방법', '연애·결혼·동료 관계 풀이'], who: '썸·연애·결혼을 앞둔 분', go: 'match', hj: '緣', name: '두 사람의 궁합', desc: '서로 끌리는 이유와 부딪히는 부분', price: '베타 무료', cats: ['궁합·연애'], tag: 'NEW' },
+  { pts: ['내 사주와 잘 맞는 사람의 특징', '끌리는 유형과 오래 함께할 유형', '연애 상대를 찾을 때 참고'], who: '나와 잘 맞는 사람이 궁금한 분', go: 'pick', hj: '合', name: '나와 잘 맞는 사주', desc: '나와 잘 맞는 사람의 특징', price: '베타 무료', cats: ['궁합·연애', '사주'] },
+  { go: 'mbti', hj: '性', name: '내 사주와 잘 맞는 MBTI', desc: '사주로 보는 나와 어울리는 성향', price: '무료', cats: ['무료', '궁합·연애', '재미로 보는 운세'] },
   { go: 'shop', hj: '財', name: '재물·직업 풀이', desc: '어울리는 일과 돈의 흐름', price: '990원', cats: ['재물·직업'] },
-  { pts: ['12단계 평생 사주 종합 리포트', '원국·대운·세운과 돈·직업·연애·결혼·건강 수록', '어려운 용어는 쉬운 말로 풀이'], who: '인생 전체 흐름 깊게 볼 분', go: 'report', hj: '書', name: '종합 풀이 리포트', desc: '12단계 평생 사주', price: '9,900원', cats: ['사주', '재물·직업'] },
-  { pts: ['꿈 내용 적으면 의미 풀이', '자주 나오는 꿈 상징 바로 찾기', '재미로 참고하는 풀이'], who: '어젯밤 꿈이 궁금한 분', go: 'dream', hj: '夢', name: '꿈해몽 (AI 자세히)', desc: '꿈 내용 적으면 풀이', price: '무료', cats: ['무료', '재미·점'] },
-  { go: 'tarot', hj: '🂠', name: '타로', desc: '오늘의 카드 3장 뽑기', price: '무료', cats: ['무료', '재미·점'] },
-  { go: 'astro', hj: '☉', name: '별자리 출생차트', desc: '서양 점성술로 보는 나', price: '무료', cats: ['무료', '재미·점'] },
-  { go: 'face', hj: '相', name: '관상 (사진으로 보기)', desc: '정면 사진 1장, 기기 안에서만 분석', price: '베타 무료', cats: ['재미·점'], tag: 'NEW' },
-  { go: 'hand', hj: '手', name: '손 모양 관상', desc: '손 모양으로 보는 성향', price: '무료', cats: ['무료', '재미·점'] },
-  { pts: ['내 사주로 짚어 본 지나온 해를 골라 보여 드립니다', '10년 단위 흐름이 바뀐 해와 일이 몰렸을 해를 먼저 짚습니다', '맞았는지 눌러 두면 얼마나 맞는지 기록합니다'], who: '지나온 시기가 사주로 어떻게 보이는지 궁금한 분', go: 'past', hj: '過', name: '지나온 해 짚어 보기', desc: '내 사주로 보는 지난 10여 년', price: '무료', cats: ['무료', '사주'], tag: 'NEW' },
-  { go: 'iching', hj: '易', name: '주역 오늘의 한 괘', desc: '64괘 중 오늘의 한 괘', price: '무료', cats: ['무료', '재미·점', '오늘·올해'] },
-  { go: 'gusung', hj: '星', name: '구성기학', desc: '본명성과 좋은 방위', price: '무료', cats: ['무료', '재미·점'] },
-  { go: 'name', hj: '名', name: '이름 풀이·작명 비교', desc: '이름 글자의 기운 풀이', price: '무료', cats: ['무료', '재미·점'] },
-  { go: 'koname', hj: '韓', name: '내 한국 이름 만들기', desc: '외국인 친구에게도 추천', price: '무료', cats: ['무료', '재미·점'] },
-  { pts: ['이사·결혼·개업·계약 좋은 날 고르기', '내 사주와 맞는 날 먼저 보기', '날짜별 피할 날 안내'], who: '중요한 날을 잡아야 하는 분', go: 'taegil', hj: '擇', name: '택일(좋은 날 고르기)', desc: '이사·결혼·개업 좋은 날', price: '무료', cats: ['무료', '좋은 날'] },
+  { pts: ['12단계 평생 사주 종합 리포트', '원국·대운·세운과 돈·직업·연애·결혼·건강 풀이', '어려운 사주 용어도 쉽게 풀이'], who: '인생 전체의 흐름을 깊이 보고 싶은 분', go: 'report', hj: '書', name: '종합 풀이 리포트', desc: '12단계 평생 사주', price: '9,900원', cats: ['사주', '재물·직업'] },
+  { pts: ['꿈 내용에 담긴 의미 풀이', '자주 등장하는 꿈속 상징 찾기', '재미와 참고용 풀이'], who: '어젯밤 꿈이 궁금한 분', go: 'dream', hj: '夢', name: '꿈해몽 (AI 상세 풀이)', desc: '꿈 내용에 맞춘 풀이', price: '무료', cats: ['무료', '재미로 보는 운세'] },
+  { go: 'tarot', hj: '🂠', name: '타로', desc: '오늘의 카드 3장 뽑기', price: '무료', cats: ['무료', '재미로 보는 운세'] },
+  { go: 'astro', hj: '☉', name: '별자리 출생 차트', desc: '서양 점성술로 보는 나', price: '무료', cats: ['무료', '재미로 보는 운세'] },
+  { go: 'face', hj: '相', name: '관상 (사진으로 보기)', desc: '정면 사진 1장으로 기기 안에서만 분석', price: '베타 무료', cats: ['재미로 보는 운세'], tag: 'NEW' },
+  { go: 'hand', hj: '手', name: '손 모양 관상', desc: '손 모양으로 보는 성향', price: '무료', cats: ['무료', '재미로 보는 운세'] },
+  { pts: ['내 사주를 바탕으로 지나온 해를 살펴봐요.', '10년 단위의 흐름이 바뀐 해와 일이 몰렸을 가능성이 있는 해를 먼저 살펴봐요.', '풀이가 맞았는지 선택하면 일치 여부를 기록해요.'], who: '지나온 시기의 사주 흐름이 궁금한 분', go: 'past', hj: '過', name: '지나온 해 돌아보기', desc: '내 사주로 보는 지난 10여 년', price: '무료', cats: ['무료', '사주'], tag: 'NEW' },
+  { go: 'iching', hj: '易', name: '주역으로 보는 오늘의 한 괘', desc: '64괘로 보는 오늘의 흐름', price: '무료', cats: ['무료', '재미로 보는 운세', '오늘·올해 운세'] },
+  { go: 'gusung', hj: '星', name: '구성기학', desc: '본명성과 좋은 방위', price: '무료', cats: ['무료', '재미로 보는 운세'] },
+  { go: 'name', hj: '名', name: '이름 풀이·작명 비교', desc: '이름에 담긴 글자의 기운 풀이', price: '무료', cats: ['무료', '재미로 보는 운세'] },
+  { go: 'koname', hj: '韓', name: '내 한국 이름 만들기', desc: '외국인 친구에게도 추천', price: '무료', cats: ['무료', '재미로 보는 운세'] },
+  { pts: ['이사·결혼·개업·계약에 좋은 날 고르기', '내 사주에 맞는 날 먼저 보기', '피해야 할 날짜 안내'], who: '중요한 일의 날짜를 정해야 하는 분', go: 'taegil', hj: '擇', name: '택일(좋은 날 고르기)', desc: '이사·결혼·개업에 좋은 날', price: '무료', cats: ['무료', '좋은 날'] },
 ]
 
 let detailGo: Mode = 'today'
@@ -1175,7 +1175,7 @@ function detailHtml(): string {
   return `<section class="card det">${card}
     <div class="dhero"><span class="fth big" aria-hidden="true">${sv.hj}${chImg('menu-' + sv.go)}</span><h2>${esc(sv.name)}${sv.tag ? `<i class="ftag">${sv.tag}</i>` : ''}</h2><p class="dsub">${esc(sv.desc)}</p>
       <p class="dpr ${free ? 'free' : ''}">${esc(sv.price)}</p></div>
-    ${sv.pts ? `<h3 class="sec2">이런 걸 알려 줘요</h3><ul class="dpts">${sv.pts.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    ${sv.pts ? `<h3 class="sec2">이런 내용을 볼 수 있어요</h3><ul class="dpts">${sv.pts.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
     ${sv.who ? `<h3 class="sec2">이런 분께 추천</h3><p class="dwho">${esc(sv.who)}</p>` : ''}
     <p class="note">계산은 이 기기 안에서 해요. 결과는 참고용이에요.</p>
   </section>
@@ -1189,7 +1189,7 @@ function bindDetail() {
     // 로그인이 가능하고 아직 로그인 전이면 먼저 권해 본다(로그인 없이도 계속할 수 있다)
     if (!acct.in && acct.ready && (acct.avail.kakao || acct.avail.google || acct.avail.naver)) {
       const links = [acct.avail.kakao ? '<a class="lbtn kakao" href="/api/auth/kakao/start">카카오로 시작하기</a>' : '', acct.avail.naver ? '<a class="lbtn naver" href="/api/auth/naver/start">네이버로 시작하기</a>' : '', acct.avail.google ? '<a class="lbtn google" href="/api/auth/google/start">구글로 시작하기</a>' : ''].join('')
-      document.body.insertAdjacentHTML('beforeend', `<div class="sheetbg" id="sheetbg"><div class="sheet" role="dialog" aria-modal="true" aria-label="로그인"><b>로그인하고 내 사주 보기</b><p class="note">한 번 설정하면 폰·PC 어디서든 내 사주 보기</p><div class="lbtns">${links}</div><button type="button" class="linkbtn" id="sheetgo">로그인 없이 계속하기</button></div></div>`)
+      document.body.insertAdjacentHTML('beforeend', `<div class="sheetbg" id="sheetbg"><div class="sheet" role="dialog" aria-modal="true" aria-label="로그인"><b>로그인하고 내 사주 보기</b><p class="note">한 번 설정하고 폰·PC 어디서나 내 사주 보기</p><div class="lbtns">${links}</div><button type="button" class="linkbtn" id="sheetgo">로그인 없이 계속하기</button></div></div>`)
       const close = () => document.getElementById('sheetbg')?.remove()
       document.getElementById('sheetgo')!.onclick = () => { close(); startService(detailGo) }
       document.getElementById('sheetbg')!.onclick = (e) => { if ((e.target as HTMLElement).id === 'sheetbg') close() }
@@ -1199,10 +1199,10 @@ function bindDetail() {
   }
 }
 const BANNERS: { go: Mode; hj: string; t: string; s: string; cls: string }[] = [
-  { go: 'newyear', hj: '歲', t: '2027 정미년 신년운세', s: '한 해 흐름 월별로 미리 보기', cls: 'b1' },
+  { go: 'newyear', hj: '歲', t: '2027 정미년 신년운세', s: '한 해의 흐름을 월별로 미리 보기', cls: 'b1' },
   { go: 'today', hj: '運', t: '오늘의 운세', s: '애정·재물·직장·건강 점수와 시간대별 흐름', cls: 'b2' },
-  { go: 'match', hj: '緣', t: '두 사람의 궁합', s: '끌리는 이유와 부딪히는 점까지', cls: 'b3' },
-  { go: 'tojeong', hj: '卦', t: '토정비결', s: '원전 방식 올해 총운·12개월', cls: 'b4' },
+  { go: 'match', hj: '緣', t: '두 사람의 궁합', s: '서로 끌리는 이유와 부딪히는 점', cls: 'b3' },
+  { go: 'tojeong', hj: '卦', t: '토정비결', s: '전통 방식으로 보는 올해 총운·12개월', cls: 'b4' },
 ]
 function bannerHtml(): string {
   return `<div class="bnwrap" aria-roledescription="carousel" aria-label="추천"><div class="bnrow" id="bnrow">${BANNERS.map((b, i) => `<button type="button" class="bnc ${b.cls}" data-detail="${b.go}" aria-label="${i + 1}/${BANNERS.length} ${esc(b.t)}"><span class="bnh" aria-hidden="true">${b.hj}</span><span class="bnt">${esc(b.t)}</span><span class="bns">${esc(b.s)}</span><span class="bng">자세히 보기</span></button>`).join('')}</div>
@@ -1245,7 +1245,7 @@ const GRID: [Mode | 'tomorrow', string, string][] = [['newyear', '歲', '신년 
 function heroHtml(): string {
   const pr = loadProfile()
   if (!pr) {
-    return `<section class="hero0"><h2>내 사주 등록하면<br>오늘의 운세 바로 보기</h2><p>생년월일·태어난 시간만 있으면 돼요. 몰라도 괜찮아요.</p><button type="button" class="go" id="regme">내 사주 등록하기</button></section>`
+    return `<section class="hero0"><h2>내 사주를 등록하고<br>오늘의 운세 바로 보기</h2><p>생년월일과 태어난 시간만 있으면 돼요. 태어난 시간을 몰라도 괜찮아요.</p><button type="button" class="go" id="regme">내 사주 등록하기</button></section>`
   }
   try {
     const r = resultOf(pr); const a = analyze(r)
@@ -1295,7 +1295,7 @@ function homeHtmlOld(): string {
   const x = t()
   const news = x.newItems.map(([badge, title, desc, when, go]) => `<button type="button" class="newc" data-mode="${go}"><span class="badge">${badge}</span><b>${esc(title)}</b><span>${esc(desc)}</span><em>${esc(when)}</em></button>`).join('')
   const hot = x.hotItems.map(([name, price, go], i) => `<li><button type="button" data-mode="${go}"><span class="rk">${i + 1}</span><span class="nm">${esc(name)}</span><span class="pr ${/무료|Free/.test(price) ? 'free' : ''}">${esc(price)}</span></button></li>`).join('')
-  const svc = [['today', '運', x.quick[0][2]], ['solo', '命', x.quick[1][2]], ['ask', '問', x.quick[2][2]], ['match', '緣', x.quick[3][2]], ['year', '歲', x.shopItems[1][1]], ['tojeong', '卦', lang === 'ko' ? '토정비결 (올해의 운세)' : 'Tojeong Bigyeol (yearly)'], ['koname', '韓', lang === 'ko' ? '내 한국 이름 만들기' : 'Get your Korean name'], ['dream', '夢', lang === 'ko' ? '꿈해몽 (AI 자세히)' : 'Dream reading'], ['tarot', '🂠', lang === 'ko' ? '타로 (오늘의 카드·3장)' : 'Tarot'], ['astro', '☉', lang === 'ko' ? '별자리 출생차트 (서양 점성술)' : 'Birth chart (Western astrology)'], ['name', '名', lang === 'ko' ? '이름 풀이·작명 비교' : 'Name reading'], ['mbti', '性', lang === 'ko' ? '내 사주와 잘 맞는 MBTI' : 'MBTI match'], ['gusung', '星', lang === 'ko' ? '구성기학 (본명성·방위)' : 'Nine Star Ki'], ['taegil', '擇', lang === 'ko' ? '택일(좋은 날 고르기)' : 'Auspicious dates'], ['iching', '易', lang === 'ko' ? '주역 오늘의 한 괘' : 'I Ching: hexagram of the day'], ['exam', '試', x.examName], ['pick', '合', x.pickName], ['face', '相', x.faceName], ['hand', '手', lang === 'ko' ? '손 모양 관상' : 'Hand-shape reading'], ['report', '書', x.shopItems[5][1]], ...x.shopItems.slice(2).filter((_, i) => i !== 3).map(([, name]) => ['shop', '籤', name])]
+  const svc = [['today', '運', x.quick[0][2]], ['solo', '命', x.quick[1][2]], ['ask', '問', x.quick[2][2]], ['match', '緣', x.quick[3][2]], ['year', '歲', x.shopItems[1][1]], ['tojeong', '卦', lang === 'ko' ? '토정비결 (올해의 운세)' : 'Tojeong Bigyeol (yearly)'], ['koname', '韓', lang === 'ko' ? '내 한국 이름 만들기' : 'Get your Korean name'], ['dream', '夢', lang === 'ko' ? '꿈해몽 (AI 상세 풀이)' : 'Dream reading'], ['tarot', '🂠', lang === 'ko' ? '타로 (오늘의 카드·3장)' : 'Tarot'], ['astro', '☉', lang === 'ko' ? '별자리 출생 차트 (서양 점성술)' : 'Birth chart (Western astrology)'], ['name', '名', lang === 'ko' ? '이름 풀이·작명 비교' : 'Name reading'], ['mbti', '性', lang === 'ko' ? '내 사주와 잘 맞는 MBTI' : 'MBTI match'], ['gusung', '星', lang === 'ko' ? '구성기학 (본명성·방위)' : 'Nine Star Ki'], ['taegil', '擇', lang === 'ko' ? '택일(좋은 날 고르기)' : 'Auspicious dates'], ['iching', '易', lang === 'ko' ? '주역으로 보는 오늘의 한 괘' : 'I Ching: hexagram of the day'], ['exam', '試', x.examName], ['pick', '合', x.pickName], ['face', '相', x.faceName], ['hand', '手', lang === 'ko' ? '손 모양 관상' : 'Hand-shape reading'], ['report', '書', x.shopItems[5][1]], ...x.shopItems.slice(2).filter((_, i) => i !== 3).map(([, name]) => ['shop', '籤', name])]
     .filter(([go]) => lang === 'ko' || !['name', 'mbti'].includes(go as string))
     .map(([go, hj, name]) => `<li><button type="button" data-mode="${go}"><span class="hj">${hj}</span><span class="nm">${esc(name)}</span><span class="chev">›</span></button></li>`).join('')
   const pieces = x.pieces.map((p) => `<li>${esc(p)}</li>`).join('')
@@ -1327,7 +1327,7 @@ function homeHtmlOld(): string {
       <p class="note">🔒 ${esc(x.privacy)} <button type="button" class="linkbtn" data-legal="privacy">${esc(x.legalPrivacy)}</button></p>
     </form>
   </section>
-  ${lang === 'ko' ? `<section class="card classics"><h2>옛 책을 연구해서 더 자세하게</h2><p class="meta">용용사주는 사주 고전의 방식을 하나씩 공부해 풀이에 넣고 있어요.</p><ul><li><b>『궁통보감』</b> — 태어난 계절에 맞춰 내게 필요한 기운을 짚어요. (무료 사주 풀이에 적용)</li><li><b>택일</b> — 옛 책력과 내 띠로 이사·결혼·개업 같은 좋은 날을 골라요. <button type="button" class="linkbtn" data-mode="taegil">좋은 날 찾기</button></li><li><b>『주역』</b> — 64괘 중 오늘의 한 괘를 뽑아요. <button type="button" class="linkbtn" data-mode="iching">오늘의 괘 보기</button></li><li><b>『토정비결』</b> — 원전 방식으로 괘를 계산해 올해 12개월을 봐요. <button type="button" class="linkbtn" data-mode="tojeong">올해의 운세 보기</button></li></ul><p class="note">풀이 글은 오늘 말로 새로 쓴 거예요. 재미와 참고용이에요.</p></section>` : ''}
+  ${lang === 'ko' ? `<section class="card classics"><h2>사주 고전을 바탕으로 더 깊이 있는 풀이</h2><p class="meta">용용사주는 사주 고전의 풀이 방식을 연구하고 하나씩 적용하고 있어요.</p><ul><li><b>『궁통보감』</b> — 태어난 계절을 바탕으로 내게 필요한 기운을 찾아요. (무료 사주 풀이에 적용)</li><li><b>택일</b> — 옛 책력과 내 띠로 이사·결혼·개업에 좋은 날을 골라요. <button type="button" class="linkbtn" data-mode="taegil">좋은 날 찾기</button></li><li><b>『주역』</b> — 64괘 중 오늘의 한 괘를 뽑아요. <button type="button" class="linkbtn" data-mode="iching">오늘의 괘 보기</button></li><li><b>『토정비결』</b> — 원전 방식으로 괘를 계산해 올해 12개월의 흐름을 봐요. <button type="button" class="linkbtn" data-mode="tojeong">올해의 운세 보기</button></li></ul><p class="note">풀이 글은 이해하기 쉬운 현대적인 말로 새로 썼어요. 재미와 참고용이에요.</p></section>` : ''}
   <section class="lockcard" aria-label="${esc(x.todayLockT)}">
     <div class="lk1"><img class="lockic" src="${art('ui-lock')}" alt="" width="52" height="52"><div><b>${esc(x.todayLockT)}</b><span>${esc(x.todayLockD)}</span></div></div>
     <div class="dim" aria-hidden="true">★★★★☆</div>
@@ -1394,7 +1394,7 @@ function dateField(name: string): string {
   const ds = Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('')
   const cal = ko ? ['양력', '음력', '음력(윤달)'] : ['Solar', 'Lunar', 'Lunar (leap)']
   return `<div class="dsel" data-dt="date" data-cal="solar"><span class="lbl">${x.date}</span>
-    <div class="calseg" role="group" aria-label="${ko ? '양력 음력 선택' : 'Calendar type'}">${(['solar', 'lunar', 'leap'] as const).map((k, i) => `<button type="button" data-c="${k}" aria-pressed="${i === 0}">${cal[i]}</button>`).join('')}</div>
+    <div class="calseg" role="group" aria-label="${ko ? '양력·음력 선택' : 'Calendar type'}">${(['solar', 'lunar', 'leap'] as const).map((k, i) => `<button type="button" data-c="${k}" aria-pressed="${i === 0}">${cal[i]}</button>`).join('')}</div>
     <div class="sels">
     <select aria-label="${x.selY}" data-k="y"><option value="">${x.selY}</option>${ys}</select>
     <select aria-label="${x.selM}" data-k="m"><option value="">${x.selM}</option>${ms}</select>
@@ -1411,7 +1411,7 @@ function timeField(name: string): string {
     <select aria-label="${x.selH}" data-k="h"><option value="">${x.selH}</option>${hs}</select>
     <select aria-label="${x.selMi}" data-k="mi">${mi}</select></div>
     <p class="note calhint" hidden></p>
-    ${lang === 'ko' ? `<label class="chk yj" hidden><input type="checkbox" data-yj> 야자시로 계산할게요 <span class="note">(밤 11시 반~12시 사이 출생일 때만 선택해요. 켜면 태어난 날 그대로 일주를 보고, 끄면 다음 날로 봐요. 잘 모르면 그대로 두세요.)</span></label>` : ''}
+    ${lang === 'ko' ? `<label class="chk yj" hidden><input type="checkbox" data-yj> 야자시 적용하기 <span class="note">(밤 11시 반~12시 사이에 태어났다면 선택할 수 있어요. 켜면 태어난 날의 일주로, 끄면 다음 날의 일주로 계산해요. 잘 모르면 그대로 두세요.)</span></label>` : ''}
     <input type="hidden" name="${name}"></div>`
 }
 /** 위 두 칸을 동작시킨다. 값이 바뀌면 숨은 input에 input 이벤트를 보낸다. */
@@ -1439,7 +1439,7 @@ function bindDT(root: ParentNode) {
           const ko = lang === 'ko'
           hint.textContent = sol
             ? (ko ? `양력 ${sol.slice(0, 4)}년 ${+sol.slice(5, 7)}월 ${+sol.slice(8, 10)}일로 계산해요.` : `Calculated as the solar date ${sol}.`)
-            : (ko ? '그 해·달에는 없는 음력 날짜예요. 날짜나 윤달 선택을 확인해 주세요.' : 'That lunar date does not exist. Check the day or leap-month choice.')
+            : (ko ? '선택한 해·달에 없는 음력 날짜예요. 날짜나 윤달 선택을 확인해 주세요.' : 'That lunar date does not exist. Check the day or leap-month choice.')
         } else { hid.value = ''; hint.hidden = true }
       } else {
         hid.value = sel('h').value ? `${pad(sel('h').value)}:${pad(sel('mi').value || 0)}` : ''
@@ -1542,7 +1542,7 @@ async function openCamera(fallbackId: string) {
   const ko = lang === 'ko'
   const wrap = document.createElement('div'); wrap.className = 'modal'
   wrap.innerHTML = `<div class="sheet camsheet" role="dialog" aria-modal="true"><div class="camview"><video autoplay playsinline muted></video><i class="camguide" aria-hidden="true"></i></div>
-    <p class="meta">${ko ? '얼굴이 원 안에 오게, 정면으로 보고 찍어 주세요.' : 'Face the camera and keep your face inside the oval.'}</p>
+    <p class="meta">${ko ? '얼굴을 원 안에 맞추고 정면을 바라보며 찍어 주세요.' : 'Face the camera and keep your face inside the oval.'}</p>
     <div class="sact"><button class="go" type="button" id="camshot">${ko ? '찍기' : 'Take photo'}</button><button class="go ghost" type="button" id="camx">${ko ? '닫기' : 'Close'}</button></div></div>`
   document.body.appendChild(wrap)
   const v = wrap.querySelector('video')!; v.srcObject = stream
@@ -1585,8 +1585,8 @@ function askFaceConsent(inputId: string) {
 function handHtml(): string {
   const x = t(), ko = lang === 'ko'
   return `<section class="card" aria-label="hand">
-    <div class="freehead"><div><h2>${ko ? '손 모양으로 보는 관상' : 'Hand-shape reading'}</h2><p class="meta">${ko ? '손바닥이 보이게 손가락을 활짝 펴고 한 장만 찍어 주세요. 사진은 내 기기 안에서만 분석해요.' : 'Spread your fingers with the palm facing the camera. One photo, analysed on your device only.'}</p></div><img class="fmascot" src="${art('dragon-think')}" alt="" width="92" height="92"></div>
-    <ul class="tips">${(ko ? ['밝은 곳에서 손바닥이 정면으로', '손가락은 활짝 펴고 붙이지 않기', '한 손만, 배경은 단순하게'] : ['Bright light, palm facing the camera', 'Spread your fingers apart', 'One hand, plain background']).map((v) => `<li>${esc(v)}</li>`).join('')}</ul>
+    <div class="freehead"><div><h2>${ko ? '손 모양으로 보는 관상' : 'Hand-shape reading'}</h2><p class="meta">${ko ? '손바닥이 보이도록 손가락을 활짝 펴고 찍어 주세요. 사진은 내 기기 안에서만 분석해요.' : 'Spread your fingers with the palm facing the camera. One photo, analysed on your device only.'}</p></div><img class="fmascot" src="${art('dragon-think')}" alt="" width="92" height="92"></div>
+    <ul class="tips">${(ko ? ['밝은 곳에서 손바닥이 정면을 향하게', '손가락을 붙이지 않고 활짝 펴기', '단순한 배경에서 한 손만 찍기'] : ['Bright light, palm facing the camera', 'Spread your fingers apart', 'One hand, plain background']).map((v) => `<li>${esc(v)}</li>`).join('')}</ul>
     <div class="faceact"><input type="file" id="handcam" accept="image/*" capture="environment" hidden><input type="file" id="handalb" accept="image/*" hidden>
       <button type="button" class="go filebtn" data-faceask="handcam">${ko ? '카메라로 찍기' : 'Take a photo'}</button>
       <button type="button" class="go filebtn ghost" data-faceask="handalb">${ko ? '앨범에서 고르기' : 'Choose from album'}</button></div>
@@ -1609,11 +1609,11 @@ async function onHandPick(file: File) {
     const wrapEl = document.createElement('div'); wrapEl.className = 'fwrap scanning'
     const beam = document.createElement('i'); beam.className = 'beam'; const brk = document.createElement('i'); brk.className = 'brackets'
     wrapEl.append(cv, ov, brk, beam); out.querySelector('.fphoto')!.append(wrapEl)
-    document.getElementById('scancap')!.textContent = ko ? '손 모양을 읽고 있어요…' : 'Reading your hand…'
+    document.getElementById('scancap')!.textContent = ko ? '손 모양을 분석하는 중…' : 'Reading your hand…'
     const found = await Promise.race([F.findHand(cv), new Promise<never>((_, rej) => setTimeout(() => rej(new Error('timeout')), 40000))])
     await new Promise((r) => setTimeout(r, Math.max(0, 2200 - (performance.now() - t0))))
-    if (found === 'none') { out.innerHTML = ''; err.textContent = ko ? '손을 찾지 못했어요. 밝은 곳에서 손바닥이 보이게 손가락을 펴고 다시 찍어 주세요.' : 'No hand found. Spread your fingers, palm facing the camera, in good light.'; return }
-    if (found === 'many') { out.innerHTML = ''; err.textContent = ko ? '손이 둘 이상 보여요. 한 손만 나오게 찍어 주세요.' : 'More than one hand. Please show one hand only.'; return }
+    if (found === 'none') { out.innerHTML = ''; err.textContent = ko ? '손을 찾지 못했어요. 밝은 곳에서 손바닥을 펴고 다시 찍어 주세요.' : 'No hand found. Spread your fingers, palm facing the camera, in good light.'; return }
+    if (found === 'many') { out.innerHTML = ''; err.textContent = ko ? '여러 손이 보여요. 한 손만 나오게 찍어 주세요.' : 'More than one hand. Please show one hand only.'; return }
     const g = ov.getContext('2d')!; g.fillStyle = 'rgba(190,255,225,.95)'
     for (const p of found.pts) { g.beginPath(); g.arc(p.x * ov.width, p.y * ov.height, Math.max(3, ov.width / 130), 0, 7); g.fill() }
     wrapEl.classList.remove('scanning')
@@ -1748,7 +1748,7 @@ async function onFacePick(file: File) {
       <p class="amate">${esc(an.mate.label)} ${an.mate.emoji} ${esc(an.mate.name)}</p>
       <div class="row"><button class="go" type="button" id="fshare">${esc(x.faceShare)}</button></div><p class="ok" id="fshok" role="status"></p></article>
       ${wuHtml}
-      ${lang === 'ko' ? (() => { const tt = F.titanOf(m); return `<article class="rcard"><h3>거인의 힘을 이어받는다면</h3><p><b>${esc(tt.name)}</b> · ${tt.pct}%</p><p>${esc(tt.line)}</p><p>${esc(tt.body)}</p><p class="meta">${esc(tt.cost)}</p>${tt.second ? `<p class="meta">다음으로 가까운 힘: ${esc(tt.second)}</p>` : ''}<p class="meta">재미로 꾸민 비공식 풀이예요. 원작과 관계가 없어요.</p></article>` })() : ''}
+      ${lang === 'ko' ? (() => { const tt = F.titanOf(m); return `<article class="rcard"><h3>거인의 힘을 이어받는다면</h3><p><b>${esc(tt.name)}</b> · ${tt.pct}%</p><p>${esc(tt.line)}</p><p>${esc(tt.body)}</p><p class="meta">${esc(tt.cost)}</p>${tt.second ? `<p class="meta">다음으로 가까운 힘: ${esc(tt.second)}</p>` : ''}<p class="meta">재미로 만든 비공식 풀이예요. 원작과 관계가 없어요.</p></article>` })() : ''}
       <article class="rcard lead faceres"><div class="fphoto"></div><h3>${esc(r.headline)}</h3><p>${esc(r.cards[0].paras[0])}</p>
       <div class="chips2">${r.chips.map((c) => `<span>${esc(c)}</span>`).join('')}</div>
       <div class="axes">${r.axes.map((a) => `<div class="ax"><span>${esc(a.label)}</span><i class="tr"><b style="width:${a.value}%"></b></i><em>${a.value}</em></div>`).join('')}</div></article>
@@ -1757,7 +1757,7 @@ async function onFacePick(file: File) {
       <p class="note">${esc(r.note)}</p>
       ${debug ? `<pre class="dbg">${r.debug.map((d) => `${d.k}\t${d.v}\t${d.z}`).join('\n')}</pre>` : ''}
       ${comboHtml}
-      <article class="card"><h3>${lang === 'ko' ? '친구와 관상 궁합' : 'Face match with a friend'}</h3><p class="meta">${lang === 'ko' ? '친구 사진 한 장만 더 고르면 둘의 동물 궁합을 보여 줘요.' : 'Pick one more photo to see how your animals match.'}</p><div class="row"><button class="go" type="button" data-faceask="facepair">${lang === 'ko' ? '친구 사진 고르기' : 'Choose friend photo'}</button></div></article><section id="pairout" aria-live="polite"></section>
+      <article class="card"><h3>${lang === 'ko' ? '친구와 관상 궁합' : 'Face match with a friend'}</h3><p class="meta">${lang === 'ko' ? '친구 사진 한 장을 더 선택하면 두 사람의 동물 궁합을 볼 수 있어요.' : 'Pick one more photo to see how your animals match.'}</p><div class="row"><button class="go" type="button" data-faceask="facepair">${lang === 'ko' ? '친구 사진 고르기' : 'Choose friend photo'}</button></div></article><section id="pairout" aria-live="polite"></section>
       <article class="card"><div class="row">${comboHtml ? '' : `<button class="go" type="button" data-mode="solo">${esc(x.faceToSaju)}</button>`}</div><div class="row"><button class="go filebtn ghost" type="button" data-faceask="facealb">${esc(x.faceAgain)}</button></div></article>`
     out.querySelector('.fphoto')!.append(wrapEl)
     out.querySelectorAll<HTMLElement>('[data-mode]').forEach((b) => (b.onclick = () => { mode = b.dataset.mode as Mode; window.scrollTo(0, 0); render() }))
@@ -1930,8 +1930,8 @@ function render() {
   ${selBarHtml()}
   ${mode === 'home' ? homeHtml() : mode === 'menu' ? menuHtml() : mode === 'detail' ? detailHtml() : koOnly() ? koOnlyHtml() : mode === 'face' ? faceHtml() : mode === 'hand' ? handHtml() : mode === 'legal' ? legalHtml() : mode === 'star' ? starHtml() : mode === 'free' ? '<section id="out"></section>' : mode === 'taegil' ? taegilHtml() : mode === 'name' ? nameHtml() : mode === 'tarot' ? tarotHtml() : mode === 'dream' ? dreamHtml() : mode === 'koname' ? konameHtml() : mode === 'shop' ? shopHtml() : mode === 'solo' && loadProfile() ? '<section id="out"></section>' : mode === 'match' && loadProfile() && !guestAsk ? matchSavedHtml() : (mode === 'today' || mode === 'ask' || mode === 'year' || mode === 'report' || mode === 'pick' || mode === 'exam' || mode === 'tojeong' || mode === 'gusung' || mode === 'mbti' || mode === 'astro' || mode === 'iching' || mode === 'past') && loadProfile() ? '<section id="out"></section>' : `<form id="form" novalidate>
     ${mode === 'invite' && invite ? `<section class="card promo"><img class="pimg" src="${art('dragon-hello')}" alt="" width="84" height="84"><div><h2>${esc(x.invT(invite.n))}</h2><p>${esc(x.invD)}</p></div></section>` : ''}
-    ${guestAsk && editFriendId ? `<p class="whobar">저장된 정보를 고쳐 주세요. 저장하면 바로 반영돼요. <button type="button" class="linkbtn" id="guestcancel">취소</button></p>` : guestAsk ? `<p class="whobar">${lang === 'ko' ? '친구 정보를 넣어 주세요. 이름을 적으면 이 기기에 저장해 두고 다음에 바로 고를 수 있어요.' : 'Enter your friend’s birth info. It is saved on this device so you can pick it next time.'} <button type="button" class="linkbtn" id="guestcancel">${lang === 'ko' ? '취소' : 'Cancel'}</button></p>` : ''}
-    ${editMine ? `<p class="whobar">내 정보를 고쳐 주세요. 저장하면 바로 반영돼요. <button type="button" class="linkbtn" id="editcancel">취소</button></p>` : ''}
+    ${guestAsk && editFriendId ? `<p class="whobar">저장된 정보를 수정해 주세요. 저장하면 바로 반영돼요. <button type="button" class="linkbtn" id="guestcancel">취소</button></p>` : guestAsk ? `<p class="whobar">${lang === 'ko' ? '친구 정보를 입력해 주세요. 이름을 입력하면 이 기기에 저장돼 다음에도 바로 선택할 수 있어요.' : 'Enter your friend’s birth info. It is saved on this device so you can pick it next time.'} <button type="button" class="linkbtn" id="guestcancel">${lang === 'ko' ? '취소' : 'Cancel'}</button></p>` : ''}
+    ${editMine ? `<p class="whobar">내 정보를 수정해 주세요. 저장하면 바로 반영돼요. <button type="button" class="linkbtn" id="editcancel">취소</button></p>` : ''}
     ${mode === 'match' && !guestAsk && !editMine && loadProfile() ? '' : personForm('a', guestAsk ? (lang === 'ko' ? '친구' : 'Friend') : x.me)}
     ${mode === 'match' ? personForm('b', x.fav) : ''}
     <p class="err" id="err" role="alert"></p>
@@ -2034,11 +2034,11 @@ function selectedName(): string {
   if (!guestProfile) return myProfile()?.name || '나'
   return loadFriends().find((f) => sameProfile(f.p, guestProfile!))?.name ?? '친구'
 }
-const birthLine = (p: Profile) => `${p.y}.${String(p.m).padStart(2, '0')}.${String(p.d).padStart(2, '0')} (양력) ${p.unk ? '시간 모름' : `${String(p.hh).padStart(2, '0')}:${String(p.mm).padStart(2, '0')}`} · ${p.gender === 'M' ? '남성' : '여성'}`
+const birthLine = (p: Profile) => `${p.y}.${String(p.m).padStart(2, '0')}.${String(p.d).padStart(2, '0')} (양력) ${p.unk ? '태어난 시간 모름' : `${String(p.hh).padStart(2, '0')}:${String(p.mm).padStart(2, '0')}`} · ${p.gender === 'M' ? '남성' : '여성'}`
 function selBarHtml(): string {
   if (lang !== 'ko' || !(mode === 'home' || mode === 'menu' || mode === 'detail' || PROFILE_MODES.includes(mode) || SELF_MODES.includes(mode))) return ''
   if (!myProfile() && !guestProfile) return ''
-  return `<div class="selbar"><span class="sbl">사주정보</span><b class="sbn">${esc(selectedName())}</b>${curId() === mainId() ? '<i class="mainb">대표</i>' : ''}<button type="button" class="sbtn" id="selchg">변경</button></div>`
+  return `<div class="selbar"><span class="sbl">사주 정보</span><b class="sbn">${esc(selectedName())}</b>${curId() === mainId() ? '<i class="mainb">대표</i>' : ''}<button type="button" class="sbtn" id="selchg">변경</button></div>`
 }
 const EL_OF: Record<string, string> = { 甲: 'wood', 乙: 'wood', 丙: 'fire', 丁: 'fire', 戊: 'earth', 己: 'earth', 庚: 'metal', 辛: 'metal', 壬: 'water', 癸: 'water', 寅: 'wood', 卯: 'wood', 巳: 'fire', 午: 'fire', 辰: 'earth', 戌: 'earth', 丑: 'earth', 未: 'earth', 申: 'metal', 酉: 'metal', 亥: 'water', 子: 'water' }
 function miniChart(p: Profile): string {
@@ -2066,7 +2066,7 @@ function openSelectSheet() {
     root.querySelector('.sheet')!.innerHTML = `<div class="shhead"><button type="button" class="shx" id="shx" aria-label="닫기">✕</button><b>사주 선택</b><button type="button" class="linkbtn" id="shadd">추가하기 +</button></div>
     <div class="shtabs" role="tablist">${tabs.map((t) => `<button type="button" role="tab" class="shtab${t === tab ? ' on' : ''}" data-tab="${t}" aria-selected="${t === tab}">${t} ${cnt(t)}</button>`).join('')}</div>
     <ul class="shlist">${list.length ? list.map((r) => `<li><button type="button" class="shrow${r.id === pick ? ' on' : ''}" data-id="${r.id}" role="radio" aria-checked="${r.id === pick}"><span class="shn"><b>${esc(r.name)}</b>${r.id === 'me' ? '<i>본인</i>' : `<i>${esc(r.rel)}</i>`}${r.id === mainId() ? '<i class="mainb">대표</i>' : ''}<small>${esc(birthLine(r.p))}</small></span><span class="shrd" aria-hidden="true"></span></button>${r.id === mainId() ? '' : `<button type="button" class="shdel" data-main="${r.id}" aria-label="${esc(r.name)} 대표로 설정">대표</button>`}${r.id === 'me' ? '<button type="button" class="shdel" data-edit="me" aria-label="내 정보 수정">수정</button>' : `<button type="button" class="shdel" data-fedit="${r.id}" aria-label="${esc(r.name)} 수정">수정</button><button type="button" class="shdel" data-del="${r.id}" aria-label="${esc(r.name)} 삭제">삭제</button>`}</li>`).join('') : '<li class="note">이 분류에 저장된 사람이 없어요. 위 "추가하기"로 넣어 보세요.</li>'}</ul>
-    <p class="note">저장한 정보는 이 기기에만 남아요. 로그인 후 계정 저장 동의 시 계정에도 저장돼요.</p>
+    <p class="note">저장한 정보는 이 기기에만 남아요. 로그인 후 계정 저장에 동의하면 계정에도 저장돼요.</p>
     <button type="button" class="go" id="shok">선택 완료</button>`
     root.querySelector('#shx')!.addEventListener('click', () => root.remove())
     root.querySelectorAll<HTMLElement>('.shtab').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab!; draw() }))
@@ -2178,7 +2178,7 @@ const branchEl = (b: string): El | null => (BRANCH_ELEMENT[b] as El) ?? null
 
 function plainHtml(r: SajuResult): string {
   if (lang !== 'ko') return ''
-  try { const c = plainRead(r); return `<article class="rcard"><h3>${esc(c.title)}</h3>${c.rows.map(([k, v]) => `<div class="mrow"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('')}<details class="learn"><summary>용신이 뭐예요? (종류별 설명)</summary>${c.learn.map(([k, v]) => `<div class="mrow"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('')}</details><p class="meta">${esc(c.note)}</p></article>` } catch { return '' }
+  try { const c = plainRead(r); return `<article class="rcard"><h3>${esc(c.title)}</h3>${c.rows.map(([k, v]) => `<div class="mrow"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('')}<details class="learn"><summary>용신 알아보기 (종류별 설명)</summary>${c.learn.map(([k, v]) => `<div class="mrow"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('')}</details><p class="meta">${esc(c.note)}</p></article>` } catch { return '' }
 }
 const STEM_KO: Record<string, string> = { 甲: '갑', 乙: '을', 丙: '병', 丁: '정', 戊: '무', 己: '기', 庚: '경', 辛: '신', 壬: '임', 癸: '계' }
 const BRANCH_KO: Record<string, string> = { 子: '자', 丑: '축', 寅: '인', 卯: '묘', 辰: '진', 巳: '사', 午: '오', 未: '미', 申: '신', 酉: '유', 戌: '술', 亥: '해' }
@@ -2188,15 +2188,15 @@ const stemElKo = (s: string) => { const e = stemEl(s); return e ? EL_HAN_KO[e] :
 const branchElKo = (b: string) => { const e = branchEl(b); return e ? EL_HAN_KO[e] : '' }
 const elState = (n: number): [string, string] => (n === 0 ? ['없어요', 'none'] : n === 1 ? ['적어요', 'low'] : n <= 3 ? ['알맞아요', 'ok'] : ['많아요', 'high'])
 
-const GLOSSARY = `<details class="learn gloss"><summary>용어가 어려워요? 쉬운 설명 보기</summary><dl>
+const GLOSSARY = `<details class="learn gloss"><summary>어려운 사주 용어 쉽게 보기</summary><dl>
   <dt>일간</dt><dd>여덟 글자 중 태어난 날의 위 글자예요. 사주에서 "나 자신"을 뜻해요.</dd>
-  <dt>천간·지지</dt><dd>위 글자(하늘의 기운) 10개를 천간, 아래 글자(땅의 기운) 12개를 지지라고 해요.</dd>
-  <dt>오행</dt><dd>나무·불·흙·쇠·물, 다섯 가지 기운이에요. 글자마다 하나씩 속해 있고, 개수를 세면 어떤 기운이 많고 적은지 보여요.</dd>
-  <dt>십성</dt><dd>나(일간)와 다른 글자가 어떤 관계인지 붙인 이름이에요. 비견·겁재는 나와 같은 힘, 식신·상관은 표현하는 힘, 편재·정재는 돈, 편관·정관은 규칙과 책임, 편인·정인은 도움과 배움이에요.</dd>
-  <dt>신강·신약</dt><dd>내 기운이 센지(신강) 약한지(신약)를 말해요. 좋고 나쁨이 아니라 필요한 기운을 찾는 기준이에요.</dd>
-  <dt>용신</dt><dd>내 사주의 균형을 맞춰 주는 기운이에요. 이 기운이 들어오는 해와 날에 힘이 나요.</dd>
-  <dt>대운</dt><dd>10년마다 바뀌는 큰 운의 흐름이에요. "지금" 표시가 붙은 칸이 지금 시기예요.</dd>
-  <dt>12운성</dt><dd>기운이 태어나고 자라고 약해지고 쉬는 과정을 12단계로 나눈 거예요. 참고용으로 보세요.</dd></dl></details>`
+  <dt>천간·지지</dt><dd>위쪽 글자(하늘의 기운) 10개를 천간, 아래쪽 글자(땅의 기운) 12개를 지지라고 해요.</dd>
+  <dt>오행</dt><dd>나무·불·흙·쇠·물, 다섯 가지 기운이에요. 각 글자는 하나의 기운에 속해요. 글자 수를 세면 어떤 기운이 많고 적은지 알 수 있어요.</dd>
+  <dt>십성</dt><dd>나(일간)와 다른 글자의 관계를 나타내는 이름이에요. 비견·겁재는 나와 같은 힘, 식신·상관은 표현하는 힘, 편재·정재는 돈, 편관·정관은 규칙과 책임, 편인·정인은 도움과 배움을 뜻해요.</dd>
+  <dt>신강·신약</dt><dd>내 기운이 강한지(신강) 약한지(신약)를 나타내요. 좋고 나쁨을 따지는 것이 아니라 필요한 기운을 찾는 기준이에요.</dd>
+  <dt>용신</dt><dd>내 사주의 균형을 맞춰 주는 기운이에요. 이 기운이 들어오는 해와 날은 힘을 얻는 시기로 봐요.</dd>
+  <dt>대운</dt><dd>10년마다 바뀌는 큰 운의 흐름을 뜻해요. "지금" 표시된 칸이 현재 시기예요.</dd>
+  <dt>12운성</dt><dd>기운이 태어나고 자라며 약해지고 쉬는 과정을 12단계로 나눈 것이에요. 참고용으로 봐 주세요.</dd></dl></details>`
 function chartHtml(p: Person): string {
   const x = t()
   const ko = lang === 'ko'
@@ -2243,7 +2243,7 @@ function chartHtml(p: Person): string {
         <ul class="bl3">
           <li><em>기운의 세기</em><span>${esc(a.strength.label)}</span></li>
           <li><em>가장 많은 기운</em><span>${EL_NAME_KO[top]}(${EL_HAN_KO[top]}) ${counts[top]}개</span></li>
-          <li><em>없는 기운</em><span>${lack.length ? esc(lack.join('·')) : '없는 기운 없이 고루 있어요'}</span></li>
+          <li><em>없는 기운</em><span>${lack.length ? esc(lack.join('·')) : '모든 기운이 고루 있어요'}</span></li>
           <li><em>내게 필요한 기운</em><span>${EL_NAME_KO[a.yongsin.primary as El]}(${EL_HAN_KO[a.yongsin.primary as El]})</span></li>
         </ul></div>`
     } catch { /* 요약 없이 진행 */ }
@@ -2255,7 +2255,7 @@ function chartHtml(p: Person): string {
     ${brief}
     <h3>${ko ? '내 사주 여덟 글자' : x.dayMaster}</h3>
     <div class="pillars">${cells.join('')}</div>
-    ${ko ? '<p class="hint">위 칸은 십성(나와의 관계), 가운데는 천간·지지(하늘과 땅의 글자), 글자 색은 오행이에요.</p>' : `<p class="dm">${x.dayMaster}: <span class="ch inline ${dmEl ? EL_CLASS[dmEl] : ''}">${dm}</span></p>`}
+    ${ko ? '<p class="hint">위쪽 칸은 십성(나와의 관계), 가운데는 천간·지지(하늘과 땅의 글자)를 뜻해요. 글자 색은 오행을 나타내요.</p>' : `<p class="dm">${x.dayMaster}: <span class="ch inline ${dmEl ? EL_CLASS[dmEl] : ''}">${dm}</span></p>`}
     ${unseong}
     <h3>${x.elTitle}</h3><div class="bars">${bars}</div>
     <h3>${x.luck}</h3><div class="luck">${luck}</div>
@@ -2280,7 +2280,7 @@ function matchHtml(people: Person[]): string {
   </article>
   ${lang === 'ko' ? pairStoryHtml(pairStory(analyze(A.result).dayStem, analyze(B.result).dayStem), A.label, B.label) : ''}
   ${rest.map((c) => `<article class="rcard"><h3>${esc(c.title)}</h3>${c.paras.map((p) => `<p>${esc(p)}</p>`).join('')}${c.list ? `<ul>${c.list.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}</article>`).join('')}
-  ${lang === 'ko' ? `<article class="card" id="mbtipair"><h3>MBTI까지 같이 보기 (재미)</h3><p class="meta">두 사람 MBTI를 고르면 서로의 사주가 상대 유형을 어떻게 보는지 알려 줘요.</p>
+  ${lang === 'ko' ? `<article class="card" id="mbtipair"><h3>MBTI 궁합도 함께 보기 (재미)</h3><p class="meta">두 사람의 MBTI를 선택하면 서로의 사주와 상대 유형이 어떻게 어울리는지 알려줘요.</p>
     <div class="row"><select id="mtA" aria-label="첫 번째 사람의 MBTI">${['<option value="">첫 번째 사람 MBTI</option>', ...TYPE_LIST.map((x) => `<option>${x}</option>`)].join('')}</select>
     <select id="mtB" aria-label="두 번째 사람의 MBTI">${['<option value="">두 번째 사람 MBTI</option>', ...TYPE_LIST.map((x) => `<option>${x}</option>`)].join('')}</select></div>
     <div id="mtout"></div></article>` : ''}
@@ -2338,7 +2338,7 @@ function bindMbtiPair(people: Person[]) {
     const o = document.getElementById('mtout')!
     if (!a.value || !b.value) { o.innerHTML = ''; return }
     const r = pairRead(analyze(people[0].result), analyze(people[1].result), a.value, b.value)
-    o.innerHTML = `<p class="dbody"><b>${esc(r.head)} · MBTI까지 보면 ${r.score}점</b></p>${r.lines.map((l) => `<p class="dbody">${esc(l)}</p>`).join('')}<p class="note">재미용 참고값이에요. 사주 궁합 점수와는 따로 계산해요.</p>`
+    o.innerHTML = `<p class="dbody"><b>${esc(r.head)} · MBTI까지 보면 ${r.score}점</b></p>${r.lines.map((l) => `<p class="dbody">${esc(l)}</p>`).join('')}<p class="note">재미와 참고용 점수예요. 사주 궁합 점수와는 별도로 계산해요.</p>`
   }
   a.onchange = go; b.onchange = go
 }
@@ -2408,22 +2408,22 @@ try {
 function acctBind() {
   document.getElementById('aout')?.addEventListener('click', async () => {
     await acctLogout()
-    acct.in = false; acct.synced = false; acct.askConsent = false; acct.msg = '로그아웃했어요. 이 기기의 내 사주도 지웠어요.'
+    acct.in = false; acct.synced = false; acct.askConsent = false; acct.msg = '로그아웃했어요. 이 기기에 저장된 내 사주도 삭제했어요.'
     clearProfile(); storeFriendsLocalOnly([])
     render()
   })
   document.getElementById('adel')?.addEventListener('click', async () => {
-    if (!window.confirm('계정과 서버에 저장된 내 사주를 모두 지워요. 되돌릴 수 없어요. 계속할까요?')) return
+    if (!window.confirm('계정과 서버에 저장된 내 사주를 모두 삭제해요. 되돌릴 수 없어요. 계속할까요?')) return
     await deleteAccount()
-    acct.in = false; acct.synced = false; acct.askConsent = false; acct.msg = '탈퇴했어요. 서버에 저장된 정보를 모두 지웠어요.'
+    acct.in = false; acct.synced = false; acct.askConsent = false; acct.msg = '탈퇴가 완료됐어요. 서버에 저장된 정보를 모두 삭제했어요.'
     clearProfile(); storeFriendsLocalOnly([])
     render()
   })
   document.getElementById('asave')?.addEventListener('click', async () => {
     const ok = (document.getElementById('aok') as HTMLInputElement | null)?.checked
-    if (!ok) { acct.msg = '저장하려면 동의 칸을 체크해 주세요. 못 저장했어요.'; render(); return }
+    if (!ok) { acct.msg = '정보를 저장하지 못했어요. 동의 칸을 체크한 뒤 다시 시도해 주세요.'; render(); return }
     const done = await consentSave(loadProfile(), loadFriends())
-    acct.msg = done ? '내 사주를 계정에 저장했어요.' : '저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.'
+    acct.msg = done ? '내 사주를 계정에 저장했어요.' : '저장하지 못했어요. 잠시 후 다시 시도해 주세요.'
     render()
   })
 }
