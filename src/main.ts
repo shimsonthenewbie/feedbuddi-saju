@@ -3,6 +3,7 @@ import { ticketBanner } from './ticket-banner'
 import { acct, acctHtml, initAccount, pushData, consentSave, logout as acctLogout, deleteAccount } from './account'
 import './style.css'
 import './theme-paper.css'
+import './theme-clean.css'
 import { calculateSaju } from './engine/saju'
 import { SEOUL, filterCities, formatCityName, type City } from './engine/cities'
 import { BRANCH_ELEMENT, STEM_INFO } from './engine/constants'
@@ -1249,7 +1250,7 @@ function menuHtml(): string {
   <ul class="feed" id="feed">${feedHtml()}</ul>`
 }
 function koHomeHtml(): string {
-  return `${heroHtml()}${quickHtml()}${bannerHtml()}${acctHtml()}
+  return `${quickHtml()}${heroHtml()}${bannerHtml()}${acctHtml()}
   <h3 class="sec">바로 보기</h3>${gridHtml()}
   <p class="morep"><button type="button" class="linkbtn" data-mode="menu">서비스 전체 보기 ›</button></p>`
 }
