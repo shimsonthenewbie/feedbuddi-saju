@@ -13,3 +13,80 @@ body{background-image:none;background-color:#f6f4ef}
 .cat,.chip,.seg span,.calseg button,.pfb button,.quick button{border:1px solid var(--line);background:#fff}
 .bnav{border-top:1px solid var(--line);background:#fff}
 .langbtn,.homebtn{border:1px solid var(--line);background:#fff}
+
+/* ───────── 글꼴·크기: 점신·포스텔러식 깔끔한 산세리프 ───────── */
+:root{--sans:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;--serif:var(--sans)}
+body{font:15px/1.6 var(--sans);letter-spacing:-.01em;color:#1f1d1a}
+h1,h2,h3,.tag,.go,.dtitle b,.slabel,.cn,.lucky b,.pp{font-family:var(--sans);letter-spacing:-.02em}
+.top{padding:6px 0 8px;position:relative}
+.top h1{font-size:20px;font-weight:800;letter-spacing:-.03em}
+.langbtn{font-size:12px;padding:5px 10px}
+.srchbtn{position:absolute;right:52px;top:2px;width:34px;height:34px;border:1px solid var(--line);background:#fff;border-radius:999px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#1f1d1a}
+.srchbtn svg{width:17px;height:17px}
+.langbtn{top:2px}
+.h3 h2,.card h2{font-size:17px;font-weight:700}
+.sec{font-size:17px;font-weight:700}
+.bnav{font-family:var(--sans)}
+
+/* 간판 배너 */
+.bnwrap{margin:2px 0 12px}
+.bnc{min-height:116px;padding:16px 18px;border-radius:16px;box-shadow:none;border:0;color:#fff}
+.bnc .bnh{display:none}
+.bnc .bnt{font-size:19px;font-weight:800;line-height:1.3;letter-spacing:-.03em}
+.bnc .bns{font-size:13px;opacity:.9;font-weight:500}
+.bnc .bng{font-size:12px;padding:5px 11px;border-radius:999px;margin-top:8px;font-weight:700;border:0}
+.bnc.b1{background:linear-gradient(135deg,#2c3e6b,#4d68b3)}
+.bnc.b2{background:linear-gradient(135deg,#c8553d,#e48a5f)}
+.bnc.b3{background:linear-gradient(135deg,#7a4a8f,#b07bc4)}
+.bnc.b4{background:linear-gradient(135deg,#2f6b5a,#5fa58c)}
+.bndots i{width:6px;height:6px}.bndots i.on{width:16px;background:#1f1d1a}
+
+/* 메뉴 칩 */
+.quick button{font-size:14px;font-weight:600;padding:8px 14px 8px 8px}
+
+/* 시작 로딩 화면 */
+.splash{position:fixed;inset:0;z-index:99;background:#fff;display:flex;align-items:center;justify-content:center;transition:opacity .35s}
+.splash.out{opacity:0;pointer-events:none}
+.spin{display:flex;flex-direction:column;align-items:center;gap:10px;animation:spup .6s ease both}
+.spin b{font-size:34px;font-weight:800;letter-spacing:-.04em;color:#1f1d1a}
+.spin span{font-size:14px;color:#837b6f}
+.spdots{display:flex;gap:6px;margin-top:14px}.spdots u{width:7px;height:7px;border-radius:50%;background:#c8553d;opacity:.25;animation:spd 1s infinite}
+.spdots u:nth-child(2){animation-delay:.15s}.spdots u:nth-child(3){animation-delay:.3s}
+@keyframes spd{50%{opacity:1}}@keyframes spup{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){.spin,.spdots u{animation:none}}
+
+/* 진입 공지 */
+.sheet.notice{padding:20px 18px calc(14px + env(safe-area-inset-bottom));max-height:80vh;overflow:auto}
+.notice .nth{display:block;font-size:18px;font-weight:800;margin-bottom:6px}
+.notice ul{list-style:none;margin:0;padding:0}
+.notice li{padding:14px 0;border-bottom:1px solid var(--line)}
+.notice li i{font-style:normal;font-size:11px;font-weight:700;color:#c8553d;background:#fbeae5;padding:2px 8px;border-radius:999px}
+.notice li b{display:block;font-size:16px;margin:6px 0 2px}
+.notice li p{margin:0;font-size:14px;color:#6a6358;line-height:1.5}
+.nlink{margin-top:8px;border:1px solid #1f1d1a;background:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.nbar{display:flex;justify-content:space-between;margin-top:12px}
+.nbar button{border:0;background:none;font:inherit;font-size:14px;color:#6a6358;padding:8px 4px;cursor:pointer}
+.nbar #nclose{font-weight:700;color:#1f1d1a}
+
+/* 검색 */
+.srch{position:fixed;inset:0;z-index:90;background:#fff;display:flex;flex-direction:column}
+.srchbar{display:flex;gap:8px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.srchbar input{flex:1;border:0;background:#f3f1ec;border-radius:12px;padding:12px 14px;font:inherit;font-size:16px}
+.srchbar button{border:0;background:none;font:inherit;font-size:14px;color:#6a6358;cursor:pointer}
+.srchbody{padding:16px 14px;overflow:auto}
+.srchh{margin:0 0 10px;font-size:13px;color:#837b6f;font-weight:600}
+.srchchips{display:flex;flex-wrap:wrap;gap:8px}
+.srchchips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.srchlist{list-style:none;margin:0;padding:0}
+.srchlist button{display:block;width:100%;text-align:left;border:0;background:none;padding:12px 2px;border-bottom:1px solid var(--line);font:inherit;cursor:pointer}
+.srchlist b{display:block;font-size:15px}.srchlist span{display:block;font-size:13px;color:#837b6f;margin-top:2px}
+.srchempty{color:#837b6f;font-size:14px;line-height:1.6}
+
+/* 하단 탭: 한자 대신 선 아이콘 */
+.bnav .hj{display:flex;color:#9a9388;font:inherit}
+.bnav button{font-size:11px;font-weight:600;color:#9a9388;gap:2px}
+.bnav button.on,.bnav button.on .hj{color:#1f1d1a}
+.bnav button.on{background:none}
+/* 메뉴 칩: 한자 원 제거 */
+.quick button i{display:none}
+.quick button{padding:9px 16px}

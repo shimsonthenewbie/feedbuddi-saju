@@ -24,6 +24,7 @@ import { access, CATALOG } from './pay/catalog'
 import { composeTodayKo } from './i18n/daily/todayKo'
 import { homeV3Html, bindHomeV3, type HomeData } from './home-v3'
 import { openStory } from './story'
+import { showSplash, maybeNotice, openSearch } from './shell'
 import { zodiacToday } from './i18n/daily/todayKo2'
 import { todayData } from './myeongri/today'
 import { todayHtml, bindToday, loadingHtml, shouldLoad, yearStory, yearStoryHtml, pairStory, pairStoryHtml } from './today-ui'
@@ -1114,6 +1115,15 @@ function showPick() {
 /** 캐릭터 이미지 자리: public/char/<키>.png 가 있으면 한자 타일 위에 덮고, 없으면 그대로 둔다. */
 const chImg = (key: string) => `<img class="chr" src="/char/${key}.png" alt="" loading="lazy" onerror="this.remove()">`
 
+const NAV_ICON: Record<string, string> = {
+  home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  menu: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  today: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/>',
+  ask: '<path d="M4 5h16v11H9l-5 4z"/>',
+  solo: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
+  shop: '<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M12 9v11M3 9h18v-3H3zM12 6c-3 0-4-3-2-3s2 3 2 3zM12 6c3 0 4-3 2-3s-2 3-2 3z"/>',
+}
+const navIcon = (m: string) => `<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAV_ICON[m] ?? NAV_ICON.menu}</svg>`
 function navHtml(): string {
   const x = t()
   const ko = lang === 'ko'
@@ -1121,7 +1131,7 @@ function navHtml(): string {
     ? [['home', '家', '홈'], ['menu', '運', '운세·타로'], ['ask', '問', '상담'], ['solo', '命', '내 사주'], ['shop', '福', '혜택']]
     : [['home', '家', x.home], ['today', '運', x.today], ['ask', '問', x.ask], ['solo', '命', x.solo], ['shop', '籤', x.shop]]
   const onMenu = ko && !items.some(([m]) => m === mode) && (PROFILE_MODES.includes(mode) || mode === 'detail' || mode === 'tarot' || mode === 'dream' || mode === 'match' || mode === 'koname' || mode === 'taegil' || mode === 'name')
-  return `<nav class="bnav" aria-label="menu">${items.map(([m, hj, label]) => `<button type="button" data-mode="${m}" class="${mode === m || (m === 'menu' && onMenu) ? 'on' : ''}" ${mode === m ? 'aria-current="page"' : ''}><span class="hj">${hj}</span>${esc(label)}</button>`).join('')}</nav>`
+  return `<nav class="bnav" aria-label="menu">${items.map(([m, hj, label]) => `<button type="button" data-mode="${m}" class="${mode === m || (m === 'menu' && onMenu) ? 'on' : ''}" ${mode === m ? 'aria-current="page"' : ''}><span class="hj">${navIcon(m)}</span>${esc(label)}</button>`).join('')}</nav>`
 }
 
 
@@ -1198,8 +1208,23 @@ function bannerHtml(): string {
   return `<div class="bnwrap" aria-roledescription="carousel" aria-label="추천"><div class="bnrow" id="bnrow">${BANNERS.map((b, i) => `<button type="button" class="bnc ${b.cls}" data-detail="${b.go}" aria-label="${i + 1}/${BANNERS.length} ${esc(b.t)}"><span class="bnh" aria-hidden="true">${b.hj}</span><span class="bnt">${esc(b.t)}</span><span class="bns">${esc(b.s)}</span><span class="bng">자세히 보기</span></button>`).join('')}</div>
   <div class="bndots" aria-hidden="true">${BANNERS.map((_, i) => `<i class="${i === 0 ? 'on' : ''}"></i>`).join('')}</div></div>`
 }
+let bnTimer = 0
 function bindBanner() {
+  const sb = document.getElementById('srchbtn')
+  if (sb) sb.onclick = () => openSearch(KO_SVC.map((v) => ({ go: v.go, name: v.name, desc: v.desc })), ['today', 'newyear', 'match', 'year', 'tarot', 'dream'], (g) => openDetail(g as Mode))
+  window.clearInterval(bnTimer)
   const row = document.getElementById('bnrow'); if (!row) return
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let hold = 0
+    row.addEventListener('touchstart', () => { hold = Date.now() + 8000 }, { passive: true })
+    bnTimer = window.setInterval(() => {
+      if (Date.now() < hold || !row.isConnected) return
+      const w = (row.firstElementChild as HTMLElement).offsetWidth
+      const n = row.children.length
+      const i = Math.round(row.scrollLeft / w)
+      row.scrollTo({ left: ((i + 1) % n) * w, behavior: 'smooth' })
+    }, 4500)
+  }
   row.querySelectorAll<HTMLElement>('[data-detail]').forEach((b) => (b.onclick = () => openDetail(b.dataset.detail as Mode)))
   const dots = document.querySelectorAll<HTMLElement>('.bndots i')
   row.addEventListener('scroll', () => {
@@ -1250,7 +1275,7 @@ function menuHtml(): string {
   <ul class="feed" id="feed">${feedHtml()}</ul>`
 }
 function koHomeHtml(): string {
-  return `${quickHtml()}${heroHtml()}${bannerHtml()}${acctHtml()}
+  return `${bannerHtml()}${quickHtml()}${heroHtml()}${acctHtml()}
   <h3 class="sec">바로 보기</h3>${gridHtml()}
   <p class="morep"><button type="button" class="linkbtn" data-mode="menu">서비스 전체 보기 ›</button></p>`
 }
@@ -1899,6 +1924,7 @@ function render() {
     <h1>${x.title}</h1>
     ${mode === 'home' && !(lang === 'ko' && myProfile()) ? `<p class="sub">${esc(x.sub).replace(/\n/g, '<br>')}</p>` : ''}
     ${mode !== 'home' ? `<button class="homebtn" id="homebtn" type="button" aria-label="${lang === 'ko' ? '홈으로' : 'Home'}">🏠 ${lang === 'ko' ? '홈' : 'Home'}</button>` : ''}
+    ${lang === 'ko' ? '<button class="srchbtn" id="srchbtn" type="button" aria-label="검색"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>' : ''}
     <button class="langbtn" id="lang" type="button">${lang === 'ko' ? 'EN' : '한국어'}</button>
   </header>
   ${selBarHtml()}
@@ -2349,6 +2375,8 @@ function bindShare() {
 { const mid = mainId(); if (mid !== 'me') { const f = loadFriends().find((q) => q.id === mid); if (f) guestProfile = f.p; else setMain('me') } }
 { const mid = mainId(); if (mid !== 'me') { const f = loadFriends().find((q) => q.id === mid); if (f) guestProfile = f.p; else setMain('me') } }
 render()
+showSplash()
+setTimeout(() => { if (mode === 'home') maybeNotice((g) => { if (g === 'story') (document.querySelector('[data-story]') as HTMLElement | null)?.click() }) }, 1500)
 setTimeout(() => void loadAstro(), 1200) // 첫 화면이 뜬 뒤 미리 받아 둔다
 // 탭을 켜 둔 채 날짜가 바뀌면(자정이 지나거나 다음 날 다시 열면) 어제 화면이 그대로 남는다.
 // 화면에 돌아왔을 때 날짜가 달라졌으면 오늘 기준으로 다시 그린다. 입력 중인 화면은 건드리지 않는다.
