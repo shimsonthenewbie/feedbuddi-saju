@@ -1070,12 +1070,11 @@ input[type=text],select,textarea{background:#fff;border:1.5px solid var(--line);
 .bnc.bimg>*{position:relative}.bnc.bimg .bnh{display:none}
 .lovehero{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:50% 30%;border-radius:16px;margin:0 0 12px}
 
-/* 연애 상세(포스텔러식): 가로 배너 + 왼쪽 빈 공간에 제목, 설명은 배너 아래 */
-.lovetop{position:relative;margin:-4px -4px 10px;border-radius:16px;overflow:hidden;aspect-ratio:16/9;background:#14182c}
-.lovetop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:80% 50%}
-.lovecap{position:absolute;left:0;top:0;bottom:0;width:56%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px;padding:0 0 0 16px;color:#fff;background:linear-gradient(90deg,rgba(10,12,30,.78) 0%,rgba(10,12,30,.5) 65%,rgba(10,12,30,0) 100%)}
-.lovecap h2{margin:0;font-size:22px;line-height:1.3;color:#fff;word-break:keep-all}
-.lovecap .ftag{font-style:normal;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.22);color:#fff}
-.lovecap .dpr{margin:0;font-weight:800;font-size:12.5px;padding:3px 9px;border-radius:999px;background:#fff;color:#2a1f4a}
-.lovedesc{margin:0 2px 12px;font-size:14.5px;line-height:1.55;word-break:keep-all;opacity:.9}
+/* 연애 상세(명리닷컴식): 큰 인물 이미지 → 인용문 → 제목 → 칩 */
+.lovetop{margin:-4px -4px 14px;border-radius:16px;overflow:hidden;aspect-ratio:4/5;max-height:520px;background:#14182c}
+.lovetop img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.lovequote{margin:0 0 12px;padding:2px 0 2px 12px;border-left:3px solid var(--gold,#c9a14a);font-size:14.5px;line-height:1.6;word-break:keep-all;opacity:.88}
+.lovename{margin:0 0 8px;font-size:26px;line-height:1.3;word-break:keep-all}
+.lovechips{margin:0 0 14px;display:flex;gap:6px;flex-wrap:wrap}
+.lovechips .ftag,.lovechips .dpr{font-style:normal;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid currentColor;margin:0;opacity:.85}
 .lovedet .dhero{display:none}
