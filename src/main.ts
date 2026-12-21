@@ -56,6 +56,7 @@ import { draw, dailyCard, type Drawn } from './i18n/tarot'
 import { TOC } from './svc-toc'
 import { matchChapters } from './match-chapters'
 import { loveChapters } from './love-chapters'
+import { yearChapters } from './year-chapters'
 import { matchCalc } from './myeongri/match'
 import { plainRead } from './myeongri/plain'
 import { makeKoName, type Gender } from './i18n/koname'
@@ -568,6 +569,7 @@ function showYear() {
     <p>${esc(m.head)}</p>
     ${m.areas.length ? `<div class="chips2">${m.areas.map((ar) => `<span>${esc(ar.label)}</span>`).join('')}</div>` : ''}
     <p class="dtip">✦ ${esc(m.tip)}</p></article>`).join('') : ''}
+  ${lang === 'ko' && newYearMode ? yearChapters(r, a, y0 + yearSel).map((c) => `<article class="rcard chap"><h3><i>${c.no}</i>${esc(c.title)}</h3>${c.paras.map((p) => `<p>${esc(p)}</p>`).join('')}</article>`).join('') : ''}
   <p class="note">${esc(v.note)}</p>
   <p class="mine">${esc(pr.y + '.' + pr.m + '.' + pr.d)} · ${esc(pr.place)} <button type="button" id="reset" class="linkbtn">${x.change}</button></p>`
   document.getElementById('yall')!.onclick = () => { yearAll = !yearAll; showYear() }
