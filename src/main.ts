@@ -1375,28 +1375,69 @@ function rowHtml(title: string, gos: string[], rank = false): string {
   const items = gos.map((g) => KO_SVC.find((v) => v.go === g)).filter((v): v is Svc => !!v)
   if (items.length < 2) return ''
   const love = (g: string) => (g === 'match' ? 'love-couple.jpg' : g === 'pick' ? 'love-wide.jpg' : '')
-  return `<section class="nrow"><h3 class="nrt">${esc(title)}</h3><div class="nrs${rank ? ' rank' : ''}">${items.map((v, i) => `<button type="button" class="pc" data-detail="${v.go}" style="--pi:${i % 5}">${rank ? `<em class="pcn">${i + 1}</em>` : ''}<span class="pcimg"><span class="pchj">${v.hj}</span>${love(v.go) ? `<img class="chr" src="/char/${love(v.go)}" alt="" loading="lazy" style="object-position:${v.go === 'pick' ? '85% 30%' : '50% 20%'}">` : chImg('menu-' + v.go)}${v.tag ? `<i class="pctag">${v.tag}</i>` : ''}</span><b class="pcname">${esc(v.name)}</b><span class="pcsub">${esc(/무료/.test(v.price) ? '무료' : v.price)}</span></button>`).join('')}</div></section>`
+  return `<section class="nrow"><div class="nrh"><h3 class="nrt">${esc(title)}</h3><button type="button" class="nrall" data-mode="menu">전체보기 ›</button></div><div class="nrs${rank ? ' rank' : ''}">${items.map((v, i) => `<button type="button" class="pc" data-detail="${v.go}" style="--pi:${i % 5}">${rank ? `<em class="pcn">${i + 1}</em>` : ''}<span class="pcimg"><span class="pchj">${v.hj}</span>${love(v.go) ? `<img class="chr" src="/char/${love(v.go)}" alt="" loading="lazy" style="object-position:${v.go === 'pick' ? '85% 30%' : '50% 20%'}">` : chImg('menu-' + v.go)}${v.tag ? `<i class="pctag">${v.tag}</i>` : ''}</span><b class="pcname">${esc(v.name)}</b><span class="pcsub">${esc(/무료/.test(v.price) ? '무료' : v.price)}</span></button>`).join('')}</div></section>`
 }
 function koRows(): string {
   const byCat = (c: string) => KO_SVC.filter((v) => v.cats.includes(c)).map((v) => v.go as string)
   return [
-    rowHtml('오늘 가장 많이 보는 운세 TOP 10', ['today', 'newyear', 'match', 'tarot', 'dream', 'tojeong', 'wealth', 'face', 'year', 'taegil'], true),
+    rowHtml('오늘 많이 보는 운세', ['today', 'newyear', 'match', 'tarot', 'dream', 'tojeong', 'wealth', 'face', 'year', 'taegil']),
     rowHtml('연애·궁합', byCat('연애·궁합')),
     rowHtml('고민·좋은 시기', byCat('고민·좋은 시기')),
     rowHtml('나를 알아보기', byCat('나를 알아보기')),
     rowHtml('재미로 보기', byCat('재미로 보기')),
   ].join('')
 }
+/* ───────── 배민식 홈 ───────── */
+const SHORTN: Record<string, string> = { mbti: '사주 MBTI', astro: '별자리', face: '관상', hand: '손 관상', iching: '주역', wealth: '재물·직업', exam: '시험 날', name: '이름 풀이', koname: '한국 이름', report: '종합 리포트', solo: '내 사주', gusung: '구성기학', taegil: '좋은 날', tojeong: '토정비결', newyear: '신년 운세', year: '월별 운세', tomorrow: '내일 운세', pick: '오늘의 선택', ask: '고민 상담', dream: '꿈해몽' }
+const BM_TABS = ['전체', '오늘·미래', '연애·궁합', '고민·좋은 시기', '나를 알아보기', '재미로 보기']
+let bmTab = '전체'
+function bmPagesHtml(): string {
+  const list = KO_SVC.filter((v) => bmTab === '전체' || v.cats.includes(bmTab))
+  const pages: Svc[][] = []
+  for (let i = 0; i < list.length; i += 10) pages.push(list.slice(i, i + 10))
+  const cell = (v: Svc) => `<button type="button" class="bmi" data-detail="${v.go}"><span class="bmpic">${chImg('menu-' + v.go)}${v.tag ? `<i class="bmtag">${esc(v.tag)}</i>` : ''}</span><span class="bmn">${esc(SHORTN[v.go] || v.name)}</span></button>`
+  return `<div class="bmpages" id="bmpages">${pages.map((pg) => `<div class="bmpage">${pg.map(cell).join('')}</div>`).join('')}</div>${pages.length > 1 ? `<div class="bmpager" aria-hidden="true"><i id="bmthumb" style="width:${100 / pages.length}%"></i></div>` : ''}`
+}
+function bmMenuHtml(): string {
+  return `<div class="bmtabs" role="tablist" aria-label="운세 분류">${BM_TABS.map((c) => `<button type="button" role="tab" class="bmtab${c === bmTab ? ' on' : ''}" data-bmtab="${c}" aria-selected="${c === bmTab}">${c}</button>`).join('')}</div>
+  <div id="bmgrid">${bmPagesHtml()}</div>
+  <button type="button" class="bmmore" data-mode="menu"><b>운세 전체</b>에서 더보기 ›</button>`
+}
+function bmCirclesHtml(): string {
+  const gos = ['today', 'newyear', 'match', 'tarot', 'dream']
+  const items = gos.map((g) => KO_SVC.find((v) => v.go === g)).filter((v): v is Svc => !!v)
+  return `<section class="bmcir"><div class="bmcirs">${items.map((v, i) => `<button type="button" class="bmc" data-detail="${v.go}" style="--pi:${i}"><i class="bmct">${esc(v.tag || (/무료/.test(v.price) ? '무료' : v.price))}</i><span class="bmcp">${chImg('menu-' + v.go)}</span><span class="bmcn">${esc(SHORTN[v.go] || v.name)}</span></button>`).join('')}</div></section>`
+}
 function koHomeHtml(): string {
-  return `${heroHtml('today')}
-  <h3 class="sec">바로 보기</h3>${gridHtml()}
+  const srch = `<button type="button" class="bmsearch" id="srchbtn2" aria-label="검색"><span>궁합? 꿈해몽? 오늘 운세?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>`
+  return `${srch}
+  ${heroHtml('today')}
+  ${bmMenuHtml()}
+  ${bmCirclesHtml()}
   ${bannerHtml()}
   ${koRows()}
   ${acctHtml()}
-  ${heroHtml('rest')}
-  <p class="morep"><button type="button" class="linkbtn" data-mode="menu">서비스 전체 보기 ›</button></p>`
+  ${heroHtml('rest')}`
+}
+function bindBm() {
+  const draw = () => {
+    const g = document.getElementById('bmgrid'); if (!g) return
+    g.innerHTML = bmPagesHtml()
+    g.querySelectorAll<HTMLElement>('[data-detail]').forEach((b) => (b.onclick = () => openDetail(b.dataset.detail as Mode)))
+    const pg = document.getElementById('bmpages'); const th = document.getElementById('bmthumb')
+    if (pg && th) pg.addEventListener('scroll', () => { const n = pg.children.length; const i = pg.scrollLeft / Math.max(1, pg.scrollWidth - pg.clientWidth); th.style.left = `${i * (100 - 100 / n)}%` }, { passive: true })
+  }
+  document.querySelectorAll<HTMLElement>('[data-bmtab]').forEach((b) => (b.onclick = () => {
+    bmTab = b.dataset.bmtab!
+    document.querySelectorAll<HTMLElement>('[data-bmtab]').forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-selected', String(on)) })
+    draw()
+  }))
+  draw()
+  document.querySelectorAll<HTMLElement>('.bmc').forEach((b) => (b.onclick = () => openDetail(b.dataset.detail as Mode)))
+  document.getElementById('srchbtn2')?.addEventListener('click', () => document.getElementById('srchbtn')?.click())
 }
 function bindHome() {
+  bindBm()
   { const pr = loadProfile(); if (pr && mode === 'home' && lang === 'ko') { try { const r = resultOf(pr); const an = analyze(r); bindHomeV3(app, homeData(r, an)); app.querySelector('[data-story]')?.addEventListener('click', () => openStory({ name: selectedName() === '나' ? '나' : selectedName(), r, a: an, onDetail: () => openDetail('report'), onAsk: () => { mode = 'ask'; window.scrollTo(0, 0); render() } })) } catch { /* 무시 */ } } }
   document.getElementById('regme')?.addEventListener('click', openSelectSheet.bind(null))
   document.querySelectorAll<HTMLElement>('.nrs [data-detail]').forEach((b) => (b.onclick = () => openDetail(b.dataset.detail as Mode)))
@@ -2036,6 +2077,7 @@ function render() {
   const x = t()
   document.documentElement.lang = lang
   document.title = x.title
+  document.body.classList.toggle('bmhome', mode === 'home' && lang === 'ko')
   app.innerHTML = `
   <header class="top">
     <svg class="mtn" viewBox="0 0 560 200" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><defs><filter id="wash" x="-5%" y="-10%" width="110%" height="120%"><feGaussianBlur stdDeviation="2.4"/></filter><filter id="rough" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="3" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="9"/><feGaussianBlur stdDeviation=".7"/></filter><linearGradient id="peak" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e1c19" stop-opacity=".95"/><stop offset=".7" stop-color="#1e1c19" stop-opacity=".35"/><stop offset="1" stop-color="#1e1c19" stop-opacity="0"/></linearGradient><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#ece5d2" stop-opacity="0"/><stop offset="1" stop-color="#ece5d2" stop-opacity="1"/></linearGradient></defs><path d="M0 128 L38 96 L70 110 L118 62 L160 104 L206 78 L250 116 L300 72 L352 112 L402 84 L452 118 L504 90 L560 110 V200 H0Z" fill="url(#peak)" opacity=".3" filter="url(#wash)"/><ellipse cx="190" cy="120" rx="230" ry="13" fill="#ece5d2" opacity=".8" filter="url(#wash)"/><path d="M0 156 L46 120 L92 142 L146 88 L206 146 L262 108 L334 156 L398 114 L458 150 L512 112 L560 138 V200 H0Z" fill="url(#peak)" opacity=".55" filter="url(#rough)"/><ellipse cx="400" cy="150" rx="210" ry="11" fill="#ece5d2" opacity=".75" filter="url(#wash)"/><path d="M0 184 L64 154 L126 174 L192 146 L262 180 L340 150 L424 180 L498 156 L560 176 V200 H0Z" fill="#1e1c19" opacity=".62" filter="url(#rough)"/><path d="M96 168 q3-16 7-4 q2-10 6 0 q-2 6-6 8z M470 170 q3-14 7-3 q3-9 6 1 q-3 6-7 7z" fill="#1e1c19" opacity=".7"/><rect width="560" height="200" fill="url(#fade)"/></svg><svg class="emblem ${mode === 'home' ? '' : 'sm'}" viewBox="0 0 80 80" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="40" cy="40" r="36"/><circle cx="40" cy="40" r="31" stroke-opacity=".45"/><path d="M52 40a14 14 0 1 1-14-14 11 11 0 0 0 14 14z" fill="currentColor" stroke="none"/><circle cx="52" cy="24" r="1.6" fill="currentColor" stroke="none"/><circle cx="24" cy="54" r="1.2" fill="currentColor" stroke="none"/></svg>
