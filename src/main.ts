@@ -571,7 +571,7 @@ function showYear() {
     <p>${esc(m.head)}</p>
     ${m.areas.length ? `<div class="chips2">${m.areas.map((ar) => `<span>${esc(ar.label)}</span>`).join('')}</div>` : ''}
     <p class="dtip">✦ ${esc(m.tip)}</p></article>`).join('') : ''}
-  ${lang === 'ko' && newYearMode ? yearChapters(r, a, y0 + yearSel).map((c) => `<article class="rcard chap"><h3><i>${c.no}</i>${esc(c.title)}</h3>${c.paras.map((p) => `<p>${esc(p)}</p>`).join('')}</article>`).join('') : ''}
+  ${lang === 'ko' && newYearMode ? chapHtml(yearChapters(r, a, y0 + yearSel)) : ''}
   <p class="note">${esc(v.note)}</p>
   <p class="mine">${esc(pr.y + '.' + pr.m + '.' + pr.d)} · ${esc(pr.place)} <button type="button" id="reset" class="linkbtn">${x.change}</button></p>`
   document.getElementById('yall')!.onclick = () => { yearAll = !yearAll; showYear() }
@@ -1139,7 +1139,7 @@ function showExam() {
     <ul class="tips">${v.check.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
     <p class="note">${esc(v.note)}</p>
   </article>
-  ${lang === 'ko' ? examChapters(r, a).map((c) => `<article class="rcard chap"><h3><i>${c.no}</i>${esc(c.title)}</h3>${c.paras.map((p) => `<p>${esc(p)}</p>`).join('')}${c.list ? `<ul>${c.list.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}</article>`).join('') : ''}
+  ${lang === 'ko' ? chapHtml(examChapters(r, a)) : ''}
   <p class="mine">${esc(pr.y + '.' + pr.m + '.' + pr.d)} · ${esc(pr.place)} <button type="button" id="reset" class="linkbtn">${x.change}</button></p>`
   document.getElementById('exdate')!.onchange = (e) => { const val = (e.target as HTMLInputElement).value; if (val) { examDate = val; showExam() } }
   document.getElementById('reset')!.onclick = () => { clearProfile(); render() }
@@ -1151,10 +1151,20 @@ function showWealth() {
   const out = document.getElementById('out')!
   const r = resultOf(pr)
   out.innerHTML = `<article class="card yr"><h2>재물·직업 풀이</h2><p class="dbody"><b>돈이 붙는 방식과 맞는 일, 올해 돈의 흐름을 정리했어요.</b></p></article>
-  ${wealthChapters(r, analyze(r), new Date()).map((c) => `<article class="rcard chap"><h3><i>${c.no}</i>${esc(c.title)}</h3>${c.paras.map((p) => `<p>${esc(p)}</p>`).join('')}</article>`).join('')}
+  ${chapHtml(wealthChapters(r, analyze(r), new Date()))}
   <p class="mine">${esc(pr.y + '.' + pr.m + '.' + pr.d)} · ${esc(pr.place)} <button type="button" id="reset" class="linkbtn">${x.change}</button></p>`
   document.getElementById('reset')!.onclick = () => { clearProfile(); render() }
 }
+
+/** 장별 풀이를 앱처럼: 위쪽 목차 칩(누르면 이동) + 번호 배지 카드 + 첫 문장 강조 + 목록 */
+let chapSeq = 0
+function chapHtml(chs: { no: string; title: string; paras: string[]; list?: string[] }[]): string {
+  const id = 'ch' + (++chapSeq) + '-'
+  const nav = `<nav class="chnav" aria-label="목차">${chs.map((c) => `<a href="#${id}${c.no}" data-chj="${id}${c.no}"><i>${c.no}</i>${esc(c.title.replace(/^\d{4}년\s*/, '').slice(0, 9))}</a>`).join('')}</nav>`
+  const cards = chs.map((c) => `<article class="rcard chap" id="${id}${c.no}"><h3><i>${c.no}</i>${esc(c.title)}</h3>${c.paras.length ? `<p class="lead">${esc(c.paras[0])}</p>` : ''}${c.paras.slice(1).map((p) => `<p>${esc(p)}</p>`).join('')}${c.list ? `<ul class="chlist">${c.list.map((l) => { const m = l.match(/^([^:]{1,16}):\s*(.+)$/); return m ? `<li><b>${esc(m[1])}</b><span>${esc(m[2])}</span></li>` : `<li><span>${esc(l)}</span></li>` }).join('')}</ul>` : ''}</article>`).join('')
+  return nav + cards
+}
+document.addEventListener('click', (e) => { const a = (e.target as HTMLElement).closest('[data-chj]') as HTMLElement | null; if (a) { e.preventDefault(); document.getElementById(a.dataset.chj!)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) } })
 
 function showPick() {
   const x = t()
@@ -1169,7 +1179,7 @@ function showPick() {
   ${v.best.length ? v.best.map(row).join('') : `<p class="note">${esc(v.none)}</p>`}
   <article class="card"><h2>${esc(v.careT)}</h2></article>
   ${v.care.length ? v.care.map(row).join('') : `<p class="note">${esc(v.none)}</p>`}
-  ${lang === 'ko' ? loveChapters(r, analyze(r), new Date()).map((c) => `<article class="rcard chap"><h3><i>${c.no}</i>${esc(c.title)}</h3>${c.paras.map((p) => `<p>${esc(p)}</p>`).join('')}${c.list ? `<ul>${c.list.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}</article>`).join('') : ''}
+  ${lang === 'ko' ? chapHtml(loveChapters(r, analyze(r), new Date())) : ''}
   <p class="note">${esc(v.note)}</p>
   <button class="go" type="button" data-mode="match">${esc(v.toMatch)}</button>
   <p class="mine">${esc(pr.y + '.' + pr.m + '.' + pr.d)} · ${esc(pr.place)} <button type="button" id="reset" class="linkbtn">${x.change}</button></p>`
@@ -2367,7 +2377,7 @@ function matchHtml(people: Person[]): string {
     <ul class="chips2">${m.chips.map((c) => `<li><small>${esc(c.k)}</small>${esc(c.v)}</li>`).join('')}</ul>
   </article>
   ${lang === 'ko' ? pairStoryHtml(pairStory(analyze(A.result).dayStem, analyze(B.result).dayStem), A.label, B.label) : ''}
-  ${lang === 'ko' ? (() => { const aA = analyze(A.result), aB = analyze(B.result); const chs = matchChapters({ calc: matchCalc(A.result, aA, B.result, aB), a: A.label, b: B.label, dayBranchA: A.result.pillars[1].pillar.branch, dayBranchB: B.result.pillars[1].pillar.branch, yearA: A.result.input.year, yearB: B.result.input.year, now: new Date() }); return chs.map((c) => `<article class="rcard chap"><h3><i>${c.no}</i>${esc(c.title)}</h3>${c.paras.map((p) => `<p>${esc(p)}</p>`).join('')}${c.list ? `<ul>${c.list.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}</article>`).join('') })() : ''}
+  ${lang === 'ko' ? (() => { const aA = analyze(A.result), aB = analyze(B.result); const chs = matchChapters({ calc: matchCalc(A.result, aA, B.result, aB), a: A.label, b: B.label, dayBranchA: A.result.pillars[1].pillar.branch, dayBranchB: B.result.pillars[1].pillar.branch, yearA: A.result.input.year, yearB: B.result.input.year, now: new Date() }); return chapHtml(chs) })() : ''}
   ${rest.map((c) => `<article class="rcard"><h3>${esc(c.title)}</h3>${c.paras.map((p) => `<p>${esc(p)}</p>`).join('')}${c.list ? `<ul>${c.list.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}</article>`).join('')}
   ${lang === 'ko' ? `<article class="card" id="mbtipair"><h3>MBTI 궁합도 함께 보기 (재미)</h3><p class="meta">두 사람의 MBTI를 선택하면 서로의 사주와 상대 유형이 어떻게 어울리는지 알려줘요.</p>
     <div class="row"><select id="mtA" aria-label="첫 번째 사람의 MBTI">${['<option value="">첫 번째 사람 MBTI</option>', ...TYPE_LIST.map((x) => `<option>${x}</option>`)].join('')}</select>
