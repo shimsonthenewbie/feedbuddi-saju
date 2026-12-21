@@ -1237,6 +1237,10 @@ function bindBanner() {
 let homeCat = '전체'
 function feedHtml(): string {
   const list = KO_SVC.filter((s) => homeCat === '전체' || s.cats.includes(homeCat))
+  if (homeCat === '연애·궁합') {
+    const LV: Record<string, [string, string, string]> = { match: ['love-couple.jpg', '50% 25%', '#끌림 #갈등 #결혼궁합'], pick: ['love-couple.jpg', '15% 25%', '#오늘의선택 #썸 #고백'], mbti: ['love-wide.jpg', '85% 40%', '#연애성향 #나의스타일'] }
+    return list.map((s) => { const v = LV[s.go] || LV.match; return `<li class="lvc"><button type="button" data-detail="${s.go}"><span class="lvi"><img src="/char/${v[0]}" alt="" loading="lazy" style="object-position:${v[1]}"><i class="lvb">${s.tag || (/무료/.test(s.price) ? '무료' : '연애')}</i></span><b>${esc(s.name)}</b><em>${esc(s.desc)}</em><span class="lvt">${v[2]}</span></button></li>` }).join('')
+  }
   return list.map((s) => `<li><button type="button" class="fc" data-detail="${s.go}"><span class="fth" aria-hidden="true">${s.hj}${chImg('menu-' + s.go)}</span><span class="fbody"><span class="ft">${esc(s.name)}${s.tag ? `<i class="ftag">${s.tag}</i>` : ''}</span><span class="fd">${esc(s.desc)}</span></span><span class="fpr ${/무료/.test(s.price) ? 'free' : ''}">${esc(s.price)}</span></button></li>`).join('')
 }
 
