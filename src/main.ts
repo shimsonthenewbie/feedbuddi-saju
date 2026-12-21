@@ -55,6 +55,7 @@ import { dailyHexagram } from './i18n/iching'
 import { draw, dailyCard, type Drawn } from './i18n/tarot'
 import { TOC } from './svc-toc'
 import { matchChapters } from './match-chapters'
+import { loveChapters } from './love-chapters'
 import { matchCalc } from './myeongri/match'
 import { plainRead } from './myeongri/plain'
 import { makeKoName, type Gender } from './i18n/koname'
@@ -1152,6 +1153,7 @@ function showPick() {
   ${v.best.length ? v.best.map(row).join('') : `<p class="note">${esc(v.none)}</p>`}
   <article class="card"><h2>${esc(v.careT)}</h2></article>
   ${v.care.length ? v.care.map(row).join('') : `<p class="note">${esc(v.none)}</p>`}
+  ${lang === 'ko' ? loveChapters(r, analyze(r), new Date()).map((c) => `<article class="rcard chap"><h3><i>${c.no}</i>${esc(c.title)}</h3>${c.paras.map((p) => `<p>${esc(p)}</p>`).join('')}${c.list ? `<ul>${c.list.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}</article>`).join('') : ''}
   <p class="note">${esc(v.note)}</p>
   <button class="go" type="button" data-mode="match">${esc(v.toMatch)}</button>
   <p class="mine">${esc(pr.y + '.' + pr.m + '.' + pr.d)} · ${esc(pr.place)} <button type="button" id="reset" class="linkbtn">${x.change}</button></p>`
