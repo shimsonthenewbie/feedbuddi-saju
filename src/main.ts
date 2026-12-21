@@ -58,6 +58,7 @@ import { matchChapters } from './match-chapters'
 import { loveChapters } from './love-chapters'
 import { yearChapters } from './year-chapters'
 import { wealthChapters } from './wealth-chapters'
+import { examChapters } from './exam-chapters'
 import { matchCalc } from './myeongri/match'
 import { plainRead } from './myeongri/plain'
 import { makeKoName, type Gender } from './i18n/koname'
@@ -1138,6 +1139,7 @@ function showExam() {
     <ul class="tips">${v.check.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
     <p class="note">${esc(v.note)}</p>
   </article>
+  ${lang === 'ko' ? examChapters(r, a).map((c) => `<article class="rcard chap"><h3><i>${c.no}</i>${esc(c.title)}</h3>${c.paras.map((p) => `<p>${esc(p)}</p>`).join('')}${c.list ? `<ul>${c.list.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}</article>`).join('') : ''}
   <p class="mine">${esc(pr.y + '.' + pr.m + '.' + pr.d)} · ${esc(pr.place)} <button type="button" id="reset" class="linkbtn">${x.change}</button></p>`
   document.getElementById('exdate')!.onchange = (e) => { const val = (e.target as HTMLInputElement).value; if (val) { examDate = val; showExam() } }
   document.getElementById('reset')!.onclick = () => { clearProfile(); render() }
