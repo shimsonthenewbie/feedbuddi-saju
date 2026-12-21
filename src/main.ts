@@ -4,6 +4,7 @@ import { acct, acctHtml, initAccount, pushData, consentSave, logout as acctLogou
 import './style.css'
 import './theme-paper.css'
 import './theme-clean.css'
+import './theme-app.css'
 import { calculateSaju } from './engine/saju'
 import { SEOUL, filterCities, formatCityName, type City } from './engine/cities'
 import { BRANCH_ELEMENT, STEM_INFO } from './engine/constants'
@@ -1369,16 +1370,36 @@ function menuHtml(): string {
   <div class="catrow" role="tablist" aria-label="분류">${KO_CATS.map((c) => `<button type="button" role="tab" class="cat ${c === homeCat ? 'on' : ''}" data-cat="${c}" aria-selected="${c === homeCat}">${c}</button>`).join('')}</div>
   <ul class="feed" id="feed">${feedHtml()}</ul>`
 }
+/** 넷플릭스식 가로 줄: 제목 + 옆으로 넘기는 포스터 카드 (rank=true면 큰 순위 숫자) */
+function rowHtml(title: string, gos: string[], rank = false): string {
+  const items = gos.map((g) => KO_SVC.find((v) => v.go === g)).filter((v): v is Svc => !!v)
+  if (items.length < 2) return ''
+  const love = (g: string) => (g === 'match' ? 'love-couple.jpg' : g === 'pick' ? 'love-wide.jpg' : '')
+  return `<section class="nrow"><h3 class="nrt">${esc(title)}</h3><div class="nrs${rank ? ' rank' : ''}">${items.map((v, i) => `<button type="button" class="pc" data-detail="${v.go}" style="--pi:${i % 5}">${rank ? `<em class="pcn">${i + 1}</em>` : ''}<span class="pcimg"><span class="pchj">${v.hj}</span>${love(v.go) ? `<img class="chr" src="/char/${love(v.go)}" alt="" loading="lazy" style="object-position:${v.go === 'pick' ? '85% 30%' : '50% 20%'}">` : chImg('menu-' + v.go)}${v.tag ? `<i class="pctag">${v.tag}</i>` : ''}</span><b class="pcname">${esc(v.name)}</b><span class="pcsub">${esc(/무료/.test(v.price) ? '무료' : v.price)}</span></button>`).join('')}</div></section>`
+}
+function koRows(): string {
+  const byCat = (c: string) => KO_SVC.filter((v) => v.cats.includes(c)).map((v) => v.go as string)
+  return [
+    rowHtml('오늘 가장 많이 보는 운세 TOP 10', ['today', 'newyear', 'match', 'tarot', 'dream', 'tojeong', 'wealth', 'face', 'year', 'taegil'], true),
+    rowHtml('연애·궁합', byCat('연애·궁합')),
+    rowHtml('고민·좋은 시기', byCat('고민·좋은 시기')),
+    rowHtml('나를 알아보기', byCat('나를 알아보기')),
+    rowHtml('재미로 보기', byCat('재미로 보기')),
+  ].join('')
+}
 function koHomeHtml(): string {
-  return `${heroHtml('today')}${bannerHtml()}${acctHtml()}
+  return `${heroHtml('today')}
   <h3 class="sec">바로 보기</h3>${gridHtml()}
-  <h3 class="sec">지금 많이 보는 운세</h3>${quickHtml()}
+  ${bannerHtml()}
+  ${koRows()}
+  ${acctHtml()}
   ${heroHtml('rest')}
   <p class="morep"><button type="button" class="linkbtn" data-mode="menu">서비스 전체 보기 ›</button></p>`
 }
 function bindHome() {
   { const pr = loadProfile(); if (pr && mode === 'home' && lang === 'ko') { try { const r = resultOf(pr); const an = analyze(r); bindHomeV3(app, homeData(r, an)); app.querySelector('[data-story]')?.addEventListener('click', () => openStory({ name: selectedName() === '나' ? '나' : selectedName(), r, a: an, onDetail: () => openDetail('report'), onAsk: () => { mode = 'ask'; window.scrollTo(0, 0); render() } })) } catch { /* 무시 */ } } }
   document.getElementById('regme')?.addEventListener('click', openSelectSheet.bind(null))
+  document.querySelectorAll<HTMLElement>('.nrs [data-detail]').forEach((b) => (b.onclick = () => openDetail(b.dataset.detail as Mode)))
   document.querySelectorAll<HTMLElement>('[data-hero]').forEach((b) => b.addEventListener('click', () => { dayOffset = b.dataset.hero === 'tomorrow' ? 1 : 0; mode = 'today'; window.scrollTo(0, 0); render() }))
   document.querySelectorAll<HTMLElement>('[data-open]').forEach((b) => b.addEventListener('click', () => {
     const g = b.dataset.open as string

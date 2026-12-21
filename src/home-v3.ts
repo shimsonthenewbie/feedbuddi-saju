@@ -129,7 +129,7 @@ export function homeV3Html(d: HomeData, part: 'all' | 'today' | 'rest' = 'all'):
     <h2 class="h3hl">${esc(d.headline)}</h2>
     ${lead ? `<p class="h3lead">${esc(lead)} · ${esc(pick!.todo)}</p>` : ''}
     <div class="h3sig">${sg.all.map((a) => `<span class="sg-${a.sig}"><i></i>${esc(a.name)} ${SIG_LABEL[a.sig]}</span>`).join('')}</div>
-    <div class="h3btns"><button type="button" class="h3btn ghost" data-hero="tomorrow">내일의 흐름 보기</button><button type="button" class="h3btn solid" data-hero="today">오늘의 운세 전체 보기</button></div>
+    <div class="h3btns"><button type="button" class="h3btn ghost" data-hero="tomorrow">내일 흐름</button><button type="button" class="h3btn solid" data-hero="today">▶ 오늘의 운세 보기</button></div>
   </section>`,
     `<section class="h3 h3story" aria-label="내 사주 이야기"><div><h3>내 사주 이야기</h3><p class="h3sub">사주 여덟 글자와 오행을 한 장씩 쉽게 풀어드려요</p></div><button type="button" class="h3btn solid" data-story>이야기 듣기</button></section>`,
     `<section class="h3 h3todo" aria-label="오늘 실천할 일"><h3>오늘 실천할 일</h3><p class="h3sub">오늘의 흐름에 맞춘 추천 할 일 · 내 할 일도 추가 가능</p><div id="h3todo">${todoHtml(d)}</div></section>`,
