@@ -57,6 +57,7 @@ import { TOC } from './svc-toc'
 import { matchChapters } from './match-chapters'
 import { loveChapters } from './love-chapters'
 import { yearChapters } from './year-chapters'
+import { wealthChapters } from './wealth-chapters'
 import { matchCalc } from './myeongri/match'
 import { plainRead } from './myeongri/plain'
 import { makeKoName, type Gender } from './i18n/koname'
@@ -70,7 +71,7 @@ import { composePick } from './i18n/pick'
 import { makeInviteUrl, readInvite, makeCard, makeFaceCard, type Invite } from './share'
 import { matchReading, matchPool } from './i18n/match'
 
-type Mode = 'home' | 'koname' | 'dream' | 'tarot' | 'astro' | 'name' | 'gusung' | 'mbti' | 'tojeong' | 'iching' | 'taegil' | 'exam' | 'legal' | 'pick' | 'report' | 'year' | 'newyear' | 'face' | 'hand' | 'invite' | 'star' | 'free' | 'today' | 'ask' | 'solo' | 'match' | 'shop' | 'detail' | 'menu' | 'past'
+type Mode = 'home' | 'wealth' | 'koname' | 'dream' | 'tarot' | 'astro' | 'name' | 'gusung' | 'mbti' | 'tojeong' | 'iching' | 'taegil' | 'exam' | 'legal' | 'pick' | 'report' | 'year' | 'newyear' | 'face' | 'hand' | 'invite' | 'star' | 'free' | 'today' | 'ask' | 'solo' | 'match' | 'shop' | 'detail' | 'menu' | 'past'
 const EL = ['tree', 'fire', 'earth', 'metal', 'water'] as const
 type El = (typeof EL)[number]
 const EL_CLASS: Record<El, string> = { tree: 'wood', fire: 'fire', earth: 'earth', metal: 'metal', water: 'water' }
@@ -1142,6 +1143,17 @@ function showExam() {
   document.getElementById('reset')!.onclick = () => { clearProfile(); render() }
 }
 
+function showWealth() {
+  const x = t()
+  const pr = loadProfile()!
+  const out = document.getElementById('out')!
+  const r = resultOf(pr)
+  out.innerHTML = `<article class="card yr"><h2>재물·직업 풀이</h2><p class="dbody"><b>돈이 붙는 방식과 맞는 일, 올해 돈의 흐름을 정리했어요.</b></p></article>
+  ${wealthChapters(r, analyze(r), new Date()).map((c) => `<article class="rcard chap"><h3><i>${c.no}</i>${esc(c.title)}</h3>${c.paras.map((p) => `<p>${esc(p)}</p>`).join('')}</article>`).join('')}
+  <p class="mine">${esc(pr.y + '.' + pr.m + '.' + pr.d)} · ${esc(pr.place)} <button type="button" id="reset" class="linkbtn">${x.change}</button></p>`
+  document.getElementById('reset')!.onclick = () => { clearProfile(); render() }
+}
+
 function showPick() {
   const x = t()
   const pr = loadProfile()!
@@ -1199,7 +1211,7 @@ const KO_SVC: Svc[] = [
   { pts: ['두 사주로 보는 끌림과 갈등의 이유', '궁합 점수와 서로 맞춰 가는 방법', '연애·결혼·동료 관계 풀이'], who: '썸·연애·결혼을 앞둔 분', go: 'match', hj: '緣', name: '두 사람의 궁합', desc: '서로 끌리는 이유와 부딪히는 부분', price: '베타 무료', cats: ['연애·궁합'], tag: 'NEW' },
   { pts: ['내 사주와 잘 맞는 사람의 특징', '끌리는 유형과 오래 함께할 유형', '연애 상대를 찾을 때 참고'], who: '나와 잘 맞는 사람이 궁금한 분', go: 'pick', hj: '合', name: '나와 잘 맞는 사주', desc: '나와 잘 맞는 사람의 특징', price: '베타 무료', cats: ['연애·궁합'] },
   { go: 'mbti', hj: '性', name: '내 사주와 잘 맞는 MBTI', desc: '사주로 보는 나와 어울리는 성향', price: '무료', cats: ['나를 알아보기', '연애·궁합'] },
-  { go: 'shop', hj: '財', name: '재물·직업 풀이', desc: '어울리는 일과 돈의 흐름', price: '990원', cats: ['고민·좋은 시기'] },
+  { go: 'wealth', hj: '財', name: '재물·직업 풀이', desc: '어울리는 일과 돈의 흐름', price: '990원', cats: ['고민·좋은 시기'] },
   { pts: ['12단계 평생 사주 종합 리포트', '원국·대운·세운과 돈·직업·연애·결혼·건강 풀이', '어려운 사주 용어도 쉽게 풀이'], who: '인생 전체의 흐름을 깊이 보고 싶은 분', go: 'report', hj: '書', name: '종합 풀이 리포트', desc: '12단계 평생 사주', price: '9,900원', cats: ['나를 알아보기'] },
   { pts: ['꿈 내용에 담긴 의미 풀이', '자주 등장하는 꿈속 상징 찾기', '재미와 참고용 풀이'], who: '어젯밤 꿈이 궁금한 분', go: 'dream', hj: '夢', name: '꿈해몽', desc: '꿈 내용에 맞춘 풀이', price: '무료', cats: ['재미로 보기'] },
   { go: 'tarot', hj: '🂠', name: '타로', desc: '오늘의 카드 3장 뽑기', price: '무료', cats: ['재미로 보기'] },
@@ -2001,14 +2013,14 @@ function render() {
     <button class="langbtn" id="lang" type="button">${lang === 'ko' ? 'EN' : '한국어'}</button>
   </header>
   ${selBarHtml()}
-  ${mode === 'home' ? homeHtml() : mode === 'menu' ? menuHtml() : mode === 'detail' ? detailHtml() : koOnly() ? koOnlyHtml() : mode === 'face' ? faceHtml() : mode === 'hand' ? handHtml() : mode === 'legal' ? legalHtml() : mode === 'star' ? starHtml() : mode === 'free' ? '<section id="out"></section>' : mode === 'taegil' ? taegilHtml() : mode === 'name' ? nameHtml() : mode === 'tarot' ? tarotHtml() : mode === 'dream' ? dreamHtml() : mode === 'koname' ? konameHtml() : mode === 'shop' ? shopHtml() : mode === 'solo' && loadProfile() ? '<section id="out"></section>' : mode === 'match' && loadProfile() && !guestAsk ? matchSavedHtml() : (mode === 'today' || mode === 'ask' || mode === 'year' || mode === 'report' || mode === 'pick' || mode === 'exam' || mode === 'tojeong' || mode === 'gusung' || mode === 'mbti' || mode === 'astro' || mode === 'iching' || mode === 'past') && loadProfile() ? '<section id="out"></section>' : `<form id="form" novalidate>
+  ${mode === 'home' ? homeHtml() : mode === 'menu' ? menuHtml() : mode === 'detail' ? detailHtml() : koOnly() ? koOnlyHtml() : mode === 'face' ? faceHtml() : mode === 'hand' ? handHtml() : mode === 'legal' ? legalHtml() : mode === 'star' ? starHtml() : mode === 'free' ? '<section id="out"></section>' : mode === 'taegil' ? taegilHtml() : mode === 'name' ? nameHtml() : mode === 'tarot' ? tarotHtml() : mode === 'dream' ? dreamHtml() : mode === 'koname' ? konameHtml() : mode === 'shop' ? shopHtml() : mode === 'solo' && loadProfile() ? '<section id="out"></section>' : mode === 'match' && loadProfile() && !guestAsk ? matchSavedHtml() : (mode === 'today' || mode === 'ask' || mode === 'year' || mode === 'report' || mode === 'pick' || mode === 'wealth' || mode === 'exam' || mode === 'tojeong' || mode === 'gusung' || mode === 'mbti' || mode === 'astro' || mode === 'iching' || mode === 'past') && loadProfile() ? '<section id="out"></section>' : `<form id="form" novalidate>
     ${mode === 'invite' && invite ? `<section class="card promo"><img class="pimg" src="${art('dragon-hello')}" alt="" width="84" height="84"><div><h2>${esc(x.invT(invite.n))}</h2><p>${esc(x.invD)}</p></div></section>` : ''}
     ${guestAsk && editFriendId ? `<p class="whobar">저장된 정보를 수정해 주세요. 저장하면 바로 반영돼요. <button type="button" class="linkbtn" id="guestcancel">취소</button></p>` : guestAsk ? `<p class="whobar">${lang === 'ko' ? '친구 정보를 입력해 주세요. 이름을 입력하면 이 기기에 저장돼 다음에도 바로 선택할 수 있어요.' : 'Enter your friend’s birth info. It is saved on this device so you can pick it next time.'} <button type="button" class="linkbtn" id="guestcancel">${lang === 'ko' ? '취소' : 'Cancel'}</button></p>` : ''}
     ${editMine ? `<p class="whobar">내 정보를 수정해 주세요. 저장하면 바로 반영돼요. <button type="button" class="linkbtn" id="editcancel">취소</button></p>` : ''}
     ${mode === 'match' && !guestAsk && !editMine && loadProfile() ? '' : personForm('a', guestAsk ? (lang === 'ko' ? '친구' : 'Friend') : x.me)}
     ${mode === 'match' ? personForm('b', x.fav) : ''}
     <p class="err" id="err" role="alert"></p>
-    <button class="go" type="submit">${mode === 'solo' ? x.go : mode === 'today' || mode === 'ask' || mode === 'year' || mode === 'report' || mode === 'pick' || mode === 'exam' || mode === 'tojeong' || mode === 'gusung' || mode === 'mbti' || mode === 'astro' || mode === 'iching' || mode === 'past' ? x.todayGo : mode === 'invite' ? x.invGo : x.goMatch}</button>
+    <button class="go" type="submit">${mode === 'solo' ? x.go : mode === 'today' || mode === 'ask' || mode === 'year' || mode === 'report' || mode === 'pick' || mode === 'wealth' || mode === 'exam' || mode === 'tojeong' || mode === 'gusung' || mode === 'mbti' || mode === 'astro' || mode === 'iching' || mode === 'past' ? x.todayGo : mode === 'invite' ? x.invGo : x.goMatch}</button>
   </form>
   <section id="out"></section>`}
   ${mode === 'detail' ? '' : navHtml()}
@@ -2077,6 +2089,7 @@ function bind() {
   if (mode === 'year' && loadProfile()) showYear()
   if (mode === 'report' && loadProfile()) showReport()
   if (mode === 'pick' && loadProfile()) showPick()
+  if (mode === 'wealth' && loadProfile()) showWealth()
   if (mode === 'exam' && loadProfile()) showExam()
   if (mode === 'tojeong' && loadProfile()) showTojeong()
   if (mode === 'mbti' && loadProfile()) showMbti()
@@ -2095,7 +2108,7 @@ function bind() {
   whoBar()
 }
 const SELF_MODES = ['solo'] // 저장된 내 사주가 있으면 폼 없이 바로 결과를 보여주는 화면
-const PROFILE_MODES = ['today', 'ask', 'year', 'report', 'pick', 'exam', 'tojeong', 'gusung', 'mbti', 'astro', 'iching', 'past']
+const PROFILE_MODES = ['today', 'ask', 'year', 'report', 'pick', 'wealth', 'exam', 'tojeong', 'gusung', 'mbti', 'astro', 'iching', 'past']
 
 /* ───────── 사주 선택 (점신식): 맨 위에 "사주정보 [이름] [변경]"을 항상 보여준다 ───────── */
 function myProfile(): Profile | null {
@@ -2222,7 +2235,7 @@ function onSubmit(e: Event) {
   if (typeof a === 'string') { err.textContent = a; return }
   people.push(a)
   if (mode === 'solo' && (guestAsk || editMine || !loadProfile())) { saveProfile(a); dayOffset = 0; render(); return }
-  if (mode === 'today' || mode === 'ask' || mode === 'year' || mode === 'report' || mode === 'pick' || mode === 'exam' || mode === 'tojeong' || mode === 'gusung' || mode === 'mbti' || mode === 'astro' || mode === 'iching' || mode === 'past') {
+  if (mode === 'today' || mode === 'ask' || mode === 'year' || mode === 'report' || mode === 'pick' || mode === 'wealth' || mode === 'exam' || mode === 'tojeong' || mode === 'gusung' || mode === 'mbti' || mode === 'astro' || mode === 'iching' || mode === 'past') {
     saveProfile(a)
     dayOffset = 0
     render()

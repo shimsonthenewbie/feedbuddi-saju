@@ -236,3 +236,4 @@ export const TOC: Record<string, Toc> = {
   },
 }
 TOC.tomorrow = TOC.today
+TOC.wealth = TOC.shop
