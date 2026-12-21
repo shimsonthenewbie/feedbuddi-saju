@@ -53,6 +53,7 @@ import { gungtongCard } from './myeongri/gungtong'
 import { composeTojeong } from './i18n/tojeong'
 import { dailyHexagram } from './i18n/iching'
 import { draw, dailyCard, type Drawn } from './i18n/tarot'
+import { TOC } from './svc-toc'
 import { plainRead } from './myeongri/plain'
 import { makeKoName, type Gender } from './i18n/koname'
 import { readName, WX_KO, type Wx } from './myeongri/name'
@@ -92,9 +93,9 @@ const T = {
     faceAgain: '다른 사진으로 다시 보기', faceToSaju: '사주도 함께 보기', faceKept: '사진은 저장되지 않아요. 이 화면을 닫으면 사라져요.',
     rpT: '종합 사주 리포트', rpD: '내 사주를 12단계로 깊이 있게 풀어봐요. 타고난 성향부터 평생의 흐름, 돈·직업·연애·결혼·건강·가족, 대운과 중요한 해까지 한눈에 살펴볼 수 있어요.',
     rpList: ['현재 상황 풀이', '원국 핵심 구조', '평생 총운', '금전운', '직업운', '연애·결혼운', '건강·가족운', '대운·세운 해석', '생활 속 조언'],
-    rpTone: '말투', rpPro: '냉정한 전문가', rpWarm: '따뜻한 상담가', rpMake: 'AI 리포트 만들기', rpNoTicket: 'AI 리포트를 만들려면 질문권이 필요해요. 결제 기능은 준비 중이에요. 아래 방법으로 지금 바로 무료 풀이를 받아보세요.',
-    rpBusy: (n: number) => `${n}/4 파트를 쓰는 중이에요. 파트마다 1분쯤 걸려요. 화면을 닫지 마세요.`, rpFail: '일부 내용을 완성하지 못했어요. 완성된 내용부터 보여드려요.', rpFailAll: 'AI 응답이 없어요. 질문권은 그대로예요. 잠시 후 다시 시도해 주세요.',
-    rpFreeT: '내 AI(제미나이·챗GPT)에서 무료로 받기', rpFreeD: '사주 데이터가 담긴 요청문을 복사해 제미나이나 챗GPT에 붙여 넣어 주세요. 1/4부터 순서대로 같은 대화창에 보내면 돼요.', rpCopy: (n: number) => `${n}/4 복사`, rpCopied: '복사했어요. AI 대화창에 붙여 넣어 주세요.',
+    rpTone: '말투', rpPro: '냉정한 전문가', rpWarm: '따뜻한 상담가', rpMake: '내 평생 사주 리포트 받기', rpNoTicket: '리포트를 받으려면 질문권이 필요해요. 결제 기능은 준비 중이에요.',
+    rpBusy: (n: number) => `${n}/4 파트를 쓰는 중이에요. 파트마다 1분쯤 걸려요. 화면을 닫지 마세요.`, rpFail: '일부 내용을 완성하지 못했어요. 완성된 내용부터 보여드려요.', rpFailAll: '풀이를 불러오지 못했어요. 질문권은 그대로예요. 잠시 후 다시 시도해 주세요.',
+    rpFreeT: '내 AI(제미나이·챗GPT)에서 무료로 받기', rpFreeD: '사주 데이터가 담긴 요청문을 복사해 제미나이나 챗GPT에 붙여 넣어 주세요. 1/4부터 순서대로 같은 대화창에 보내면 돼요.', rpCopy: (n: number) => `${n}/4 복사`, rpCopied: '복사했어요.',
     rpNote: '리포트는 사주 구조를 바탕으로 계산한 경향이에요. 건강·사건을 확정하지 않으며, 재미와 참고용으로 봐 주세요. 중요한 결정은 스스로 판단해 주세요.',
     yThis: '올해', yNext: '내년',
     selY: '연도', selM: '월', selD: '일', selH: '시', selMi: '분',
@@ -468,13 +469,13 @@ function showReport() {
     <p class="note" id="rpmsg" role="status">${rpTicket() ? '' : esc(x.rpNoTicket)}</p>
   </article>
   <section id="rpout"></section>
-  <article class="card">
+  ${lang === 'ko' ? '' : `  <article class="card">
     <h2>${esc(x.rpFreeT)}</h2><p class="meta">${esc(x.rpFreeD)}</p>
     <div class="faceact">${([1, 2, 3, 4] as Part[]).map((n) => `<button class="go ghost" type="button" data-cp="${n}">${esc(x.rpCopy(n))}</button>`).join('')}</div>
     <div class="ais"><a href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a><a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a><a href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a></div>
     <p class="ok" id="rpok" role="status"></p>
     <p class="note">🔒 ${esc(x.privacy)}</p>
-  </article>
+  </article>`}
   <p class="note">${esc(x.rpNote)}</p>
   <p class="mine">${esc(pr.y + '.' + pr.m + '.' + pr.d)} · ${esc(pr.place)} <button type="button" id="reset" class="linkbtn">${x.change}</button></p>`
   out.querySelectorAll<HTMLInputElement>('input[name=rpt]').forEach((i) => (i.onchange = () => { rpTone = i.value as Tone }))
@@ -493,7 +494,7 @@ function showReport() {
   document.getElementById('rpmake')!.onclick = async () => {
     const tk = rpTicket()
     if (!tk) { msg.textContent = x.rpNoTicket; return }
-    if (!aiConsentOk(out)) { msg.textContent = lang === 'ko' ? 'AI 풀이를 쓰려면 위의 동의 칸을 체크해 주세요.' : 'Tick the consent box above to use the AI report.'; return }
+    if (!aiConsentOk(out)) { msg.textContent = lang === 'ko' ? '풀이를 받으려면 위의 동의 칸을 체크해 주세요.' : 'Tick the consent box above to use the AI report.'; return }
     const btn = document.getElementById('rpmake') as HTMLButtonElement
     btn.disabled = true; msg.textContent = x.rpBusy(1); box.innerHTML = ''
     let got = 0, failed = false
@@ -679,7 +680,7 @@ function initTaegil() {
     out.innerHTML = `<article class="card"><h2>${esc(CATS[cat].name)} 좋은 날</h2><p class="meta">${r.total}일을 살펴 좋은 날 ${r.best.length}일을 골랐어요.${zod ? ` 내 띠(${esc(zodiacOf(zod))})${dayBranch ? '·일주' : ''}를 반영했어요.` : ' 내 띠를 선택하면 충이 되는 날을 더 정확히 걸러낼 수 있어요.'}</p></article>
       ${r.best.length ? r.best.map((p) => tgCard(p)).join('') : '<article class="card"><p>이 기간에는 추천할 만한 날이 없어요. 기간을 늘려 보세요.</p></article>'}
       ${r.worst.length ? `<article class="card"><h3>가능하면 피할 날</h3><p class="meta">피해야 할 조건이 겹친 날이에요.</p></article>${r.worst.map((p) => tgCard(p, true)).join('')}` : ''}
-      <section class="card tg" id="tgai">${rpTicket() ? `<h3>내 상황에 맞는 AI 추천 (질문권 1장)</h3><p class="meta">가능한 일정을 적으면 내게 맞는 날을 1~3순위로 골라드려요. 추천 이유와 준비물도 알려드려요.</p><textarea id="tgsit" rows="4" maxlength="600" placeholder="예: 이번 달 안에 중요한 계약을 해야 하고, 평일 오후만 가능해요. 상대방은 20일 이후를 원해요."></textarea>${aiConsentHtml(lang, true)}<button class="go" id="tgaib" type="button">맞춤 날짜 추천받기</button><p class="note" id="tgmsg" role="status"></p><div id="tgaiout"></div>` : '<p class="note">내 상황(일정·제약)에 맞는 AI 추천에는 질문권이 필요해요. 질문권은 곧 판매할 예정이에요.</p>'}</section>
+      <section class="card tg" id="tgai">${rpTicket() ? `<h3>내 사정에 맞춘 날짜 추천 (질문권 1장)</h3><p class="meta">가능한 일정을 적으면 내게 맞는 날을 1~3순위로 골라드려요. 추천 이유와 준비물도 알려드려요.</p><textarea id="tgsit" rows="4" maxlength="600" placeholder="예: 이번 달 안에 중요한 계약을 해야 하고, 평일 오후만 가능해요. 상대방은 20일 이후를 원해요."></textarea>${aiConsentHtml(lang, true)}<button class="go" id="tgaib" type="button">맞춤 날짜 추천받기</button><p class="note" id="tgmsg" role="status"></p><div id="tgaiout"></div>` : '<p class="note">내 상황(일정·제약)에 맞는 날짜 추천에는 질문권이 필요해요. 질문권은 곧 판매할 예정이에요.</p>'}</section>
       <article class="card"><p class="note">손 없는 날, 건제 12신, 황도·흑도, 의기(옛 책력의 일 별 길흉), 내 띠·일지와의 충·합을 종합한 용용사주의 간단한 계산 방식이에요. 유파마다 기준이 달라 같은 날도 풀이가 다를 수 있어요. 예식장·계약 일정·가족 사정을 우선하고, 재미와 참고용으로 봐 주세요.</p></article>`
     const toCand = (p: DayPick): TaegilCand => ({ date: `${p.date.getMonth() + 1}월 ${p.date.getDate()}일`, weekday: WD[p.date.getDay()], lunar: p.lunar, ganji: p.ganji, grade: p.grade, reasons: p.reasons, cautions: p.cautions, note: p.note })
     const aib = document.getElementById('tgaib') as HTMLButtonElement | null
@@ -689,7 +690,7 @@ function initTaegil() {
       const box = document.getElementById('tgai') as HTMLElement
       if (sit.length < 10) { m.textContent = '상황을 10자 이상 적어 주세요.'; return }
       if (looksSensitive(sit)) { showSensitive(box, true); m.textContent = '전화번호나 이메일로 보이는 내용이 있어요. 지우고 다시 시도해 주세요.'; return }
-      if (!aiConsentOk(box)) { m.textContent = 'AI 풀이를 쓰려면 위의 동의 칸을 체크해 주세요.'; return }
+      if (!aiConsentOk(box)) { m.textContent = '풀이를 받으려면 위의 동의 칸을 체크해 주세요.'; return }
       const tk = rpTicket(); if (!tk) { m.textContent = '사용할 수 있는 질문권이 없어요.'; return }
       if (!r.best.length) { m.textContent = '추천할 날짜가 없어요. 기간을 늘려 보세요.'; return }
       let chart = ''
@@ -702,7 +703,7 @@ function initTaegil() {
           try { localStorage.removeItem('fb-saju-ticket') } catch { /* 사용한 질문권은 지운다 */ }
           m.textContent = ''
           ;(document.getElementById('tgaiout') as HTMLElement).innerHTML = `<article class="rcard rp">${mdLite(j.text)}</article><p class="note">AI가 작성한 풀이예요. 날짜 하나로 결과가 정해지지는 않아요. 재미와 참고용이에요.</p>`
-        } else m.textContent = 'AI 풀이를 받지 못했어요. 질문권은 그대로예요. 잠시 후 다시 시도해 주세요.'
+        } else m.textContent = '풀이를 받지 못했어요. 질문권은 그대로예요. 잠시 후 다시 시도해 주세요.'
       } catch { m.textContent = '연결이 원활하지 않아요. 질문권은 그대로예요. 다시 시도해 주세요.' }
       aib.disabled = false
     }
@@ -871,36 +872,80 @@ async function showAstro() {
 function tarotHtml(): string {
   const en = lang === 'en'
   return `<section class="card tg"><h2>${en ? 'Tarot' : '타로'}</h2>
-    <p class="meta">${en ? 'Hold one question in mind and draw. Writing the question is optional.' : '마음속으로 질문을 하나 떠올린 뒤 카드를 뽑아 보세요. 질문 입력은 선택이에요.'}</p>
+    <p class="meta">${en ? 'Hold one question in mind, shuffle, then pick your cards.' : '마음속으로 질문을 하나 떠올리고, 카드를 섞은 뒤 끌리는 카드를 직접 골라 보세요.'}</p>
     <label class="lbl" for="trq">${en ? 'Question (optional)' : '질문 (선택)'}</label><input id="trq" maxlength="80" placeholder="${en ? 'e.g. Should I prepare for a job change this month?' : '예: 이번 달 이직을 준비해도 될까요?'}" autocomplete="off">
-    <div class="trbtns"><button class="go" id="trd" type="button">${en ? 'Card of the day (1 card)' : '오늘의 카드 1장'}</button><button class="go" id="tr3" type="button">${en ? 'Draw 3 (situation · obstacle · advice)' : '3장 뽑기 (상황·걸림돌·조언)'}</button></div></section>
+    <div class="trbtns"><button class="go" id="trd" type="button">${en ? 'Card of the day (1 card)' : '오늘의 카드 1장 뽑기'}</button><button class="go" id="tr3" type="button">${en ? 'Draw 3 (situation · obstacle · advice)' : '3장 뽑기 (상황·걸림돌·조언)'}</button></div></section>
+  <section id="trtable"></section>
   <section id="trout"></section>`
+}
+const ROMAN_T = ['0', 'Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ', 'Ⅵ', 'Ⅶ', 'Ⅷ', 'Ⅸ', 'Ⅹ', 'ⅩⅠ', 'ⅩⅡ', 'ⅩⅢ', 'ⅩⅣ', 'ⅩⅤ', 'ⅩⅥ', 'ⅩⅦ', 'ⅩⅧ', 'ⅩⅨ', 'ⅩⅩ', 'ⅩⅪ']
+function tarotFace(d: Drawn): string {
+  const c = d.card
+  const major = c.id < 22
+  const top = major ? ROMAN_T[c.id] : ''
+  return `<div class="tface${d.reversed ? ' rev' : ''}${major ? ' major' : ''}"><span class="tn">${top}</span><span class="tm">${esc(c.mark)}</span><b>${esc(c.name)}</b><small>${esc(c.en)}</small></div>`
 }
 function trCard(d: Drawn, label: string): string {
   const c = d.card
   const en = lang === 'en'
   return `<article class="card trc"><p class="meta">${esc(label)}</p>
-    <div class="tcard${d.reversed ? ' rev' : ''}" role="img" aria-label="${esc(c.name)}"><span class="tm">${esc(c.mark)}</span><b>${esc(c.name)}</b><small>${esc(c.en)}</small></div>
+    <div class="tcard${d.reversed ? ' rev' : ''}" role="img" aria-label="${esc(c.name)}">${tarotFace(d)}</div>
     <h3>${esc(c.name)} ${d.reversed ? (en ? '(reversed)' : '(거꾸로)') : ''} — ${esc(c.key)}</h3><p class="dbody">${esc(d.reversed ? c.rev : c.up)}</p></article>`
 }
 function initTarot() {
   const out = document.getElementById('trout')!
+  const table = document.getElementById('trtable')!
   const en = lang === 'en'
   const q = () => (document.getElementById('trq') as HTMLInputElement).value.trim()
   const head = () => (q() ? `<article class="card"><p class="meta">${en ? 'Question' : '질문'}</p><p class="dbody">${esc(q())}</p></article>` : '')
   const note = en
     ? '<article class="card"><p class="note">Card readings are newly written by Yongyong Saju. Tarot helps you think rather than deciding for you. For health, legal or investment matters, consult a professional. For fun and reference only.</p></article>'
     : '<article class="card"><p class="note">카드 풀이 글은 용용사주가 새로 썼어요. 타로는 정답을 알려주기보다 생각을 정리하도록 돕는 도구예요. 건강·법률·투자처럼 중요한 결정은 전문가와 상의하세요. 재미와 참고용이에요.</p></article>'
-  ;(document.getElementById('trd') as HTMLButtonElement).onclick = () => {
-    const n = new Date()
-    const pr = loadProfile()
-    const d = dailyCard(`${n.getFullYear()}-${n.getMonth() + 1}-${n.getDate()}`, pr ? `${pr.y}-${pr.m}-${pr.d}` : '', lang)
-    out.innerHTML = trCard(d, en ? 'Card of the day (the same card all day)' : '오늘의 카드 (하루 동안 같은 카드)') + note
+  const labels = en ? ['Current situation', 'Obstacle or hidden factor', 'Advice'] : ['현재 상황', '걸림돌 또는 숨은 변수', '조언']
+  const start = (n: 1 | 3) => {
+    out.innerHTML = ''
+    const deck = draw(Math.max(n, 3), lang).slice(0, n) // 미리 정해 두되, 어느 자리에서 나오는지는 고르는 순서로 정해진다
+    const FAN = 16
+    const picked: number[] = []
+    table.innerHTML = `<section class="card trtab"><p class="trstat" id="trstat">${en ? 'Shuffling…' : '카드를 섞는 중…'}</p>
+      <div class="trdeck shuf" id="trdeck"><i></i><i></i><i></i></div>
+      <div class="trfan" id="trfan" hidden>${Array.from({ length: FAN }, (_, k) => `<button type="button" class="tback" data-k="${k}" style="--k:${k};--n:${FAN}" aria-label="${en ? 'Card' : '카드'} ${k + 1}"><span></span></button>`).join('')}</div>
+      <div class="trslots" id="trslots">${Array.from({ length: n }, (_, k) => `<div class="tslot" data-s="${k}"><em>${n === 3 ? labels[k] : (en ? 'Your card' : '내 카드')}</em></div>`).join('')}</div>
+      <button class="go" id="trflip" type="button" hidden>${en ? 'Reveal cards' : '카드 열기'}</button></section>`
+    table.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    const stat = document.getElementById('trstat')!
+    const fan = document.getElementById('trfan') as HTMLElement
+    setTimeout(() => {
+      ;(document.getElementById('trdeck') as HTMLElement).hidden = true
+      fan.hidden = false
+      stat.textContent = en ? `Pick ${n} card${n > 1 ? 's' : ''} that call to you` : `끌리는 카드 ${n}장을 골라 보세요`
+    }, 1500)
+    fan.querySelectorAll<HTMLButtonElement>('.tback').forEach((b) => (b.onclick = () => {
+      if (picked.length >= n || b.classList.contains('gone')) return
+      const slot = table.querySelector<HTMLElement>(`.tslot[data-s="${picked.length}"]`)!
+      picked.push(+(b.dataset.k as string))
+      b.classList.add('gone')
+      slot.classList.add('filled')
+      slot.insertAdjacentHTML('beforeend', `<div class="tflip" data-i="${picked.length - 1}"><div class="tin"><div class="tbk"></div><div class="tfr">${tarotFace(deck[picked.length - 1])}</div></div></div>`)
+      if (picked.length === n) {
+        stat.textContent = en ? 'All set. Open your cards' : '다 골랐어요. 카드를 열어 보세요'
+        fan.classList.add('done')
+        const f = document.getElementById('trflip') as HTMLButtonElement
+        f.hidden = false
+        f.onclick = () => {
+          f.hidden = true
+          const flips = [...table.querySelectorAll<HTMLElement>('.tflip')]
+          flips.forEach((el, i) => setTimeout(() => el.classList.add('open'), i * 700))
+          setTimeout(() => {
+            out.innerHTML = head() + (n === 3 ? deck.map((d, i) => trCard(d, labels[i])).join('') : trCard(deck[0], en ? 'Your card' : '내 카드')) + note
+            out.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          }, flips.length * 700 + 700)
+        }
+      }
+    }))
   }
-  ;(document.getElementById('tr3') as HTMLButtonElement).onclick = () => {
-    const ds = draw(3, lang)
-    out.innerHTML = head() + (en ? ['Current situation', 'Obstacle or hidden factor', 'Advice'] : ['현재 상황', '걸림돌 또는 숨은 변수', '조언']).map((l, i) => trCard(ds[i], l)).join('') + note
-  }
+  ;(document.getElementById('trd') as HTMLButtonElement).onclick = () => start(1)
+  ;(document.getElementById('tr3') as HTMLButtonElement).onclick = () => start(3)
 }
 
 const FEELS = ['무서움', '불안', '기쁨', '설렘', '슬픔', '분노', '당황', '평온', '외로움', '그리움', '혼란', '답답함']
@@ -919,7 +964,7 @@ function dreamHtml(): string {
   <section id="drout"></section>`
   }
   return `<section class="card tg"><h2>꿈해몽</h2>
-    <p class="meta">꿈속 장면과 느꼈던 감정을 자세히 적으면 더 구체적인 풀이를 볼 수 있어요. 자세한 AI 풀이에는 질문권 1장이 필요해요.</p>
+    <p class="meta">꿈속 장면과 느꼈던 감정을 자세히 적으면 더 구체적인 풀이를 볼 수 있어요. 자세한 풀이에는 질문권 1장이 필요해요.</p>
     <label class="lbl" for="drm">꿈 내용 (20자 이상, 기억나는 대로)</label>
     <textarea id="drm" rows="6" maxlength="1500" placeholder="예: 아주 큰 구렁이가 우리 집 마루에 누워 있었는데 도망가지 않고 가만히 저를 쳐다봤어요…"></textarea>
     <label class="lbl" for="drs">가장 기억에 남는 장면 (선택)</label><input id="drs" maxlength="200" autocomplete="off">
@@ -929,7 +974,7 @@ function dreamHtml(): string {
     <label class="lbl" for="drsit">요즘 마음에 걸리는 일 (선택)</label><input id="drsit" maxlength="200" placeholder="예: 이직 고민, 시험 준비, 헤어진 사람" autocomplete="off">
     ${pr ? '<label class="chk"><input type="checkbox" id="drchart" checked> 내 사주의 최근 흐름과 함께 풀이하기</label>' : ''}
     <button class="go ghost" id="drfree" type="button">무료로 꿈속 상징 보기</button>
-    ${rpTicket() ? `${aiConsentHtml(lang, true)}<button class="go" id="drai" type="button">AI로 자세히 풀이받기 (질문권 1장)</button>` : '<p class="note">자세한 AI 풀이에는 질문권이 필요해요. 질문권은 곧 판매할 예정이에요.</p>'}
+    ${rpTicket() ? `${aiConsentHtml(lang, true)}<button class="go" id="drai" type="button">자세히 풀이받기 (질문권 1장)</button>` : '<p class="note">자세한 풀이에는 질문권이 필요해요. 질문권은 곧 판매할 예정이에요.</p>'}
     <p class="note" id="drmsg" role="status"></p></section>
   <section id="drout"></section>`
 }
@@ -970,14 +1015,14 @@ function initDream() {
       ${r.feelLines.length ? `<article class="card"><h3>꿈속 감정의 의미</h3>${r.feelLines.slice(0, 4).map(([f, l]) => `<p class="dbody"><b>${esc(f)}</b> ${esc(l)}</p>`).join('')}</article>` : ''}
       ${r.context.length ? `<article class="card"><h3>요즘 내 상황과의 연결점</h3>${r.context.map((c) => `<p class="dbody">${esc(c)}</p>`).join('')}</article>` : ''}
       <article class="card"><h3>오늘 실천할 한 가지</h3><p class="dbody">${esc(r.action)}</p><h3>나에게 던지는 질문</h3><p class="dbody">${esc(r.ask)}</p></article>
-      <article class="card"><p class="note">무료 풀이는 꿈 내용에서 주요 장면과 상징을 찾아 해석하는 방식이에요. AI 풀이에서는 꿈의 세부 내용과 내 사주의 최근 흐름까지 함께 살펴봐요. 꿈은 미래를 정하기보다 마음 상태를 비추는 거울이에요. 재미와 참고용이에요.</p></article>`
+      <article class="card"><p class="note">무료 풀이는 꿈 내용에서 주요 장면과 상징을 찾아 해석하는 방식이에요. 자세한 풀이에서는 꿈의 세부 내용과 내 사주의 최근 흐름까지 함께 살펴봐요. 꿈은 미래를 정하기보다 마음 상태를 비추는 거울이에요. 재미와 참고용이에요.</p></article>`
   }
   const ai = document.getElementById('drai') as HTMLButtonElement | null
   if (ai) ai.onclick = async () => {
     const i = input()
     if (i.dream.length < 20) { msg.textContent = '꿈 내용을 20자 이상 적어 주세요.'; return }
     if (looksSensitive(all())) { showSensitive(root, true); msg.textContent = '전화번호나 이메일로 보이는 내용이 있어요. 지우고 다시 시도해 주세요.'; return }
-    if (!aiConsentOk(root)) { msg.textContent = 'AI 풀이를 쓰려면 위의 동의 칸을 체크해 주세요.'; return }
+    if (!aiConsentOk(root)) { msg.textContent = '풀이를 받으려면 위의 동의 칸을 체크해 주세요.'; return }
     const tk = rpTicket()
     if (!tk) { msg.textContent = '사용할 수 있는 질문권이 없어요.'; return }
     let chart = ''
@@ -993,7 +1038,7 @@ function initDream() {
         try { localStorage.removeItem('fb-saju-ticket') } catch { /* 사용한 질문권은 지운다 */ }
         msg.textContent = ''
         out.innerHTML = `<article class="rcard rp">${mdLite(j.text)}</article><article class="card"><p class="note">AI가 작성한 풀이예요. 꿈은 미래를 정하기보다 마음과 상황을 비추는 거울이에요. 재미와 참고용이에요.</p></article>`
-      } else msg.textContent = 'AI 풀이를 받지 못했어요. 질문권은 그대로예요. 잠시 후 다시 시도해 주세요.'
+      } else msg.textContent = '풀이를 받지 못했어요. 질문권은 그대로예요. 잠시 후 다시 시도해 주세요.'
     } catch { msg.textContent = '연결이 원활하지 않아요. 질문권은 그대로예요. 다시 시도해 주세요.' }
     ai.disabled = false
   }
@@ -1150,7 +1195,7 @@ const KO_SVC: Svc[] = [
   { go: 'mbti', hj: '性', name: '내 사주와 잘 맞는 MBTI', desc: '사주로 보는 나와 어울리는 성향', price: '무료', cats: ['나를 알아보기', '연애·궁합'] },
   { go: 'shop', hj: '財', name: '재물·직업 풀이', desc: '어울리는 일과 돈의 흐름', price: '990원', cats: ['고민·좋은 시기'] },
   { pts: ['12단계 평생 사주 종합 리포트', '원국·대운·세운과 돈·직업·연애·결혼·건강 풀이', '어려운 사주 용어도 쉽게 풀이'], who: '인생 전체의 흐름을 깊이 보고 싶은 분', go: 'report', hj: '書', name: '종합 풀이 리포트', desc: '12단계 평생 사주', price: '9,900원', cats: ['나를 알아보기'] },
-  { pts: ['꿈 내용에 담긴 의미 풀이', '자주 등장하는 꿈속 상징 찾기', '재미와 참고용 풀이'], who: '어젯밤 꿈이 궁금한 분', go: 'dream', hj: '夢', name: '꿈해몽 (AI 상세 풀이)', desc: '꿈 내용에 맞춘 풀이', price: '무료', cats: ['재미로 보기'] },
+  { pts: ['꿈 내용에 담긴 의미 풀이', '자주 등장하는 꿈속 상징 찾기', '재미와 참고용 풀이'], who: '어젯밤 꿈이 궁금한 분', go: 'dream', hj: '夢', name: '꿈해몽', desc: '꿈 내용에 맞춘 풀이', price: '무료', cats: ['재미로 보기'] },
   { go: 'tarot', hj: '🂠', name: '타로', desc: '오늘의 카드 3장 뽑기', price: '무료', cats: ['재미로 보기'] },
   { go: 'astro', hj: '☉', name: '별자리 출생 차트', desc: '서양 점성술로 보는 나', price: '무료', cats: ['나를 알아보기'] },
   { go: 'face', hj: '相', name: '관상 (사진으로 보기)', desc: '정면 사진 1장으로 기기 안에서만 분석', price: '베타 무료', cats: ['나를 알아보기'], tag: 'NEW' },
@@ -1164,7 +1209,18 @@ const KO_SVC: Svc[] = [
 ]
 
 let detailGo: Mode = 'today'
-function openDetail(g: Mode) { detailGo = g; mode = 'detail'; window.scrollTo(0, 0); render() }
+function openDetail(g: Mode) { detailGo = g; mode = 'detail'; window.scrollTo(0, 0); render(); showIntro(g) }
+/** 메뉴를 누르면 잠깐 뜨는 소개 애니메이션: 캐릭터가 튀어 오르고 제공 항목이 차례로 나타난다. */
+function showIntro(g: Mode) {
+  const sv = KO_SVC.find((v) => v.go === g); const t = TOC[g]
+  if (!sv || !t || lang !== 'ko') return
+  document.getElementById('introov')?.remove()
+  document.body.insertAdjacentHTML('beforeend', `<div class="introov" id="introov" role="dialog" aria-label="${esc(sv.name)} 소개"><div class="introin"><div class="introch"><span class="ihj">${sv.hj}</span>${chImg('menu-' + g)}</div><p class="introt">${esc(sv.name)}</p><p class="introsub">이런 걸 제공해요!</p><ul class="introl">${t.gives.map((x, i) => `<li style="--d:${0.55 + i * 0.28}s">${esc(x)}</li>`).join('')}</ul><p class="introskip">화면을 누르면 넘어가요</p></div></div>`)
+  const ov = document.getElementById('introov')!
+  const close = () => { ov.classList.add('out'); setTimeout(() => ov.remove(), 280) }
+  ov.onclick = close
+  setTimeout(() => { if (document.getElementById('introov') === ov) close() }, 2800)
+}
 /** 포스텔러식: 서비스 설명을 먼저 보여주고, 아래 고정 버튼으로 시작한다. */
 function detailHtml(): string {
   const sv = KO_SVC.find((v) => v.go === detailGo)
@@ -1177,6 +1233,8 @@ function detailHtml(): string {
   return `<section class="card det ${isLove ? 'lovedet' : ''}">${loveTop}${card}
     <div class="dhero"><span class="fth big" aria-hidden="true">${sv.hj}${chImg('menu-' + sv.go)}</span><h2>${esc(sv.name)}${sv.tag ? `<i class="ftag">${sv.tag}</i>` : ''}</h2><p class="dsub">${esc(sv.desc)}</p>
       <p class="dpr ${free ? 'free' : ''}">${esc(sv.price)}</p></div>
+    ${TOC[sv.go] ? `<blockquote class="svhook">${esc(TOC[sv.go].hook)}</blockquote>` : ''}
+    ${TOC[sv.go] ? `<h3 class="sec2">풀이 목차</h3><ol class="toc">${TOC[sv.go].chapters.map(([t, subs], i) => `<li><details ${i < 2 ? 'open' : ''}><summary><i>${String(i + 1).padStart(2, '0')}</i>${esc(t)}</summary><ul>${subs.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details></li>`).join('')}</ol>` : ''}
     ${sv.pts ? `<h3 class="sec2">이런 내용을 볼 수 있어요</h3><ul class="dpts">${sv.pts.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
     ${sv.who ? `<h3 class="sec2">이런 분께 추천</h3><p class="dwho">${esc(sv.who)}</p>` : ''}
     <p class="note">계산은 이 기기 안에서 해요. 결과는 참고용이에요.</p>
