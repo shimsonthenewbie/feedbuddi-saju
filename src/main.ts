@@ -54,6 +54,8 @@ import { composeTojeong } from './i18n/tojeong'
 import { dailyHexagram } from './i18n/iching'
 import { draw, dailyCard, type Drawn } from './i18n/tarot'
 import { TOC } from './svc-toc'
+import { matchChapters } from './match-chapters'
+import { matchCalc } from './myeongri/match'
 import { plainRead } from './myeongri/plain'
 import { makeKoName, type Gender } from './i18n/koname'
 import { readName, WX_KO, type Wx } from './myeongri/name'
@@ -2346,6 +2348,7 @@ function matchHtml(people: Person[]): string {
     <ul class="chips2">${m.chips.map((c) => `<li><small>${esc(c.k)}</small>${esc(c.v)}</li>`).join('')}</ul>
   </article>
   ${lang === 'ko' ? pairStoryHtml(pairStory(analyze(A.result).dayStem, analyze(B.result).dayStem), A.label, B.label) : ''}
+  ${lang === 'ko' ? (() => { const aA = analyze(A.result), aB = analyze(B.result); const chs = matchChapters({ calc: matchCalc(A.result, aA, B.result, aB), a: A.label, b: B.label, dayBranchA: A.result.pillars[1].pillar.branch, dayBranchB: B.result.pillars[1].pillar.branch, yearA: A.result.input.year, yearB: B.result.input.year, now: new Date() }); return chs.map((c) => `<article class="rcard chap"><h3><i>${c.no}</i>${esc(c.title)}</h3>${c.paras.map((p) => `<p>${esc(p)}</p>`).join('')}${c.list ? `<ul>${c.list.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}</article>`).join('') })() : ''}
   ${rest.map((c) => `<article class="rcard"><h3>${esc(c.title)}</h3>${c.paras.map((p) => `<p>${esc(p)}</p>`).join('')}${c.list ? `<ul>${c.list.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}</article>`).join('')}
   ${lang === 'ko' ? `<article class="card" id="mbtipair"><h3>MBTI 궁합도 함께 보기 (재미)</h3><p class="meta">두 사람의 MBTI를 선택하면 서로의 사주와 상대 유형이 어떻게 어울리는지 알려줘요.</p>
     <div class="row"><select id="mtA" aria-label="첫 번째 사람의 MBTI">${['<option value="">첫 번째 사람 MBTI</option>', ...TYPE_LIST.map((x) => `<option>${x}</option>`)].join('')}</select>
