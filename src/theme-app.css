@@ -215,3 +215,16 @@ input:focus,select:focus,textarea:focus{border-color:var(--appink);outline:0}
 .stcover h2{white-space:nowrap}
 .h3sc{flex-wrap:wrap}
 .h3q{display:block;width:100%;font-size:12px;font-weight:600;color:#6b6b66;margin-bottom:2px}
+
+/* 감정별 움직임 */
+.zm-joy{animation:zmj 1s ease-in-out infinite;transform-origin:50% 100%}
+.zm-bright{animation:zmb 3s ease-in-out infinite;transform-origin:50% 100%}
+.zm-base{animation:zmn 3.6s ease-in-out infinite;transform-origin:50% 100%}
+.zm-gloom{animation:zmg 4s ease-in-out infinite;transform-origin:50% 100%}
+.zm-sad{animation:zms .5s ease-in-out infinite}
+@keyframes zmj{0%,100%{transform:translateY(0) scale(1,1)}20%{transform:translateY(0) scale(1.05,.93)}50%{transform:translateY(-9px) scale(.98,1.04)}80%{transform:translateY(0) scale(1.04,.95)}}
+@keyframes zmb{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) translateY(-2px)}}
+@keyframes zmn{0%,100%{transform:scale(1)}50%{transform:scale(1.025,1.04)}}
+@keyframes zmg{0%,100%{transform:translateY(0)}50%{transform:translateY(2px) scale(1.01,.98)}}
+@keyframes zms{0%,100%{transform:translateX(0)}25%{transform:translateX(-1.5px)}75%{transform:translateX(1.5px)}}
+@media (prefers-reduced-motion:reduce){.zm-joy,.zm-bright,.zm-base,.zm-gloom,.zm-sad{animation:none}}

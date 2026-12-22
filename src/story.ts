@@ -88,8 +88,8 @@ function buildSlides(inp: StoryInput, concern: string): Slide[] {
   const toc = `<ol class="stt">${REPORT_STEPS.map((t) => `<li>${t}</li>`).join('')}</ol>`
 
   return [
-    { visual: `<div class="stcover"><p>${n}님의</p><h2>사주 이야기</h2><span>내 사주를 한 장씩 쉽게 풀어드려요</span></div>`, say: '', cta: 'next' , who: WHO.me, pose: 'excited' },
-    { visual: '', say: `${n}님, 반갑습니다. 지금부터 ${n}님의 사주를 한 장씩 보여 드립니다. 어려운 말은 쉬운 말로 바꿔서 말씀드릴게요.`, cta: 'next' , who: WHO.me, pose: 'happy' },
+    { visual: `<div class="stcover"><p>${n}님의</p><h2>사주 이야기</h2><span>내 사주를 한 장씩 쉽게 풀어드려요</span></div>`, say: '', cta: 'next' , who: WHO.me, pose: 'joy' },
+    { visual: '', say: `${n}님, 반갑습니다. 지금부터 ${n}님의 사주를 한 장씩 보여 드립니다. 어려운 말은 쉬운 말로 바꿔서 말씀드릴게요.`, cta: 'next' , who: WHO.me, pose: 'bright' },
     { visual: pillars, say: `여덟 글자 가운데 ‘일’ 칸이 ${n}님 자신입니다. 나머지는 가족·환경·사회에서 오는 기운으로 봅니다.${unk ? ' 태어난 시간을 알 수 없어 ‘시’ 칸은 비워 뒀어요.' : ''}`, cta: 'next' , who: WHO.me, pose: 'curious' },
     { visual: `<div class="stme" style="--c:${EL_COLOR[dayEl]}"><b>${EL_KO[dayEl]}</b><i>${EL_HAN[dayEl]}</i></div>`, say: `${n}님 자신을 뜻하는 글자는 ‘${EL_KO[dayEl]}’의 기운입니다. ${EL_TRAIT[dayEl]}이 바탕이 됩니다.`, cta: 'next' , who: WHO.day, pose: 'base' },
     { visual: bars, say: `${balanceSay} 같은 글자라도 태어난 계절에 따라 힘이 달라서, 이 비율은 계절까지 반영해 계산한 값입니다.`, cta: 'next' , who: WHO.me, pose: 'stars' },
@@ -97,7 +97,7 @@ function buildSlides(inp: StoryInput, concern: string): Slide[] {
     { visual: need, say: `사주의 균형을 잡는 데 가장 필요한 기운은 ‘${EL_KO[y]}’입니다. 일상에서는 ${EL_HABIT[y].color} 계열을 가까이 두기, ${EL_HABIT[y].habit}가 도움이 됩니다. 참고용으로 가볍게 써 보세요.`, cta: 'next' , who: WHO.need, pose: 'crystal' },
     { visual: '', say: `여기까지가 내 사주의 타고난 구조예요. 사주를 지금의 상황과 연결하면 더 구체적인 풀이를 볼 수 있어요. 요즘 마음에 걸리는 일을 알려주면 그 고민에 맞춰 이어서 풀어드려요.`, cta: 'next' , who: WHO.me, pose: 'read' },
     { visual: concernBox, say: '요즘 마음에 걸리는 일을 편하게 적어 주세요. 건너뛰어도 괜찮아요.', cta: 'concern' , who: WHO.me, pose: 'curious' },
-    { visual: toc, say: concern ? `적어 주신 고민은 상담 풀이에서 이어서 답해 드릴 수 있습니다. 구조 전체는 아래 ${REPORT_STEPS.length}가지 순서로 더 깊이 풀어 드립니다.` : `구조 전체는 아래 ${REPORT_STEPS.length}가지 순서로 더 깊이 풀어 드립니다.`, cta: 'final' , who: WHO.me, pose: 'happy' },
+    { visual: toc, say: concern ? `적어 주신 고민은 상담 풀이에서 이어서 답해 드릴 수 있습니다. 구조 전체는 아래 ${REPORT_STEPS.length}가지 순서로 더 깊이 풀어 드립니다.` : `구조 전체는 아래 ${REPORT_STEPS.length}가지 순서로 더 깊이 풀어 드립니다.`, cta: 'final' , who: WHO.me, pose: 'joy' },
   ]
 }
 
