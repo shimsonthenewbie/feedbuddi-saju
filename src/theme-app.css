@@ -282,3 +282,5 @@ input:focus,select:focus,textarea:focus{border-color:var(--appink);outline:0}
 .sc .scbr{line-height:1.1}.sc .scbr span,.sc .scbr em{line-height:1.1}
 .sc .scbr span{font-size:11.5px!important;white-space:nowrap;width:11cqw}.sc .scbr em{font-size:11px;width:9cqw}
 .sc .scbars{gap:.9cqw}
+
+.scsay::before{display:none}
