@@ -1323,8 +1323,9 @@ function detailHtml(): string {
   const free = /무료/.test(sv.price)
   const cur = loadProfile()
   const card = cur ? `<div class="pcard"><div class="pch"><b>${esc(selectedName())}</b>${guestProfile ? '' : '<i>본인</i>'}<button type="button" class="sbtn" id="selchg2">변경</button></div><p class="pcb">${esc(birthLine(cur))}</p>${miniChart(cur)}</div>` : ''
-  const isLove = (detailGo === 'match' || detailGo === 'pick')
-  const loveTop = isLove ? `<div class="lovetop"><img src="/char/love-couple.jpg" alt="" onerror="this.remove()"></div><blockquote class="lovequote">${esc(sv.desc)}</blockquote><h2 class="lovename">${esc(sv.name)}</h2><p class="lovechips">${sv.tag ? `<i class="ftag">${sv.tag}</i>` : ''}<span class="dpr ${free ? 'free' : ''}">${esc(sv.price)}</span></p>` : ''
+  const BIGIMG: Record<string, string> = { match: 'love-couple.jpg', pick: 'love-couple.jpg', friend: 'big-friend.jpg', pet: 'big-pet.jpg' }
+  const isLove = !!BIGIMG[detailGo]
+  const loveTop = isLove ? `<div class="lovetop"><img src="/char/${BIGIMG[detailGo]}" alt="" onerror="this.remove()"></div><blockquote class="lovequote">${esc(sv.desc)}</blockquote><h2 class="lovename">${esc(sv.name)}</h2><p class="lovechips">${sv.tag ? `<i class="ftag">${sv.tag}</i>` : ''}<span class="dpr ${free ? 'free' : ''}">${esc(sv.price)}</span></p>` : ''
   return `<section class="card det ${isLove ? 'lovedet' : ''}">${loveTop}${card}
     <div class="dhero"><span class="fth big" aria-hidden="true">${sv.hj}${chImg('menu-' + sv.go)}</span><h2>${esc(sv.name)}${sv.tag ? `<i class="ftag">${sv.tag}</i>` : ''}</h2><p class="dsub">${esc(sv.desc)}</p>
       <p class="dpr ${free ? 'free' : ''}">${esc(sv.price)}</p></div>
