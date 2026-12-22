@@ -7,7 +7,7 @@ import './theme-clean.css'
 import './theme-app.css'
 import { calculateSaju } from './engine/saju'
 import { SEOUL, filterCities, formatCityName, type City } from './engine/cities'
-import { BRANCH_ELEMENT, STEM_INFO } from './engine/constants'
+import { BRANCH_ELEMENT, STEM_INFO, EARTH } from './engine/constants'
 import { Lunar } from 'lunar-javascript'
 import { DM } from './myeongri/plain'
 import type { SajuResult } from './engine/types'
@@ -2452,12 +2452,37 @@ function matchHtml(people: Person[]): string {
     <p class="note">${esc(t().shPriv)}</p><p class="ok" id="shok" role="status"></p></article>`
 }
 
+const ZOO = ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'sheep', 'monkey', 'rooster', 'dog', 'pig']
+const ZOO_KO = ['쥐', '소', '호랑이', '토끼', '용', '뱀', '말', '양', '원숭이', '닭', '개', '돼지']
+function soloTopHtml(p: Person): string {
+  const r: SajuResult = p.result
+  const a = analyze(r)
+  const dm = r.pillars[1].pillar.stem
+  const dmEl = stemEl(dm)
+  const bi = EARTH.indexOf(String(r.pillars[1].pillar.branch))
+  const z = bi >= 0 ? ZOO[bi] : ''
+  const need = EL_NAME_KO[a.yongsin.primary as El]
+  const recs: [string, string, string][] = [
+    ['today', '이 사주로 오늘의 운세 보기', `오늘 들어오는 기운과 ${need} 기운이 만나는 시간대를 확인해요`],
+    ['newyear', '2027 신년운세 보기', '올해 월별 흐름과 큰 결정을 내리기 좋은 달'],
+    ['pick', '연애·인연 흐름 보기', '끌리는 사람의 유형과 인연이 들어오는 시기'],
+    ['wealth', '재물·직업 풀이 보기', '맞는 일의 방향과 돈이 붙는 때'],
+  ]
+  return `<article class="card solotop">
+    <div class="sthead">${z ? `<img class="stzoo" src="/char/zodiac-${z}.png" alt="" onerror="this.remove()">` : ''}<div><small>${esc(p.label)}님의 사주</small><b>${STEM_KO[dm] ?? ''}${dmEl ? EL_HAN_KO[dmEl] : ''} · ${esc(DM[dm] ?? '')}</b>${z ? `<span>일주 동물 · ${ZOO_KO[bi]}</span>` : ''}</div></div>
+    <p class="stline">내게 필요한 기운은 <b>${need}</b>예요. 아래 풀이를 읽고, 이 사주로 바로 이어서 볼 수 있는 풀이를 골라 보세요.</p>
+    <div class="strecs">${recs.map(([g, t2, d]) => `<button type="button" class="strec" data-detail="${g}"><span class="strp">${chImg('menu-' + g)}</span><span class="strt"><b>${esc(t2)}</b><small>${esc(d)}</small></span><i>›</i></button>`).join('')}</div>
+  </article>`
+}
 function showResult(people: Person[], lead = '') {
   if (!AS) { void loadAstro().then(() => showResult(people, lead)); return }
   const x = t()
   const out = document.getElementById('out')!
   const render2 = () => buildPrompt(mode === 'match' ? 'match' : 'solo', readLang, people)
-  out.innerHTML = `${lead}${lead ? `<details class="charts"><summary>${esc(matchPool(lang).ui.charts)}</summary>${people.map(chartHtml).join('')}</details>` : people.map(chartHtml).join('')}
+  const soloTop = lang === 'ko' && mode === 'solo' && people.length === 1 ? soloTopHtml(people[0]) : ''
+  const soloRows = lang === 'ko' && mode === 'solo' && people.length === 1 ? rowHtml('이 사주로 이어서 보기', ['today', 'newyear', 'tojeong', 'tarot', 'match', 'face']) : ''
+  out.innerHTML = `${soloTop}${lead}${lead ? `<details class="charts"><summary>${esc(matchPool(lang).ui.charts)}</summary>${people.map(chartHtml).join('')}</details>` : people.map(chartHtml).join('')}
+  ${soloRows}
   ${lang === 'ko' ? '' : `<article class="card ai">
     <h2>${x.aiTitle}</h2>
     <p>${x.aiDesc}</p>
@@ -2486,6 +2511,8 @@ function showResult(people: Person[], lead = '') {
   }
   const cpBtn = document.getElementById('copy'); if (cpBtn) cpBtn.onclick = copy
   out.querySelectorAll<HTMLAnchorElement>('.ais a').forEach((a) => a.addEventListener('click', copy))
+  out.querySelectorAll<HTMLElement>('[data-detail]').forEach((b) => (b.onclick = () => openDetail(b.dataset.detail as Mode)))
+  out.querySelectorAll<HTMLElement>('.nrall[data-mode]').forEach((b) => (b.onclick = () => { mode = 'menu'; window.scrollTo(0, 0); render() }))
   bindShare()
   bindMbtiPair(people)
   out.scrollIntoView({ behavior: 'smooth', block: 'start' })
