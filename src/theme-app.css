@@ -196,3 +196,22 @@ input:focus,select:focus,textarea:focus{border-color:var(--appink);outline:0}
 @keyframes zxb{50%{transform:translateY(-6px)}}
 .h3today .h3char{object-fit:contain}
 @media (prefers-reduced-motion:reduce){.t2lz img{animation:none}}
+
+/* 사주 이야기: 만화 컷 */
+.stpanel{display:flex;flex-direction:column;flex:1;min-height:0;animation:stin .45s cubic-bezier(.2,.9,.3,1) both}
+@keyframes stin{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+.stvis{background:#fff;margin:0 14px 10px;border:2px solid #222;border-radius:16px;box-shadow:0 3px 0 #222}
+.stsay{position:relative;align-items:flex-end;background:transparent!important;border:0!important;box-shadow:none!important;padding:0 14px!important;margin:0!important;gap:6px}
+.stsay .stav{width:104px!important;height:104px!important;border-radius:0!important;background:none!important;flex:none}
+.stsay .stav img.stzx{position:static;width:100%;height:100%;object-fit:contain;background:none;animation:zxb 1.8s ease-in-out infinite}
+.stsay p{position:relative;background:#fff;border:2px solid #222;border-radius:18px;padding:12px 14px;font-size:15px;line-height:1.6;margin-bottom:14px;flex:1}
+.stsay p::before{content:"";position:absolute;left:-9px;bottom:22px;width:14px;height:14px;background:#fff;border-left:2px solid #222;border-bottom:2px solid #222;transform:rotate(45deg)}
+.stcast{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;margin-top:10px}
+.stca{width:52px;height:52px;object-fit:contain;animation:stpop .5s both;animation-delay:calc(var(--k)*70ms)}
+@keyframes stpop{from{opacity:0;transform:scale(.4) translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.stpanel,.stca,.stsay .stav img.stzx{animation:none}}
+.stvis{flex-direction:column}
+.stcover{width:100%}
+.stcover h2{white-space:nowrap}
+.h3sc{flex-wrap:wrap}
+.h3q{display:block;width:100%;font-size:12px;font-weight:600;color:#6b6b66;margin-bottom:2px}

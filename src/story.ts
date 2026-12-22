@@ -2,6 +2,9 @@
  *  참고한 흐름: 표지 → 인사 → 여덟 글자 → 오행 → 강약 → 필요한 기운 → 고민 입력 → 더 깊은 풀이 안내. */
 import type { SajuResult, Element } from './engine/types'
 import type { Analysis } from './myeongri'
+import { zxImg, animalOfYear, ZX_ANIMALS, type ZxExpr } from './zx'
+
+const EL_ANIMALS: Record<Element, string[]> = { tree: ['tiger', 'rabbit'], fire: ['horse', 'snake'], earth: ['ox', 'dragon', 'sheep', 'dog'], metal: ['monkey', 'rooster'], water: ['rat', 'pig'] }
 
 export interface StoryInput {
   name: string
@@ -42,7 +45,7 @@ const CONCERN_KEY = 'yy3_concern'
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
 
-interface Slide { visual: string; say: string; cta?: 'next' | 'concern' | 'final' }
+interface Slide { visual: string; say: string; cta?: 'next' | 'concern' | 'final'; who: string; pose: ZxExpr }
 
 function buildSlides(inp: StoryInput, concern: string): Slide[] {
   const { name, r, a } = inp
@@ -78,21 +81,23 @@ function buildSlides(inp: StoryInput, concern: string): Slide[] {
   const need = `<div class="stn"><div class="stnb" style="--c:${EL_COLOR[y]}"><small>가장 필요한 기운</small><b>${EL_KO[y]}</b><i>${EL_HAN[y]}</i></div><div class="stnb" style="--c:${EL_COLOR[hs]}"><small>곁에서 돕는 기운</small><b>${EL_KO[hs]}</b><i>${EL_HAN[hs]}</i></div></div>`
 
   const dayEl = a.dayElement
+  const mine = ZX_ANIMALS[Math.max(0, ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'].indexOf(r.pillars[3].pillar.branch))] ?? animalOfYear(r.input.year)
+  const WHO = { me: mine, day: EL_ANIMALS[dayEl][0], need: EL_ANIMALS[y][0], str: mine }
   const n = esc(name)
   const concernBox = `<div class="stin"><textarea id="stcon" maxlength="400" rows="5" placeholder="예: 이직 준비와 지금 직장 유지 중 무엇을 먼저 할지">${esc(concern)}</textarea><div class="stcnt"><span>본인의 사주를 기준으로만 풀이해요.</span><em id="stcn">${concern.length}/400</em></div></div>`
   const toc = `<ol class="stt">${REPORT_STEPS.map((t) => `<li>${t}</li>`).join('')}</ol>`
 
   return [
-    { visual: `<div class="stcover"><p>${n}님의</p><h2>사주 이야기</h2><span>내 사주를 한 장씩 쉽게 풀어드려요</span></div>`, say: '', cta: 'next' },
-    { visual: '', say: `${n}님, 반갑습니다. 지금부터 ${n}님의 사주를 한 장씩 보여 드립니다. 어려운 말은 쉬운 말로 바꿔서 말씀드릴게요.`, cta: 'next' },
-    { visual: pillars, say: `여덟 글자 가운데 ‘일’ 칸이 ${n}님 자신입니다. 나머지는 가족·환경·사회에서 오는 기운으로 봅니다.${unk ? ' 태어난 시간을 알 수 없어 ‘시’ 칸은 비워 뒀어요.' : ''}`, cta: 'next' },
-    { visual: `<div class="stme" style="--c:${EL_COLOR[dayEl]}"><b>${EL_KO[dayEl]}</b><i>${EL_HAN[dayEl]}</i></div>`, say: `${n}님 자신을 뜻하는 글자는 ‘${EL_KO[dayEl]}’의 기운입니다. ${EL_TRAIT[dayEl]}이 바탕이 됩니다.`, cta: 'next' },
-    { visual: bars, say: `${balanceSay} 같은 글자라도 태어난 계절에 따라 힘이 달라서, 이 비율은 계절까지 반영해 계산한 값입니다.`, cta: 'next' },
-    { visual: gauge, say: `${n}님의 에너지는 ‘${lv}’ 쪽입니다. ${STRENGTH_TEXT[lv] ?? ''}`, cta: 'next' },
-    { visual: need, say: `사주의 균형을 잡는 데 가장 필요한 기운은 ‘${EL_KO[y]}’입니다. 일상에서는 ${EL_HABIT[y].color} 계열을 가까이 두기, ${EL_HABIT[y].habit}가 도움이 됩니다. 참고용으로 가볍게 써 보세요.`, cta: 'next' },
-    { visual: '', say: `여기까지가 내 사주의 타고난 구조예요. 사주를 지금의 상황과 연결하면 더 구체적인 풀이를 볼 수 있어요. 요즘 마음에 걸리는 일을 알려주면 그 고민에 맞춰 이어서 풀어드려요.`, cta: 'next' },
-    { visual: concernBox, say: '요즘 마음에 걸리는 일을 편하게 적어 주세요. 건너뛰어도 괜찮아요.', cta: 'concern' },
-    { visual: toc, say: concern ? `적어 주신 고민은 상담 풀이에서 이어서 답해 드릴 수 있습니다. 구조 전체는 아래 ${REPORT_STEPS.length}가지 순서로 더 깊이 풀어 드립니다.` : `구조 전체는 아래 ${REPORT_STEPS.length}가지 순서로 더 깊이 풀어 드립니다.`, cta: 'final' },
+    { visual: `<div class="stcover"><p>${n}님의</p><h2>사주 이야기</h2><span>내 사주를 한 장씩 쉽게 풀어드려요</span></div>`, say: '', cta: 'next' , who: WHO.me, pose: 'excited' },
+    { visual: '', say: `${n}님, 반갑습니다. 지금부터 ${n}님의 사주를 한 장씩 보여 드립니다. 어려운 말은 쉬운 말로 바꿔서 말씀드릴게요.`, cta: 'next' , who: WHO.me, pose: 'happy' },
+    { visual: pillars, say: `여덟 글자 가운데 ‘일’ 칸이 ${n}님 자신입니다. 나머지는 가족·환경·사회에서 오는 기운으로 봅니다.${unk ? ' 태어난 시간을 알 수 없어 ‘시’ 칸은 비워 뒀어요.' : ''}`, cta: 'next' , who: WHO.me, pose: 'curious' },
+    { visual: `<div class="stme" style="--c:${EL_COLOR[dayEl]}"><b>${EL_KO[dayEl]}</b><i>${EL_HAN[dayEl]}</i></div>`, say: `${n}님 자신을 뜻하는 글자는 ‘${EL_KO[dayEl]}’의 기운입니다. ${EL_TRAIT[dayEl]}이 바탕이 됩니다.`, cta: 'next' , who: WHO.day, pose: 'base' },
+    { visual: bars, say: `${balanceSay} 같은 글자라도 태어난 계절에 따라 힘이 달라서, 이 비율은 계절까지 반영해 계산한 값입니다.`, cta: 'next' , who: WHO.me, pose: 'stars' },
+    { visual: gauge, say: `${n}님의 에너지는 ‘${lv}’ 쪽입니다. ${STRENGTH_TEXT[lv] ?? ''}`, cta: 'next' , who: WHO.str, pose: 'think' },
+    { visual: need, say: `사주의 균형을 잡는 데 가장 필요한 기운은 ‘${EL_KO[y]}’입니다. 일상에서는 ${EL_HABIT[y].color} 계열을 가까이 두기, ${EL_HABIT[y].habit}가 도움이 됩니다. 참고용으로 가볍게 써 보세요.`, cta: 'next' , who: WHO.need, pose: 'crystal' },
+    { visual: '', say: `여기까지가 내 사주의 타고난 구조예요. 사주를 지금의 상황과 연결하면 더 구체적인 풀이를 볼 수 있어요. 요즘 마음에 걸리는 일을 알려주면 그 고민에 맞춰 이어서 풀어드려요.`, cta: 'next' , who: WHO.me, pose: 'read' },
+    { visual: concernBox, say: '요즘 마음에 걸리는 일을 편하게 적어 주세요. 건너뛰어도 괜찮아요.', cta: 'concern' , who: WHO.me, pose: 'curious' },
+    { visual: toc, say: concern ? `적어 주신 고민은 상담 풀이에서 이어서 답해 드릴 수 있습니다. 구조 전체는 아래 ${REPORT_STEPS.length}가지 순서로 더 깊이 풀어 드립니다.` : `구조 전체는 아래 ${REPORT_STEPS.length}가지 순서로 더 깊이 풀어 드립니다.`, cta: 'final' , who: WHO.me, pose: 'happy' },
   ]
 }
 
@@ -118,8 +123,8 @@ export function openStory(inp: StoryInput) {
       ? `<div class="stfin"><button type="button" class="stgo" id="stdet">종합 사주 리포트 보기</button>${concern ? '<button type="button" class="stgo ghost" id="stask">내 고민 풀이 보기</button>' : ''}<button type="button" class="stlink" id="stend">닫기</button></div>`
       : `<button type="button" class="stgo" id="stnext">${s.cta === 'concern' ? '다음' : '다음'}</button>`
     wrap.innerHTML = `<div class="stbar"><button type="button" class="stx" id="stclose" aria-label="닫기">×</button><div class="stprog" aria-hidden="true"><s style="width:${Math.round(((i + 1) / slides.length) * 100)}%"></s></div><span class="stn2">${i + 1}/${slides.length}</span></div>
-    <div class="stvis">${s.visual}${i === 0 ? '<img class="stbig" src="/char/guide.png" alt="" onerror="this.remove()">' : ''}</div>
-    ${s.say ? `<div class="stsay"><span class="stav" aria-hidden="true">용<img src="/char/guide.png" alt="" onerror="this.remove()"></span><p>${esc(s.say)}</p></div>` : '<div class="stsay empty"></div>'}
+    <div class="stpanel" key="${i}"><div class="stvis">${s.visual}${i === 0 ? `<div class="stcast">${ZX_ANIMALS.map((an, k2) => zxImg(an, 'base', 'stca', false).replace('<img ', `<img style="--k:${k2}" `)).join('')}</div>` : ''}</div>
+    ${s.say ? `<div class="stsay"><span class="stav" aria-hidden="true">${zxImg(s.who, s.pose, 'stzx')}</span><p>${esc(s.say)}</p></div>` : `<div class="stsay"><span class="stav" aria-hidden="true">${zxImg(s.who, s.pose, 'stzx')}</span></div>`}</div>
     <div class="stbtn">${i > 0 && !last ? '<button type="button" class="stgo ghost" id="stprev">이전</button>' : ''}${nextBtn}</div>`
     wrap.querySelector('#stclose')?.addEventListener('click', close)
     wrap.querySelector('#stprev')?.addEventListener('click', () => { i = Math.max(0, i - 1); draw() })

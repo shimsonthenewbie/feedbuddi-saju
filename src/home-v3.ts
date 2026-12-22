@@ -125,7 +125,7 @@ export function homeV3Html(d: HomeData, part: 'all' | 'today' | 'rest' = 'all'):
   const secs: string[] = [
     `<section class="h3 h3today ${b}" aria-label="오늘의 카드">
     <p class="h3date">${esc(d.dateLabel)} · ${esc(d.name)}의 하루</p>
-    <div class="h3top"><div class="h3sc"><b>${d.score}</b><span>점</span></div>${d.zodiac && zodKey(d.zodiac.name) ? `${zxImg(zodKey(d.zodiac.name), exprByScore(d.score), 'h3char')}` : ''}</div>
+    <div class="h3top"><div class="h3sc"><small class="h3q">오늘 나의 운세 점수는?</small><b>${d.score}</b><span>점</span></div>${d.zodiac && zodKey(d.zodiac.name) ? `${zxImg(zodKey(d.zodiac.name), exprByScore(d.score), 'h3char')}` : ''}</div>
     <p class="h3lab">${esc(d.label)}</p>
     <h2 class="h3hl">${esc(d.headline)}</h2>
     ${lead ? `<p class="h3lead">${esc(lead)} · ${esc(pick!.todo)}</p>` : ''}
