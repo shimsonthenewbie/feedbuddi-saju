@@ -48,6 +48,8 @@ import { legalDoc, type LegalDoc } from './legal'
 import { composeExam, examText, EXAM_DATE } from './i18n/exam'
 import { tojeongOf } from './myeongri/tojeong'
 import { readDreamEn, FEELS_EN } from './i18n/dreamfree-en'
+import { friendChapters, betrayChapters } from './friend-chapters'
+import { petChapters, PETS } from './pet-chapters'
 import { TOPICS, topicChapters, isTopic, type TopicKey } from './topic-chapters'
 import { CAT_EN, ZODIAC_EN, GRADE_EN, reasonEn, noteEn, lunarEn } from './i18n/taegil-en'
 import { mbtiOf, myTypeRead, pairRead, TYPE_LIST, TYPES } from './myeongri/mbti'
@@ -74,7 +76,7 @@ import { composePick } from './i18n/pick'
 import { makeInviteUrl, readInvite, makeCard, makeFaceCard, type Invite } from './share'
 import { matchReading, matchPool } from './i18n/match'
 
-type Mode = 'home' | 'wealth' | 'koname' | 'dream' | 'tarot' | 'astro' | 'name' | 'gusung' | 'mbti' | 'tojeong' | 'iching' | 'taegil' | 'exam' | 'legal' | 'pick' | 'report' | 'year' | 'newyear' | 'face' | 'hand' | 'invite' | 'star' | 'free' | 'today' | 'ask' | 'solo' | 'match' | 'shop' | 'detail' | 'menu' | 'past' | 'pregday' | TopicKey
+type Mode = 'home' | 'wealth' | 'koname' | 'dream' | 'tarot' | 'astro' | 'name' | 'gusung' | 'mbti' | 'tojeong' | 'iching' | 'taegil' | 'exam' | 'legal' | 'pick' | 'report' | 'year' | 'newyear' | 'face' | 'hand' | 'invite' | 'star' | 'free' | 'today' | 'ask' | 'solo' | 'match' | 'shop' | 'detail' | 'menu' | 'past' | 'pregday' | 'friend' | 'betray' | 'pet' | TopicKey
 const EL = ['tree', 'fire', 'earth', 'metal', 'water'] as const
 type El = (typeof EL)[number]
 const EL_CLASS: Record<El, string> = { tree: 'wood', fire: 'fire', earth: 'earth', metal: 'metal', water: 'water' }
@@ -1160,6 +1162,26 @@ function showTopic(key: TopicKey) {
   <p class="mine">${esc(pr.y + '.' + pr.m + '.' + pr.d)} · ${esc(pr.place)} <button type="button" id="reset" class="linkbtn">${x.change}</button></p>`
   document.getElementById('reset')!.onclick = () => { clearProfile(); render() }
 }
+function showPet() {
+  const pr = loadProfile()!
+  const out = document.getElementById('out')!
+  const r = resultOf(pr)
+  const y0 = new Date().getFullYear()
+  out.innerHTML = `<article class="card yr"><h2>반려동물 찰떡궁합</h2><p class="dbody"><b>우리 집 아이와 나, 얼마나 잘 맞을까요? 아이 정보를 골라 주세요.</b></p>
+  <div class="row"><label class="lbl" for="pk">동물 종류</label><select id="pk">${PETS.map((p) => `<option>${esc(p.k)}</option>`).join('')}</select></div>
+  <div class="row"><label class="lbl" for="pn">이름 (선택)</label><input id="pn" maxlength="10" placeholder="예: 콩이"></div>
+  <div class="row"><label class="lbl" for="py">태어난 해 (선택, 알면 띠 궁합까지)</label><input id="py" inputmode="numeric" maxlength="4" placeholder="${y0 - 3}"></div>
+  <div class="row"><button class="go" type="button" id="pgo">궁합 보기</button></div></article><section id="pout" aria-live="polite"></section>`
+  document.getElementById('pgo')!.onclick = () => {
+    const k = (document.getElementById('pk') as HTMLSelectElement).value
+    const n = (document.getElementById('pn') as HTMLInputElement).value.trim()
+    const yv = Number((document.getElementById('py') as HTMLInputElement).value)
+    const yy = yv >= 1990 && yv <= y0 ? yv : undefined
+    const pe = document.getElementById('pout')!
+    pe.innerHTML = chapHtml(petChapters(r, analyze(r), k, n, yy))
+    pe.scrollIntoView({ behavior: 'smooth' })
+  }
+}
 function showWealth() {
   const x = t()
   const pr = loadProfile()!
@@ -1226,7 +1248,7 @@ function navHtml(): string {
 
 
 type Svc = { go: Mode; hj: string; name: string; desc: string; price: string; cats: string[]; tag?: string; pts?: string[]; who?: string }
-const KO_CATS = ['전체', '운세', '연애·결혼', '가족·아이', '시험·학업', '직업·고민', '내 사주', '타로·재미']
+const KO_CATS = ['전체', '운세', '연애·결혼', '가족·아이', '시험·학업', '친구·관계', '반려동물', '직업·고민', '내 사주', '타로·재미']
 const KO_SVC: Svc[] = [
   { pts: ['매일 보는 애정·재물·직장·건강 점수', '아침·점심·저녁의 좋은 시기와 쉬어 갈 때', '내 사주와 오늘의 합·충 관계 풀이'], who: '매일 아침 하루 계획을 세울 때', go: 'today', hj: '運', name: '오늘의 운세', desc: '애정·재물·직장·건강 점수와 시간대별 흐름', price: '무료', cats: ['오늘·미래'], tag: 'HOT' },
   { pts: ['사주 여덟 글자와 오행 분포 한눈에 보기', '타고난 성향과 강점·약점 풀이', '어려운 사주 용어를 쉽게 설명'], who: '내 사주를 처음 보는 분께 추천', go: 'solo', hj: '命', name: '내 사주 (무료 풀이)', desc: '사주 여덟 글자와 타고난 성향 풀이', price: '무료', cats: ['나를 알아보기'] },
@@ -1265,6 +1287,14 @@ const KO_SVC: Svc[] = [
     KO_SVC.push({ go: tp.go as Mode, hj: tp.hj, name: tp.name, desc: tp.desc, price: '베타 무료', cats: tp.cats, tag: tp.tag, pts: tp.pts, who: tp.who })
     TOC[tp.go] = { hook: tp.hook, gives: tp.gives, chapters: tp.gives.map((g, i) => [g, tp.pts[i] ? [tp.pts[i]] : []] as [string, string[]]) }
   }
+  KO_SVC.push(
+    { go: 'friend' as Mode, hj: '友', name: '친구 찰떡궁합', desc: '내 친구와 나, 얼마나 잘 맞을까', price: '베타 무료', cats: ['친구·관계'], tag: 'NEW', pts: ['친구 궁합 점수', '같이 있으면 좋은 점과 부딪히는 순간', '오래 가는 사이가 되는 법'], who: '친구와 얼마나 잘 맞는지 궁금한 분' },
+    { go: 'betray' as Mode, hj: '信', name: '배신자 사주', desc: '이 사람, 믿어도 될까? 틀어지기 쉬운 지점', price: '베타 무료', cats: ['친구·관계'], tag: 'NEW', pts: ['믿음 점검 한눈에 보기', '돈·약속에서 틀어지기 쉬운 지점', '믿을 수 있는 신호와 지키는 법'], who: '친구·동료와 선을 어디까지 둘지 고민인 분' },
+    { go: 'pet' as Mode, hj: '寵', name: '반려동물 찰떡궁합', desc: '우리 집 아이와 나의 궁합 점수', price: '베타 무료', cats: ['반려동물'], tag: 'NEW', pts: ['나와 반려동물의 궁합 점수', '내 사주에 맞는 동물', '서로에게 힘이 되는 점'], who: '반려동물과 잘 맞는지 궁금한 분' },
+  )
+  TOC['friend'] = { hook: '친구와 나의 사주를 나란히 놓고 얼마나 찰떡인지 봐요.', gives: ['궁합 점수', '좋은 점', '부딪히는 순간', '오래 가는 법'], chapters: [['궁합 점수', []], ['좋은 점', []], ['부딪히는 순간', []], ['오래 가는 법', []]] }
+  TOC['betray'] = { hook: '믿어도 될까 싶은 사람과 틀어지기 쉬운 지점을 재미로 점검해 봐요.', gives: ['믿음 점검', '틀어지는 지점', '믿을 수 있는 신호', '지키는 방법'], chapters: [['믿음 점검', []], ['틀어지는 지점', []], ['믿을 수 있는 신호', []], ['지키는 방법', []]] }
+  TOC['pet'] = { hook: '반려동물과 나의 궁합 점수와, 내 사주에 맞는 동물을 알려 드려요.', gives: ['궁합 점수', '반려동물의 기질', '서로에게 힘이 되는 점', '어울리는 동물'], chapters: [['궁합 점수', []], ['반려동물의 기질', []], ['서로에게 힘이 되는 점', []], ['어울리는 동물', []]] }
   KO_SVC.push({ go: 'pregday', hj: '祈', name: '임신 길일', desc: '아이를 기다리며 마음을 모으는 좋은 날', price: '무료', cats: ['가족·아이'], tag: 'NEW', pts: ['옛 책력으로 고른 좋은 날', '내 띠와 맞는 날 먼저 보기', '병원 일정이나 배란일과는 별개인 전통 참고'], who: '아이를 기다리며 좋은 날을 챙기고 싶은 분' })
   TOC['pregday'] = { hook: '아이를 기다리는 마음을 모으고 싶은 날, 옛 책력이 말하는 좋은 날을 골라 드려요. 의학적 시기와는 별개예요.', gives: ['좋은 날 후보', '피할 날', '내 띠와의 궁합'], chapters: [['좋은 날 후보', []], ['피하면 좋은 날', []], ['내 띠와 맞는 날', []]] }
   const order = KO_CATS.slice(1)
@@ -1307,7 +1337,8 @@ function detailHtml(): string {
   <div class="dfix">${cur ? '<button type="button" class="linkbtn dalt" id="dother">다른 사람 사주로 보기</button>' : ''}<button type="button" class="go" id="dgo">${cur ? (selectedName() === '나' ? `내 사주 ${free ? '무료로 ' : ''}보기` : `${esc(selectedName())}님 ${free ? '무료로 ' : ''}보기`) : (free ? '지금 무료로 보기' : '지금 보러 가기')}</button></div>`
 }
 let taegilPreset: CatKey | null = null
-function startService(g: Mode) { if (g === 'pregday') { taegilPreset = 'preg'; g = 'taegil' } mode = g; window.scrollTo(0, 0); render() }
+let matchKind: 'love' | 'friend' | 'betray' = 'love'
+function startService(g: Mode) { matchKind = g === 'friend' ? 'friend' : g === 'betray' ? 'betray' : 'love'; if (g === 'friend' || g === 'betray') g = 'match'; if (g === 'pregday') { taegilPreset = 'preg'; g = 'taegil' } mode = g; window.scrollTo(0, 0); render() }
 function bindDetail() {
   document.getElementById('dother')?.addEventListener('click', () => { openSelectSheet() })
   const go = document.getElementById('dgo')
@@ -2121,14 +2152,14 @@ function render() {
     <button class="langbtn" id="lang" type="button">${lang === 'ko' ? 'EN' : '한국어'}</button>
   </header>
   ${selBarHtml()}
-  ${mode === 'home' ? homeHtml() : mode === 'menu' ? menuHtml() : mode === 'detail' ? detailHtml() : koOnly() ? koOnlyHtml() : mode === 'face' ? faceHtml() : mode === 'hand' ? handHtml() : mode === 'legal' ? legalHtml() : mode === 'star' ? starHtml() : mode === 'free' ? '<section id="out"></section>' : mode === 'taegil' ? taegilHtml() : mode === 'name' ? nameHtml() : mode === 'tarot' ? tarotHtml() : mode === 'dream' ? dreamHtml() : mode === 'koname' ? konameHtml() : mode === 'shop' ? shopHtml() : mode === 'solo' && loadProfile() ? '<section id="out"></section>' : mode === 'match' && loadProfile() && !guestAsk ? matchSavedHtml() : (mode === 'today' || mode === 'ask' || mode === 'year' || mode === 'report' || mode === 'pick' || mode === 'wealth' || mode === 'exam' || mode === 'tojeong' || mode === 'gusung' || mode === 'mbti' || mode === 'astro' || mode === 'iching' || mode === 'past' || isTopic(mode)) && loadProfile() ? '<section id="out"></section>' : `<form id="form" novalidate>
+  ${mode === 'home' ? homeHtml() : mode === 'menu' ? menuHtml() : mode === 'detail' ? detailHtml() : koOnly() ? koOnlyHtml() : mode === 'face' ? faceHtml() : mode === 'hand' ? handHtml() : mode === 'legal' ? legalHtml() : mode === 'star' ? starHtml() : mode === 'free' ? '<section id="out"></section>' : mode === 'taegil' ? taegilHtml() : mode === 'name' ? nameHtml() : mode === 'tarot' ? tarotHtml() : mode === 'dream' ? dreamHtml() : mode === 'koname' ? konameHtml() : mode === 'shop' ? shopHtml() : mode === 'solo' && loadProfile() ? '<section id="out"></section>' : mode === 'match' && loadProfile() && !guestAsk ? matchSavedHtml() : (mode === 'today' || mode === 'ask' || mode === 'year' || mode === 'report' || mode === 'pick' || mode === 'wealth' || mode === 'exam' || mode === 'tojeong' || mode === 'gusung' || mode === 'mbti' || mode === 'astro' || mode === 'iching' || mode === 'past' || isTopic(mode) || mode === 'pet') && loadProfile() ? '<section id="out"></section>' : `<form id="form" novalidate>
     ${mode === 'invite' && invite ? `<section class="card promo"><img class="pimg" src="${art('dragon-hello')}" alt="" width="84" height="84"><div><h2>${esc(x.invT(invite.n))}</h2><p>${esc(x.invD)}</p></div></section>` : ''}
     ${guestAsk && editFriendId ? `<p class="whobar">저장된 정보를 수정해 주세요. 저장하면 바로 반영돼요. <button type="button" class="linkbtn" id="guestcancel">취소</button></p>` : guestAsk ? `<p class="whobar">${lang === 'ko' ? '친구 정보를 입력해 주세요. 이름을 입력하면 이 기기에 저장돼 다음에도 바로 선택할 수 있어요.' : 'Enter your friend’s birth info. It is saved on this device so you can pick it next time.'} <button type="button" class="linkbtn" id="guestcancel">${lang === 'ko' ? '취소' : 'Cancel'}</button></p>` : ''}
     ${editMine ? `<p class="whobar">내 정보를 수정해 주세요. 저장하면 바로 반영돼요. <button type="button" class="linkbtn" id="editcancel">취소</button></p>` : ''}
     ${mode === 'match' && !guestAsk && !editMine && loadProfile() ? '' : personForm('a', guestAsk ? (lang === 'ko' ? '친구' : 'Friend') : x.me)}
     ${mode === 'match' ? personForm('b', x.fav) : ''}
     <p class="err" id="err" role="alert"></p>
-    <button class="go" type="submit">${mode === 'solo' ? x.go : mode === 'today' || mode === 'ask' || mode === 'year' || mode === 'report' || mode === 'pick' || mode === 'wealth' || mode === 'exam' || mode === 'tojeong' || mode === 'gusung' || mode === 'mbti' || mode === 'astro' || mode === 'iching' || mode === 'past' || isTopic(mode) ? x.todayGo : mode === 'invite' ? x.invGo : x.goMatch}</button>
+    <button class="go" type="submit">${mode === 'solo' ? x.go : mode === 'today' || mode === 'ask' || mode === 'year' || mode === 'report' || mode === 'pick' || mode === 'wealth' || mode === 'exam' || mode === 'tojeong' || mode === 'gusung' || mode === 'mbti' || mode === 'astro' || mode === 'iching' || mode === 'past' || isTopic(mode) || mode === 'pet' ? x.todayGo : mode === 'invite' ? x.invGo : x.goMatch}</button>
   </form>
   <section id="out"></section>`}
   ${mode === 'detail' ? '' : navHtml()}
@@ -2200,6 +2231,7 @@ function bind() {
   if (mode === 'pick' && loadProfile()) showPick()
   if (mode === 'wealth' && loadProfile()) showWealth()
   if (isTopic(mode) && loadProfile()) showTopic(mode)
+  if (mode === 'pet' && loadProfile()) showPet()
   if (mode === 'exam' && loadProfile()) showExam()
   if (mode === 'tojeong' && loadProfile()) showTojeong()
   if (mode === 'mbti' && loadProfile()) showMbti()
@@ -2345,7 +2377,7 @@ function onSubmit(e: Event) {
   if (typeof a === 'string') { err.textContent = a; return }
   people.push(a)
   if (mode === 'solo' && (guestAsk || editMine || !loadProfile())) { saveProfile(a); dayOffset = 0; render(); return }
-  if (mode === 'today' || mode === 'ask' || mode === 'year' || mode === 'report' || mode === 'pick' || mode === 'wealth' || mode === 'exam' || mode === 'tojeong' || mode === 'gusung' || mode === 'mbti' || mode === 'astro' || mode === 'iching' || mode === 'past' || isTopic(mode)) {
+  if (mode === 'today' || mode === 'ask' || mode === 'year' || mode === 'report' || mode === 'pick' || mode === 'wealth' || mode === 'exam' || mode === 'tojeong' || mode === 'gusung' || mode === 'mbti' || mode === 'astro' || mode === 'iching' || mode === 'past' || isTopic(mode) || mode === 'pet') {
     saveProfile(a)
     dayOffset = 0
     render()
@@ -2474,9 +2506,9 @@ function matchHtml(people: Person[]): string {
     <div class="axes">${m.axes.slice(1).map((a) => `<div class="ax"><span>${esc(a.label)}</span><i class="tr"><b style="width:${a.value}%"></b></i><em>${a.value}</em></div>`).join('')}</div>
     <ul class="chips2">${m.chips.map((c) => `<li><small>${esc(c.k)}</small>${esc(c.v)}</li>`).join('')}</ul>
   </article>
-  ${lang === 'ko' ? pairStoryHtml(pairStory(analyze(A.result).dayStem, analyze(B.result).dayStem), A.label, B.label) : ''}
-  ${lang === 'ko' ? (() => { const aA = analyze(A.result), aB = analyze(B.result); const chs = matchChapters({ calc: matchCalc(A.result, aA, B.result, aB), a: A.label, b: B.label, dayBranchA: A.result.pillars[1].pillar.branch, dayBranchB: B.result.pillars[1].pillar.branch, yearA: A.result.input.year, yearB: B.result.input.year, now: new Date() }); return chapHtml(chs) })() : ''}
-  ${rest.map((c) => `<article class="rcard"><h3>${esc(c.title)}</h3>${c.paras.map((p) => `<p>${esc(p)}</p>`).join('')}${c.list ? `<ul>${c.list.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}</article>`).join('')}
+  ${lang === 'ko' && matchKind === 'love' ? pairStoryHtml(pairStory(analyze(A.result).dayStem, analyze(B.result).dayStem), A.label, B.label) : ''}
+  ${lang === 'ko' ? (() => { const aA = analyze(A.result), aB = analyze(B.result); const mc = matchCalc(A.result, aA, B.result, aB); if (matchKind === 'friend') return chapHtml(friendChapters({ calc: mc, a: A.label, b: B.label })); if (matchKind === 'betray') return chapHtml(betrayChapters({ calc: mc, a: A.label, b: B.label })); const chs = matchChapters({ calc: mc, a: A.label, b: B.label, dayBranchA: A.result.pillars[1].pillar.branch, dayBranchB: B.result.pillars[1].pillar.branch, yearA: A.result.input.year, yearB: B.result.input.year, now: new Date() }); return chapHtml(chs) })() : ''}
+  ${matchKind !== 'love' ? '' : rest.map((c) => `<article class="rcard"><h3>${esc(c.title)}</h3>${c.paras.map((p) => `<p>${esc(p)}</p>`).join('')}${c.list ? `<ul>${c.list.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}</article>`).join('')}
   ${lang === 'ko' ? `<article class="card" id="mbtipair"><h3>MBTI 궁합도 함께 보기 (재미)</h3><p class="meta">두 사람의 MBTI를 선택하면 서로의 사주와 상대 유형이 어떻게 어울리는지 알려줘요.</p>
     <div class="row"><select id="mtA" aria-label="첫 번째 사람의 MBTI">${['<option value="">첫 번째 사람 MBTI</option>', ...TYPE_LIST.map((x) => `<option>${x}</option>`)].join('')}</select>
     <select id="mtB" aria-label="두 번째 사람의 MBTI">${['<option value="">두 번째 사람 MBTI</option>', ...TYPE_LIST.map((x) => `<option>${x}</option>`)].join('')}</select></div>
