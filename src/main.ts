@@ -48,6 +48,7 @@ import { legalDoc, type LegalDoc } from './legal'
 import { composeExam, examText, EXAM_DATE } from './i18n/exam'
 import { tojeongOf } from './myeongri/tojeong'
 import { readDreamEn, FEELS_EN } from './i18n/dreamfree-en'
+import { TOPICS, topicChapters, isTopic, type TopicKey } from './topic-chapters'
 import { CAT_EN, ZODIAC_EN, GRADE_EN, reasonEn, noteEn, lunarEn } from './i18n/taegil-en'
 import { mbtiOf, myTypeRead, pairRead, TYPE_LIST, TYPES } from './myeongri/mbti'
 import { gungtongCard } from './myeongri/gungtong'
@@ -73,7 +74,7 @@ import { composePick } from './i18n/pick'
 import { makeInviteUrl, readInvite, makeCard, makeFaceCard, type Invite } from './share'
 import { matchReading, matchPool } from './i18n/match'
 
-type Mode = 'home' | 'wealth' | 'koname' | 'dream' | 'tarot' | 'astro' | 'name' | 'gusung' | 'mbti' | 'tojeong' | 'iching' | 'taegil' | 'exam' | 'legal' | 'pick' | 'report' | 'year' | 'newyear' | 'face' | 'hand' | 'invite' | 'star' | 'free' | 'today' | 'ask' | 'solo' | 'match' | 'shop' | 'detail' | 'menu' | 'past'
+type Mode = 'home' | 'wealth' | 'koname' | 'dream' | 'tarot' | 'astro' | 'name' | 'gusung' | 'mbti' | 'tojeong' | 'iching' | 'taegil' | 'exam' | 'legal' | 'pick' | 'report' | 'year' | 'newyear' | 'face' | 'hand' | 'invite' | 'star' | 'free' | 'today' | 'ask' | 'solo' | 'match' | 'shop' | 'detail' | 'menu' | 'past' | 'pregday' | TopicKey
 const EL = ['tree', 'fire', 'earth', 'metal', 'water'] as const
 type El = (typeof EL)[number]
 const EL_CLASS: Record<El, string> = { tree: 'wood', fire: 'fire', earth: 'earth', metal: 'metal', water: 'water' }
@@ -127,7 +128,7 @@ const T = {
     newTitle: '새로 나온 운세',
     newItems: [['NEW', '토정비결', '전통 방식으로 보는 올해 총운·12개월', '베타 무료', 'tojeong'], ['NEW', '관상', '사진 한 장으로 얼굴 읽기', '베타 무료', 'face'], ['NEW', '2027 신년운세', '정미년의 월별 운세', '베타 무료', 'newyear'], ['NEW', '두 사람의 궁합', '서로 끌리는 이유와 부딪히는 부분', '베타 무료', 'match']],
     hotTitle: '지금 많이 보는 운세',
-    hotItems: [['시험 날 사주 (수능 D-3)', '베타 무료', 'exam'], ['오늘의 운세', '무료', 'today'], ['무료 사주 풀이', '무료', 'solo'], ['고민 상담 (좋은 시기 찾기)', '베타 무료', 'ask'], ['사주 궁합', '베타 무료', 'match'], ['올해 흐름 (월별)', '베타 무료', 'year'], ['재물·직업 풀이', '베타 무료', 'wealth'], ['종합 풀이 리포트', '준비 중', 'report']],
+    hotItems: [['시험 당일 운세', '베타 무료', 'exam'], ['오늘의 운세', '무료', 'today'], ['무료 사주 풀이', '무료', 'solo'], ['고민 상담 (좋은 시기 찾기)', '베타 무료', 'ask'], ['사주 궁합', '베타 무료', 'match'], ['올해 흐름 (월별)', '베타 무료', 'year'], ['재물·직업 풀이', '베타 무료', 'wealth'], ['종합 풀이 리포트', '준비 중', 'report']],
     pieceTitle: '사주 한 조각',
     pieces: ['오행은 목·화·토·금·수예요. 특정 기운이 많거나 없다고 나쁜 건 아니에요. 그 기운을 어떻게 쓰느냐에 따라 성향이 달라져요.', '일간은 태어난 날의 하늘 글자로, 사주에서 "나"를 뜻해요.', '대운은 약 10년 단위로 바뀌는 큰 흐름이에요.'],
     ask: '상담',
@@ -644,7 +645,7 @@ function taegilHtml(): string {
   return `<section class="card tg"><h2>택일 — 좋은 날 고르기</h2>
     <p class="meta">이사, 결혼, 개업처럼 중요한 일의 날짜를 전통 책력과 내 띠를 바탕으로 골라드려요.</p>
     <label class="lbl" for="tgcat">어떤 일의 날짜를 고를까요?</label>
-    <select id="tgcat">${(Object.keys(CATS) as CatKey[]).map((k) => `<option value="${k}">${esc(CATS[k].name)} — ${esc(CATS[k].hint)}</option>`).join('')}</select>
+    <select id="tgcat">${(Object.keys(CATS) as CatKey[]).map((k) => `<option value="${k}"${taegilPreset === k ? ' selected' : ''}>${esc(CATS[k].name)} — ${esc(CATS[k].hint)}</option>`).join('')}</select>
     <label class="lbl" for="tgper">날짜를 찾을 기간</label>
     <select id="tgper"><option value="30">앞으로 30일</option><option value="90" selected>앞으로 3개월</option><option value="180">앞으로 6개월</option><option value="365">앞으로 1년</option></select>
     <label class="lbl" for="tgzod">내 띠 (충이 되는 날은 제외)</label>
@@ -1146,6 +1147,19 @@ function showExam() {
   document.getElementById('reset')!.onclick = () => { clearProfile(); render() }
 }
 
+const KID_TOPICS = ['kid', 'kidguide', 'gifted', 'univ', 'study']
+function showTopic(key: TopicKey) {
+  const x = t()
+  const pr = loadProfile()!
+  const out = document.getElementById('out')!
+  const r = resultOf(pr)
+  const meta = TOPICS.find((m) => m.go === key)!
+  const who = KID_TOPICS.includes(key) && key !== 'univ' && key !== 'study' ? '<p class="note">아이의 생년월일로 보세요. 메뉴 상세 화면의 “다른 사람 사주로 보기”에서 아이를 고를 수 있어요.</p>' : ''
+  out.innerHTML = `<article class="card yr"><h2>${esc(meta.name)}</h2><p class="dbody"><b>${esc(meta.hook)}</b></p>${who}</article>
+  ${chapHtml(topicChapters(key, r, analyze(r), new Date()))}
+  <p class="mine">${esc(pr.y + '.' + pr.m + '.' + pr.d)} · ${esc(pr.place)} <button type="button" id="reset" class="linkbtn">${x.change}</button></p>`
+  document.getElementById('reset')!.onclick = () => { clearProfile(); render() }
+}
 function showWealth() {
   const x = t()
   const pr = loadProfile()!
@@ -1212,7 +1226,7 @@ function navHtml(): string {
 
 
 type Svc = { go: Mode; hj: string; name: string; desc: string; price: string; cats: string[]; tag?: string; pts?: string[]; who?: string }
-const KO_CATS = ['전체', '오늘·미래', '나를 알아보기', '연애·궁합', '고민·좋은 시기', '재미로 보기']
+const KO_CATS = ['전체', '운세', '연애·결혼', '가족·아이', '시험·학업', '직업·고민', '내 사주', '타로·재미']
 const KO_SVC: Svc[] = [
   { pts: ['매일 보는 애정·재물·직장·건강 점수', '아침·점심·저녁의 좋은 시기와 쉬어 갈 때', '내 사주와 오늘의 합·충 관계 풀이'], who: '매일 아침 하루 계획을 세울 때', go: 'today', hj: '運', name: '오늘의 운세', desc: '애정·재물·직장·건강 점수와 시간대별 흐름', price: '무료', cats: ['오늘·미래'], tag: 'HOT' },
   { pts: ['사주 여덟 글자와 오행 분포 한눈에 보기', '타고난 성향과 강점·약점 풀이', '어려운 사주 용어를 쉽게 설명'], who: '내 사주를 처음 보는 분께 추천', go: 'solo', hj: '命', name: '내 사주 (무료 풀이)', desc: '사주 여덟 글자와 타고난 성향 풀이', price: '무료', cats: ['나를 알아보기'] },
@@ -1238,6 +1252,24 @@ const KO_SVC: Svc[] = [
   { go: 'koname', hj: '韓', name: '내 한국 이름 만들기', desc: '외국인 친구에게도 추천', price: '무료', cats: ['재미로 보기'] },
   { pts: ['이사·결혼·개업·계약에 좋은 날 고르기', '내 사주에 맞는 날 먼저 보기', '피해야 할 날짜 안내'], who: '중요한 일의 날짜를 정해야 하는 분', go: 'taegil', hj: '擇', name: '택일(좋은 날 고르기)', desc: '이사·결혼·개업에 좋은 날', price: '무료', cats: ['고민·좋은 시기'] },
 ]
+{
+  const CAT_MAP: Record<string, string> = { '오늘·미래': '운세', '나를 알아보기': '내 사주', '연애·궁합': '연애·결혼', '고민·좋은 시기': '직업·고민', '재미로 보기': '타로·재미' }
+  const CAT_OVR: Record<string, string[]> = { exam: ['시험·학업'], taegil: ['운세'], gusung: ['운세'], ask: ['직업·고민'], wealth: ['직업·고민'], iching: ['운세', '타로·재미'], mbti: ['연애·결혼', '내 사주'] }
+  const NAME_OVR: Record<string, [string, string?]> = { match: ['궁합 보기', '서로 끌리는 이유와 부딪히는 부분'], exam: ['시험 당일 운세', '시험 날의 컨디션과 마음가짐'], pick: ['잘 맞는 사람 찾기', '나와 잘 맞는 사람의 특징'], taegil: ['좋은 날 고르기', '이사·결혼·개업에 좋은 날'] }
+  KO_SVC.forEach((v) => {
+    v.cats = CAT_OVR[v.go] ?? v.cats.map((c) => CAT_MAP[c] ?? c)
+    const o = NAME_OVR[v.go]; if (o) { v.name = o[0]; if (o[1]) v.desc = o[1] }
+  })
+  for (const tp of TOPICS) {
+    if (tp.go === 'match') continue
+    KO_SVC.push({ go: tp.go as Mode, hj: tp.hj, name: tp.name, desc: tp.desc, price: '베타 무료', cats: tp.cats, tag: tp.tag, pts: tp.pts, who: tp.who })
+    TOC[tp.go] = { hook: tp.hook, gives: tp.gives, chapters: tp.gives.map((g, i) => [g, tp.pts[i] ? [tp.pts[i]] : []] as [string, string[]]) }
+  }
+  KO_SVC.push({ go: 'pregday', hj: '祈', name: '임신 길일', desc: '아이를 기다리며 마음을 모으는 좋은 날', price: '무료', cats: ['가족·아이'], tag: 'NEW', pts: ['옛 책력으로 고른 좋은 날', '내 띠와 맞는 날 먼저 보기', '병원 일정이나 배란일과는 별개인 전통 참고'], who: '아이를 기다리며 좋은 날을 챙기고 싶은 분' })
+  TOC['pregday'] = { hook: '아이를 기다리는 마음을 모으고 싶은 날, 옛 책력이 말하는 좋은 날을 골라 드려요. 의학적 시기와는 별개예요.', gives: ['좋은 날 후보', '피할 날', '내 띠와의 궁합'], chapters: [['좋은 날 후보', []], ['피하면 좋은 날', []], ['내 띠와 맞는 날', []]] }
+  const order = KO_CATS.slice(1)
+  KO_SVC.sort((a, b) => order.indexOf(a.cats[0]) - order.indexOf(b.cats[0]))
+}
 
 import { zxImg, POSE, animalOfYear, ZX_ANIMALS } from './zx'
 const myAnimal = (g: string) => { const p = loadProfile(); return p ? animalOfYear(p.y) : ZX_ANIMALS[[...g].reduce((a, c) => a + c.charCodeAt(0), 0) % 12] }
@@ -1274,7 +1306,8 @@ function detailHtml(): string {
   </section>
   <div class="dfix">${cur ? '<button type="button" class="linkbtn dalt" id="dother">다른 사람 사주로 보기</button>' : ''}<button type="button" class="go" id="dgo">${cur ? (selectedName() === '나' ? `내 사주 ${free ? '무료로 ' : ''}보기` : `${esc(selectedName())}님 ${free ? '무료로 ' : ''}보기`) : (free ? '지금 무료로 보기' : '지금 보러 가기')}</button></div>`
 }
-function startService(g: Mode) { mode = g; window.scrollTo(0, 0); render() }
+let taegilPreset: CatKey | null = null
+function startService(g: Mode) { if (g === 'pregday') { taegilPreset = 'preg'; g = 'taegil' } mode = g; window.scrollTo(0, 0); render() }
 function bindDetail() {
   document.getElementById('dother')?.addEventListener('click', () => { openSelectSheet() })
   const go = document.getElementById('dgo')
@@ -1294,7 +1327,7 @@ function bindDetail() {
 const BANNERS: { go: Mode; hj: string; t: string; s: string; cls: string; k: string; img: string }[] = [
   { go: 'newyear', hj: '歲', t: '2027 정미년 신년운세', s: '한 해의 흐름을 월별로 미리 보기', cls: 'b1', k: '붉은 양의 해', img: 'sheep-stars.png' },
   { go: 'today', hj: '運', t: '오늘의 운세', s: '애정·재물·직장·건강 점수와 시간대별 흐름', cls: 'b2', k: '매일 아침', img: 'rooster-happy.png' },
-  { go: 'match', hj: '緣', t: '두 사람의 궁합', s: '서로 끌리는 이유와 부딪히는 점', cls: 'b3', k: '연애·궁합', img: '' },
+  { go: 'match', hj: '緣', t: '궁합 보기', s: '서로 끌리는 이유와 부딪히는 점', cls: 'b3', k: '연애·궁합', img: '' },
   { go: 'tojeong', hj: '卦', t: '토정비결', s: '전통 방식으로 보는 올해 총운·12개월', cls: 'b4', k: '전통 신수', img: 'tiger-crystal.png' },
 ]
 function bannerHtml(): string {
@@ -1328,8 +1361,8 @@ function bindBanner() {
 let homeCat = '전체'
 function feedHtml(): string {
   const list = KO_SVC.filter((s) => homeCat === '전체' || s.cats.includes(homeCat))
-  if (homeCat === '연애·궁합') {
-    const LV: Record<string, [string, string, string]> = { match: ['love-couple.jpg', '50% 25%', '#끌림 #갈등 #결혼궁합'], pick: ['love-couple.jpg', '15% 25%', '#오늘의선택 #썸 #고백'], mbti: ['love-wide.jpg', '85% 40%', '#연애성향 #나의스타일'] }
+  if (homeCat === '연애·결혼') {
+    const LV: Record<string, [string, string, string]> = { match: ['love-couple.jpg', '50% 25%', '#끌림 #갈등 #결혼궁합'], pick: ['love-couple.jpg', '15% 25%', '#오늘의선택 #썸 #고백'], mbti: ['love-wide.jpg', '85% 40%', '#연애성향 #나의스타일'], some: ['love-couple.jpg', '80% 20%', '#썸 #고백타이밍 #호감신호'], love: ['love-wide.jpg', '20% 40%', '#연애성향 #인연시기'], charm: ['love-wide.jpg', '55% 30%', '#나의매력 #장점어필'], escape: ['love-couple.jpg', '30% 35%', '#솔로탈출 #인연이오는때'], marry: ['love-wide.jpg', '70% 50%', '#결혼시기 #배우자자리'] }
     return list.map((s) => { const v = LV[s.go] || LV.match; return `<li class="lvc"><button type="button" data-detail="${s.go}"><span class="lvi"><img src="/char/${v[0]}" alt="" loading="lazy" style="object-position:${v[1]}"><i class="lvb">${s.tag || (/무료/.test(s.price) ? '무료' : '연애')}</i></span><b>${esc(s.name)}</b><em>${esc(s.desc)}</em><span class="lvt">${v[2]}</span></button></li>` }).join('')
   }
   return list.map((s) => `<li><button type="button" class="fc" data-detail="${s.go}"><span class="fth" aria-hidden="true">${s.hj}${chImg('menu-' + s.go)}</span><span class="fbody"><span class="ft">${esc(s.name)}${s.tag ? `<i class="ftag">${s.tag}</i>` : ''}</span><span class="fd">${esc(s.desc)}</span></span><span class="fpr ${/무료/.test(s.price) ? 'free' : ''}">${esc(s.price)}</span></button></li>`).join('')
@@ -2088,14 +2121,14 @@ function render() {
     <button class="langbtn" id="lang" type="button">${lang === 'ko' ? 'EN' : '한국어'}</button>
   </header>
   ${selBarHtml()}
-  ${mode === 'home' ? homeHtml() : mode === 'menu' ? menuHtml() : mode === 'detail' ? detailHtml() : koOnly() ? koOnlyHtml() : mode === 'face' ? faceHtml() : mode === 'hand' ? handHtml() : mode === 'legal' ? legalHtml() : mode === 'star' ? starHtml() : mode === 'free' ? '<section id="out"></section>' : mode === 'taegil' ? taegilHtml() : mode === 'name' ? nameHtml() : mode === 'tarot' ? tarotHtml() : mode === 'dream' ? dreamHtml() : mode === 'koname' ? konameHtml() : mode === 'shop' ? shopHtml() : mode === 'solo' && loadProfile() ? '<section id="out"></section>' : mode === 'match' && loadProfile() && !guestAsk ? matchSavedHtml() : (mode === 'today' || mode === 'ask' || mode === 'year' || mode === 'report' || mode === 'pick' || mode === 'wealth' || mode === 'exam' || mode === 'tojeong' || mode === 'gusung' || mode === 'mbti' || mode === 'astro' || mode === 'iching' || mode === 'past') && loadProfile() ? '<section id="out"></section>' : `<form id="form" novalidate>
+  ${mode === 'home' ? homeHtml() : mode === 'menu' ? menuHtml() : mode === 'detail' ? detailHtml() : koOnly() ? koOnlyHtml() : mode === 'face' ? faceHtml() : mode === 'hand' ? handHtml() : mode === 'legal' ? legalHtml() : mode === 'star' ? starHtml() : mode === 'free' ? '<section id="out"></section>' : mode === 'taegil' ? taegilHtml() : mode === 'name' ? nameHtml() : mode === 'tarot' ? tarotHtml() : mode === 'dream' ? dreamHtml() : mode === 'koname' ? konameHtml() : mode === 'shop' ? shopHtml() : mode === 'solo' && loadProfile() ? '<section id="out"></section>' : mode === 'match' && loadProfile() && !guestAsk ? matchSavedHtml() : (mode === 'today' || mode === 'ask' || mode === 'year' || mode === 'report' || mode === 'pick' || mode === 'wealth' || mode === 'exam' || mode === 'tojeong' || mode === 'gusung' || mode === 'mbti' || mode === 'astro' || mode === 'iching' || mode === 'past' || isTopic(mode)) && loadProfile() ? '<section id="out"></section>' : `<form id="form" novalidate>
     ${mode === 'invite' && invite ? `<section class="card promo"><img class="pimg" src="${art('dragon-hello')}" alt="" width="84" height="84"><div><h2>${esc(x.invT(invite.n))}</h2><p>${esc(x.invD)}</p></div></section>` : ''}
     ${guestAsk && editFriendId ? `<p class="whobar">저장된 정보를 수정해 주세요. 저장하면 바로 반영돼요. <button type="button" class="linkbtn" id="guestcancel">취소</button></p>` : guestAsk ? `<p class="whobar">${lang === 'ko' ? '친구 정보를 입력해 주세요. 이름을 입력하면 이 기기에 저장돼 다음에도 바로 선택할 수 있어요.' : 'Enter your friend’s birth info. It is saved on this device so you can pick it next time.'} <button type="button" class="linkbtn" id="guestcancel">${lang === 'ko' ? '취소' : 'Cancel'}</button></p>` : ''}
     ${editMine ? `<p class="whobar">내 정보를 수정해 주세요. 저장하면 바로 반영돼요. <button type="button" class="linkbtn" id="editcancel">취소</button></p>` : ''}
     ${mode === 'match' && !guestAsk && !editMine && loadProfile() ? '' : personForm('a', guestAsk ? (lang === 'ko' ? '친구' : 'Friend') : x.me)}
     ${mode === 'match' ? personForm('b', x.fav) : ''}
     <p class="err" id="err" role="alert"></p>
-    <button class="go" type="submit">${mode === 'solo' ? x.go : mode === 'today' || mode === 'ask' || mode === 'year' || mode === 'report' || mode === 'pick' || mode === 'wealth' || mode === 'exam' || mode === 'tojeong' || mode === 'gusung' || mode === 'mbti' || mode === 'astro' || mode === 'iching' || mode === 'past' ? x.todayGo : mode === 'invite' ? x.invGo : x.goMatch}</button>
+    <button class="go" type="submit">${mode === 'solo' ? x.go : mode === 'today' || mode === 'ask' || mode === 'year' || mode === 'report' || mode === 'pick' || mode === 'wealth' || mode === 'exam' || mode === 'tojeong' || mode === 'gusung' || mode === 'mbti' || mode === 'astro' || mode === 'iching' || mode === 'past' || isTopic(mode) ? x.todayGo : mode === 'invite' ? x.invGo : x.goMatch}</button>
   </form>
   <section id="out"></section>`}
   ${mode === 'detail' ? '' : navHtml()}
@@ -2166,6 +2199,7 @@ function bind() {
   if (mode === 'report' && loadProfile()) showReport()
   if (mode === 'pick' && loadProfile()) showPick()
   if (mode === 'wealth' && loadProfile()) showWealth()
+  if (isTopic(mode) && loadProfile()) showTopic(mode)
   if (mode === 'exam' && loadProfile()) showExam()
   if (mode === 'tojeong' && loadProfile()) showTojeong()
   if (mode === 'mbti' && loadProfile()) showMbti()
@@ -2311,7 +2345,7 @@ function onSubmit(e: Event) {
   if (typeof a === 'string') { err.textContent = a; return }
   people.push(a)
   if (mode === 'solo' && (guestAsk || editMine || !loadProfile())) { saveProfile(a); dayOffset = 0; render(); return }
-  if (mode === 'today' || mode === 'ask' || mode === 'year' || mode === 'report' || mode === 'pick' || mode === 'wealth' || mode === 'exam' || mode === 'tojeong' || mode === 'gusung' || mode === 'mbti' || mode === 'astro' || mode === 'iching' || mode === 'past') {
+  if (mode === 'today' || mode === 'ask' || mode === 'year' || mode === 'report' || mode === 'pick' || mode === 'wealth' || mode === 'exam' || mode === 'tojeong' || mode === 'gusung' || mode === 'mbti' || mode === 'astro' || mode === 'iching' || mode === 'past' || isTopic(mode)) {
     saveProfile(a)
     dayOffset = 0
     render()

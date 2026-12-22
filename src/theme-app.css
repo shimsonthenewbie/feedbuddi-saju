@@ -267,3 +267,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--appink);outline:0}
 .sc{width:min(100%,calc(46vh*.8));max-height:none}
 .scsay p{font-size:17px}
 .scg5{top:55%}
+
+/* 분류 탭: 옆으로 잘리지 않게 두 줄로 */
+.bmtabs,.catrow.bmtabs{flex-wrap:wrap;overflow:visible;gap:0 18px}
+.bmtab,.catrow.bmtabs .bmtab{font-size:15.5px;padding:11px 0 9px}

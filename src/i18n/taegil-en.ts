@@ -2,6 +2,7 @@
 import type { CatKey, DayPick } from '../myeongri/taegil'
 
 export const CAT_EN: Record<CatKey, { name: string; short: string; hint: string }> = {
+  preg: { name: 'Preparing for a baby', short: 'preparing for a baby', hint: 'a day to pray and settle your mind while waiting for a child' },
   move: { name: 'Moving house', short: 'moving', hint: 'the day you move into a new home' },
   wedding: { name: 'Wedding / meeting the family', short: 'a wedding', hint: 'wedding, engagement, first family meeting' },
   open: { name: 'Business opening', short: 'opening a business', hint: 'opening a shop or hanging the sign' },

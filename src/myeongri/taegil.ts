@@ -6,7 +6,7 @@
 import { Solar } from 'lunar-javascript'
 import { sipsinOf, GROUP_OF, type Sipsin } from './index'
 
-export type CatKey = 'move' | 'wedding' | 'open' | 'contract' | 'build' | 'trip' | 'car' | 'medical' | 'rite' | 'study' | 'burial'
+export type CatKey = 'move' | 'wedding' | 'open' | 'contract' | 'build' | 'trip' | 'car' | 'medical' | 'rite' | 'study' | 'burial' | 'preg'
 
 interface Cat { name: string; hint: string; terms: string[]; sonUpsin?: boolean; direction?: boolean }
 export const CATS: Record<CatKey, Cat> = {
@@ -20,6 +20,7 @@ export const CATS: Record<CatKey, Cat> = {
   medical:  { name: '수술·치료 시작', hint: '큰 치료나 시술을 시작하는 날', terms: ['治病', '求医', '针灸', '经络'] },
   rite:     { name: '제사·고사·기도', hint: '제사, 고사, 기도하는 날', terms: ['祭祀', '祈福', '谢土', '斋醮'] },
   study:    { name: '입학·새 배움', hint: '입학, 새로운 공부·기술 시작', terms: ['入学', '习艺'] },
+  preg:     { name: '아이를 기다리는 날(임신 준비)', hint: '아이를 기다리며 기도하고 마음을 가다듬는 날', terms: ['祈嗣', '祈福'] },
   burial:   { name: '장례·이장', hint: '장례, 이장, 묘 관련 일', terms: ['安葬', '破土', '启钻', '移柩', '入殓'] },
 }
 
