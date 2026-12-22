@@ -1317,13 +1317,14 @@ function showIntro(g: Mode) {
   setTimeout(() => { if (document.getElementById('introov') === ov) close() }, 2800)
 }
 /** 포스텔러식: 서비스 설명을 먼저 보여주고, 아래 고정 버튼으로 시작한다. */
+const LVIMG: Record<string, string> = { match: 'love-couple.jpg', pick: 'love-couple.jpg', some: 'love-couple.jpg', love: 'love-wide.jpg', charm: 'love-slush.jpg', escape: 'love-wide.jpg', marry: 'love-elder.jpg', mbti: 'love-monkey.jpg', friend: 'big-friend.jpg', pet: 'big-pet.jpg' }
 function detailHtml(): string {
   const sv = KO_SVC.find((v) => v.go === detailGo)
   if (!sv) return ''
   const free = /무료/.test(sv.price)
   const cur = loadProfile()
   const card = cur ? `<div class="pcard"><div class="pch"><b>${esc(selectedName())}</b>${guestProfile ? '' : '<i>본인</i>'}<button type="button" class="sbtn" id="selchg2">변경</button></div><p class="pcb">${esc(birthLine(cur))}</p>${miniChart(cur)}</div>` : ''
-  const BIGIMG: Record<string, string> = { match: 'love-couple.jpg', pick: 'love-couple.jpg', friend: 'big-friend.jpg', pet: 'big-pet.jpg' }
+  const BIGIMG = LVIMG
   const isLove = !!BIGIMG[detailGo]
   const loveTop = isLove ? `<div class="lovetop"><img src="/char/${BIGIMG[detailGo]}" alt="" onerror="this.remove()"></div><blockquote class="lovequote">${esc(sv.desc)}</blockquote><h2 class="lovename">${esc(sv.name)}</h2><p class="lovechips">${sv.tag ? `<i class="ftag">${sv.tag}</i>` : ''}<span class="dpr ${free ? 'free' : ''}">${esc(sv.price)}</span></p>` : ''
   return `<section class="card det ${isLove ? 'lovedet' : ''}">${loveTop}${card}
@@ -1439,8 +1440,8 @@ function menuHtml(): string {
 function rowHtml(title: string, gos: string[], rank = false): string {
   const items = gos.map((g) => KO_SVC.find((v) => v.go === g)).filter((v): v is Svc => !!v)
   if (items.length < 2) return ''
-  const love = (g: string) => (g === 'match' ? 'love-couple.jpg' : g === 'pick' ? 'love-wide.jpg' : '')
-  return `<section class="nrow"><div class="nrh"><h3 class="nrt">${esc(title)}</h3><button type="button" class="nrall" data-mode="menu">전체보기 ›</button></div><div class="nrs${rank ? ' rank' : ''}">${items.map((v, i) => `<button type="button" class="pc" data-detail="${v.go}" style="--pi:${i % 5}">${rank ? `<em class="pcn">${i + 1}</em>` : ''}<span class="pcimg"><span class="pchj">${v.hj}</span>${love(v.go) ? `<img class="chr" src="/char/${love(v.go)}" alt="" loading="lazy" style="object-position:${v.go === 'pick' ? '85% 30%' : '50% 20%'}">` : chImg('menu-' + v.go)}${v.tag ? `<i class="pctag">${v.tag}</i>` : ''}</span><b class="pcname">${esc(v.name)}</b><span class="pcsub">${esc(/무료/.test(v.price) ? '무료' : v.price)}</span></button>`).join('')}</div></section>`
+  const love = (g: string) => LVIMG[g] || ''
+  return `<section class="nrow"><div class="nrh"><h3 class="nrt">${esc(title)}</h3><button type="button" class="nrall" data-mode="menu">전체보기 ›</button></div><div class="nrs${rank ? ' rank' : ''}">${items.map((v, i) => `<button type="button" class="pc" data-detail="${v.go}" style="--pi:${i % 5}">${rank ? `<em class="pcn">${i + 1}</em>` : ''}<span class="pcimg"><span class="pchj">${v.hj}</span>${love(v.go) ? `<img class="chr" src="/char/${love(v.go)}" alt="" loading="lazy" style="object-position:${love(v.go).includes('wide') ? '85% 78%' : '50% 35%'}">` : chImg('menu-' + v.go)}${v.tag ? `<i class="pctag">${v.tag}</i>` : ''}</span><b class="pcname">${esc(v.name)}</b><span class="pcsub">${esc(/무료/.test(v.price) ? '무료' : v.price)}</span></button>`).join('')}</div></section>`
 }
 function koRows(): string {
   const byCat = (c: string) => KO_SVC.filter((v) => v.cats.includes(c)).map((v) => v.go as string)
