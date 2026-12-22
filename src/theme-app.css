@@ -247,3 +247,23 @@ input:focus,select:focus,textarea:focus{border-color:var(--appink);outline:0}
 .scg5 span{flex:1;text-align:center;font-weight:700;font-size:3.3cqw;line-height:1;padding:2cqw 0;border-radius:99px;background:rgba(255,255,255,.8);color:#7a6a58;border:1.5px solid #d8c9b0}
 .scg5 span.on{background:#cf5f46;color:#fff;border-color:#8a3a28}
 .scorb{position:absolute;transform:translate(-50%,-50%);font-weight:800;font-size:4.2cqw;line-height:1;color:#fff;background:var(--c);padding:1.6cqw 3.4cqw;border-radius:99px;border:2px solid #fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+
+/* 홈 상단 점수 카드 다듬기 */
+.h3q{font-size:13px;font-weight:800;color:#4a4a45}
+.h3today .h3lab{font-size:19px;font-weight:900;margin:10px 0 4px}
+.h3today .h3char,.h3today .h3char.zm-joy,.h3today .h3char.zm-bright,.h3today .h3char.zm-base,.h3today .h3char.zm-gloom,.h3today .h3char.zm-sad{animation:none!important}
+
+/* 사주 이야기: 말풍선·글꼴·오행 막대 */
+.sct{font-family:"Jua","Pretendard Variable",sans-serif;font-weight:400;font-size:21px;margin:4px 0 0}
+.scsay{position:relative;margin-top:8px;border:2.4px solid #3a2a1f;border-radius:22px;padding:14px 16px;background:#fff;box-shadow:0 3px 0 #3a2a1f}
+.scsay::before{content:"";position:absolute;top:-13px;left:34px;width:20px;height:20px;background:#fff;border-left:2.4px solid #3a2a1f;border-top:2.4px solid #3a2a1f;transform:rotate(45deg)}
+.scsay p{font-family:"Jua","Pretendard Variable",sans-serif;font-size:16.5px;line-height:1.65;letter-spacing:-.2px}
+.scsay p+p{margin-top:8px}
+.scbars{position:absolute;left:7%;right:7%;top:56%;display:flex;flex-direction:column;gap:1.6cqw;background:rgba(255,255,255,.72);border-radius:3cqw;padding:2.4cqw 3cqw}
+.scbr{display:flex;align-items:center;gap:2cqw;font-weight:700;font-size:3.6cqw;color:#5a4a3a}
+.scbr span{width:9cqw}.scbr>div{flex:1;height:3.4cqw;background:#eadfca;border-radius:99px;overflow:hidden}.scbr s{display:block;height:100%;border-radius:99px}.scbr em{width:9cqw;text-align:right;font-style:normal}
+.scbr.top{color:#b5472f;font-weight:900}
+.sctop{position:absolute;translate:-50% 0;background:#cf5f46;color:#fff;font-weight:800;font-size:3.4cqw;padding:1cqw 2.4cqw;border-radius:99px;white-space:nowrap}
+.sc{width:min(100%,calc(46vh*.8));max-height:none}
+.scsay p{font-size:17px}
+.scg5{top:55%}
