@@ -75,7 +75,7 @@ export function todayHtml(r: SajuResult, a: Analysis, date: Date, dayLabel: stri
   const tabs = [{ id: 'all', name: '총운', range: '하루 전체', score: v.score }, ...v.slots.map((s) => ({ id: s.key, name: s.name, range: RANGE[s.key], score: s.score }))]
   const slotPanel = v.slots.map((s) => `<div class="t2panel" data-p="${s.key}" hidden>${pic('time-' + s.key, 'ban')}<p class="t2ps"><b>${esc(s.name)}</b> <span>${esc(RANGE[s.key])}</span></p>${bar(s.score)}<p class="dbody">${esc(s.text)}</p></div>`).join('')
   const P = v.profile
-  const zRow = (z: (typeof zs)[number]) => `<section class="t2sec${z.mine ? ' t2mine' : ''}"><div class="t2sh">${ico('zodiac-' + ZK[z.key], ZE[z.key], 'big')}<b>${esc(z.name)}${z.mine ? ' <em class="t2me">내 띠</em>' : ''}</b>${bar(z.score)}</div><p class="t2sub">${esc(z.years)}년생 · ${esc(z.relLabel)}</p><p>${esc(z.text)}</p><details class="t2yrs"${z.mine ? ' open' : ''}><summary>태어난 해에 따른 운세 보기</summary>${z.byYear.map((y) => `<div${z.mine && String(y.year) === String(r.input.year - (r.pillars[3].pillar.branch === BHX[(r.input.year - 4) % 12] ? 0 : 1)) ? ' class="me"' : ''}><b>${String(y.year).slice(2)}년생 <i>${esc(ganziKo(y.ganzi))}</i></b><p>${esc(y.text)}</p></div>`).join('')}</details></section>`
+  const zRow = (z: (typeof zs)[number]) => `<section class="t2sec${z.mine ? ' t2mine' : ''}"><div class="t2sh"><span class="t2ico big">${zxImg(ZK[z.key], exprByScore(z.score), 'zx')}</span><b>${esc(z.name)}${z.mine ? ' <em class="t2me">내 띠</em>' : ''}</b>${bar(z.score)}</div><p class="t2sub">${esc(z.years)}년생 · ${esc(z.relLabel)}</p><p>${esc(z.text)}</p><details class="t2yrs"${z.mine ? ' open' : ''}><summary>태어난 해에 따른 운세 보기</summary>${z.byYear.map((y) => `<div${z.mine && String(y.year) === String(r.input.year - (r.pillars[3].pillar.branch === BHX[(r.input.year - 4) % 12] ? 0 : 1)) ? ' class="me"' : ''}><b>${String(y.year).slice(2)}년생 <i>${esc(ganziKo(y.ganzi))}</i></b><p>${esc(y.text)}</p></div>`).join('')}</details></section>`
   const sRow = (z: (typeof ss)[number]) => `<section class="t2sec${z.mine ? ' t2mine' : ''}"><div class="t2sh">${ico('sign-' + SKEY[z.key], SE[z.key], 'big')}<b>${esc(z.name)}${z.mine ? ' <em class="t2me">내 별자리</em>' : ''}</b>${bar(z.score)}</div><p class="t2sub">${esc(z.date)} · ${esc(z.relLabel)}</p><p>${esc(z.text)}</p></section>`
   const top3 = [...zs].sort((p, q) => q.score - p.score).slice(0, 3).map((z) => z.name).join(', ')
   return `
@@ -149,9 +149,10 @@ export function bindToday(root: HTMLElement, onDate: (d: Date) => void) {
 
 let seen = ''
 /** 계산은 바로 끝나지만, 점신처럼 "분석 중"을 잠깐 보여 준다(하루 한 번, 사람이 같을 때는 건너뜀) */
+import { zxImg, exprByScore } from './zx'
 export function loadingHtml(): string {
   const tip = LOADING_TIPS[new Date().getSeconds() % LOADING_TIPS.length]
-  return `<article class="card t2load"><p class="t2lt">내 사주와 오늘의 기운을 살펴보는 중</p><div class="t2prog"><i></i></div><p class="t2tip">💡 ${esc(tip)}</p></article>`
+  return `<article class="card t2load"><span class="t2lz">${zxImg(ZK[new Date().getSeconds() % 12], new Date().getSeconds() % 2 ? 'think' : 'curious', 'zx')}</span><p class="t2lt">내 사주와 오늘의 기운을 살펴보는 중</p><div class="t2prog"><i></i></div><p class="t2tip">💡 ${esc(tip)}</p></article>`
 }
 export const shouldLoad = (key: string) => { if (seen === key) return false; seen = key; return true }
 export type { AxisKey }

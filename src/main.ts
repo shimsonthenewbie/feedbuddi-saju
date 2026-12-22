@@ -1239,6 +1239,8 @@ const KO_SVC: Svc[] = [
   { pts: ['이사·결혼·개업·계약에 좋은 날 고르기', '내 사주에 맞는 날 먼저 보기', '피해야 할 날짜 안내'], who: '중요한 일의 날짜를 정해야 하는 분', go: 'taegil', hj: '擇', name: '택일(좋은 날 고르기)', desc: '이사·결혼·개업에 좋은 날', price: '무료', cats: ['고민·좋은 시기'] },
 ]
 
+import { zxImg, POSE, animalOfYear, ZX_ANIMALS } from './zx'
+const myAnimal = (g: string) => { const p = loadProfile(); return p ? animalOfYear(p.y) : ZX_ANIMALS[[...g].reduce((a, c) => a + c.charCodeAt(0), 0) % 12] }
 let detailGo: Mode = 'today'
 function openDetail(g: Mode) { detailGo = g; mode = 'detail'; window.scrollTo(0, 0); render(); showIntro(g) }
 /** 메뉴를 누르면 잠깐 뜨는 소개 애니메이션: 캐릭터가 튀어 오르고 제공 항목이 차례로 나타난다. */
@@ -1246,7 +1248,7 @@ function showIntro(g: Mode) {
   const sv = KO_SVC.find((v) => v.go === g); const t = TOC[g]
   if (!sv || !t || lang !== 'ko') return
   document.getElementById('introov')?.remove()
-  document.body.insertAdjacentHTML('beforeend', `<div class="introov" id="introov" role="dialog" aria-label="${esc(sv.name)} 소개"><div class="introin"><div class="introch"><span class="ihj">${sv.hj}</span>${chImg('menu-' + g)}</div><p class="introt">${esc(sv.name)}</p><p class="introsub">이런 걸 제공해요!</p><ul class="introl">${t.gives.map((x, i) => `<li style="--d:${0.55 + i * 0.28}s">${esc(x)}</li>`).join('')}</ul><p class="introskip">화면을 누르면 넘어가요</p></div></div>`)
+  document.body.insertAdjacentHTML('beforeend', `<div class="introov" id="introov" role="dialog" aria-label="${esc(sv.name)} 소개"><div class="introin"><div class="introch"><span class="ihj">${sv.hj}</span>${zxImg(myAnimal(g), POSE[g] || 'happy', 'chr')}</div><p class="introt">${esc(sv.name)}</p><p class="introsub">이런 걸 제공해요!</p><ul class="introl">${t.gives.map((x, i) => `<li style="--d:${0.55 + i * 0.28}s">${esc(x)}</li>`).join('')}</ul><p class="introskip">화면을 누르면 넘어가요</p></div></div>`)
   const ov = document.getElementById('introov')!
   const close = () => { ov.classList.add('out'); setTimeout(() => ov.remove(), 280) }
   ov.onclick = close
@@ -1290,10 +1292,10 @@ function bindDetail() {
   }
 }
 const BANNERS: { go: Mode; hj: string; t: string; s: string; cls: string; k: string; img: string }[] = [
-  { go: 'newyear', hj: '歲', t: '2027 정미년 신년운세', s: '한 해의 흐름을 월별로 미리 보기', cls: 'b1', k: '붉은 양의 해', img: 'zodiac-sheep.png' },
-  { go: 'today', hj: '運', t: '오늘의 운세', s: '애정·재물·직장·건강 점수와 시간대별 흐름', cls: 'b2', k: '매일 아침', img: 'zodiac-rooster.png' },
+  { go: 'newyear', hj: '歲', t: '2027 정미년 신년운세', s: '한 해의 흐름을 월별로 미리 보기', cls: 'b1', k: '붉은 양의 해', img: 'sheep-stars.png' },
+  { go: 'today', hj: '運', t: '오늘의 운세', s: '애정·재물·직장·건강 점수와 시간대별 흐름', cls: 'b2', k: '매일 아침', img: 'rooster-happy.png' },
   { go: 'match', hj: '緣', t: '두 사람의 궁합', s: '서로 끌리는 이유와 부딪히는 점', cls: 'b3', k: '연애·궁합', img: '' },
-  { go: 'tojeong', hj: '卦', t: '토정비결', s: '전통 방식으로 보는 올해 총운·12개월', cls: 'b4', k: '전통 신수', img: 'zodiac-tiger.png' },
+  { go: 'tojeong', hj: '卦', t: '토정비결', s: '전통 방식으로 보는 올해 총운·12개월', cls: 'b4', k: '전통 신수', img: 'tiger-crystal.png' },
 ]
 function bannerHtml(): string {
   return `<div class="bnwrap" aria-roledescription="carousel" aria-label="추천"><div class="bnrow" id="bnrow">${BANNERS.map((b, i) => `<button type="button" class="bnc ${b.cls}${b.cls === 'b3' ? ' bimg' : ''}" data-detail="${b.go}" aria-label="${i + 1}/${BANNERS.length} ${esc(b.t)}"><span class="bnh" aria-hidden="true">${b.hj}</span>${b.img ? `<img class="bni" src="/char/${b.img}" alt="" loading="lazy" onerror="this.remove()">` : ''}<i class="bnk">${esc(b.k)}</i><span class="bnt">${esc(b.t)}</span><span class="bns">${esc(b.s)}</span><span class="bng">자세히 보기</span></button>`).join('')}</div>
@@ -2469,7 +2471,7 @@ function soloTopHtml(p: Person): string {
     ['wealth', '재물·직업 풀이 보기', '맞는 일의 방향과 돈이 붙는 때'],
   ]
   return `<article class="card solotop">
-    <div class="sthead">${z ? `<img class="stzoo" src="/char/zodiac-${z}.png" alt="" onerror="this.remove()">` : ''}<div><small>${esc(p.label)}님의 사주</small><b>${STEM_KO[dm] ?? ''}${dmEl ? EL_HAN_KO[dmEl] : ''} · ${esc(DM[dm] ?? '')}</b>${z ? `<span>일주 동물 · ${ZOO_KO[bi]}</span>` : ''}</div></div>
+    <div class="sthead">${z ? zxImg(z, 'stars', 'stzoo') : ''}<div><small>${esc(p.label)}님의 사주</small><b>${STEM_KO[dm] ?? ''}${dmEl ? EL_HAN_KO[dmEl] : ''} · ${esc(DM[dm] ?? '')}</b>${z ? `<span>일주 동물 · ${ZOO_KO[bi]}</span>` : ''}</div></div>
     <p class="stline">내게 필요한 기운은 <b>${need}</b>예요. 아래 풀이를 읽고, 이 사주로 바로 이어서 볼 수 있는 풀이를 골라 보세요.</p>
     <div class="strecs">${recs.map(([g, t2, d]) => `<button type="button" class="strec" data-detail="${g}"><span class="strp">${chImg('menu-' + g)}</span><span class="strt"><b>${esc(t2)}</b><small>${esc(d)}</small></span><i>›</i></button>`).join('')}</div>
   </article>`

@@ -187,3 +187,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--appink);outline:0}
 
 /* 베타 표시 */
 .top h1::after{content:"BETA";display:inline-block;margin-left:7px;padding:2px 7px;border-radius:999px;background:#1f1d1a;color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.04em;vertical-align:middle;position:relative;top:-2px}
+
+/* 표정·포즈 시트 캐릭터 */
+.zx{width:100%;height:100%;object-fit:contain;display:block}
+.t2ico.big img.zx{width:56px;height:56px}
+.t2lz{display:block;width:96px;height:96px;margin:0 auto 6px}
+.t2lz img{animation:zxb 1.6s ease-in-out infinite}
+@keyframes zxb{50%{transform:translateY(-6px)}}
+.h3today .h3char{object-fit:contain}
+@media (prefers-reduced-motion:reduce){.t2lz img{animation:none}}
