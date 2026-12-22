@@ -287,3 +287,5 @@ input:focus,select:focus,textarea:focus{border-color:var(--appink);outline:0}
 
 .fth img.chr[src*="menu-friend"],.fth img.chr[src*="menu-pet"],.fth img.chr[src*="menu-betray"]{object-fit:cover}
 .lovetop{aspect-ratio:1/1!important}
+.bmpage{padding-top:10px}
+.bmtag{right:-2px;top:0}

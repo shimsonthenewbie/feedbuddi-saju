@@ -1149,14 +1149,14 @@ function showExam() {
   document.getElementById('reset')!.onclick = () => { clearProfile(); render() }
 }
 
-const KID_TOPICS = ['kid', 'kidguide', 'gifted', 'univ', 'study']
+const KID_TOPICS = ['kid', 'kidguide', 'gifted', 'univ', 'study', 'parent']
 function showTopic(key: TopicKey) {
   const x = t()
   const pr = loadProfile()!
   const out = document.getElementById('out')!
   const r = resultOf(pr)
   const meta = TOPICS.find((m) => m.go === key)!
-  const who = KID_TOPICS.includes(key) && key !== 'univ' && key !== 'study' ? '<p class="note">아이의 생년월일로 보세요. 메뉴 상세 화면의 “다른 사람 사주로 보기”에서 아이를 고를 수 있어요.</p>' : ''
+  const who = key === 'parent' ? '<p class="note">부모님의 생년월일로 보세요. 메뉴 상세 화면의 “다른 사람 사주로 보기”에서 부모님을 고를 수 있어요.</p>' : KID_TOPICS.includes(key) && key !== 'univ' && key !== 'study' ? '<p class="note">아이의 생년월일로 보세요. 메뉴 상세 화면의 “다른 사람 사주로 보기”에서 아이를 고를 수 있어요.</p>' : ''
   out.innerHTML = `<article class="card yr"><h2>${esc(meta.name)}</h2><p class="dbody"><b>${esc(meta.hook)}</b></p>${who}</article>
   ${chapHtml(topicChapters(key, r, analyze(r), new Date()))}
   <p class="mine">${esc(pr.y + '.' + pr.m + '.' + pr.d)} · ${esc(pr.place)} <button type="button" id="reset" class="linkbtn">${x.change}</button></p>`

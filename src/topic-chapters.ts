@@ -164,8 +164,23 @@ function study(c: Ctx): Chapter[] {
   ]
 }
 
-export type TopicKey = 'some' | 'love' | 'charm' | 'escape' | 'marry' | 'kid' | 'kidguide' | 'gifted' | 'preg' | 'samsin' | 'univ' | 'study'
-const BUILD: Record<TopicKey, (c: Ctx) => Chapter[]> = { some, love: (c) => loveChapters(c.r, c.a, new Date()), charm, escape, marry, kid, kidguide, gifted, preg, samsin, univ, study }
+const BODY: Record<Element, string> = { tree: '간·눈·근육·관절', fire: '심장·혈압·혈액순환', earth: '소화기·위장·입맛', metal: '폐·호흡기·피부', water: '신장·허리·뼈·귀' }
+const CARE: Record<Element, string> = { tree: '무리한 근력운동보다 스트레칭과 가벼운 걷기, 눈 쉬게 하기', fire: '갑자기 흥분하거나 과로하지 않기, 체온 유지하기', earth: '식사 시간 지키기, 과식과 야식 줄이기', metal: '환기와 보습, 미세먼지 날 마스크 쓰기', water: '몸을 차게 하지 않기, 허리를 따뜻하게 하고 물 자주 마시기' }
+function parent(c: Ctx): Chapter[] {
+  const weakEls = [...c.a.elementStatus.missing, ...c.a.elementStatus.lack]
+  const strongEls = c.a.elementStatus.excess
+  return [
+    { no: '01', title: '타고난 체력의 결', paras: [c.weak ? '기운을 아껴 쓰며 오래 가는 타입이에요. 무리한 일정 뒤에는 꼭 쉬는 시간이 필요해요.' : c.strong ? '체력을 믿고 몸을 쓰는 타입이에요. 그래서 피로가 쌓여도 모르고 지나치기 쉬워요.' : '체력이 비교적 고르게 균형 잡힌 타입이에요. 생활 리듬만 지키면 안정적이에요.', `기운을 북돋우는 쪽은 ${EL[c.yong]}이에요. ${HABIT[c.yong]}가 도움이 돼요.`] },
+    { no: '02', title: '신경 써 드리면 좋은 곳', paras: [weakEls.length ? `${weakEls.map((e) => EL[e]).join('·')} 기운이 약해요. 전통 풀이에서는 ${weakEls.map((e) => BODY[e]).join(', ')} 쪽을 살피라고 읽어요.` : '부족한 기운이 뚜렷하지 않아요. 한쪽으로 치우치지 않은 편이에요.', strongEls.length ? `${strongEls.map((e) => EL[e]).join('·')} 기운이 넘치는 편이라 ${strongEls.map((e) => BODY[e]).join(', ')} 쪽이 지치기 쉬워요.` : '', weakEls.length ? `생활 속에서는 ${CARE[weakEls[0]]}가 좋아요.` : ''] },
+    { no: '03', title: `${c.y}년 컨디션`, paras: [good(c.yk) ? `${c.y}년은 기운이 맞는 해라 컨디션이 비교적 안정적이에요. 이때 건강검진을 미루지 말고 받아 보세요.` : bad(c.yk) ? `${c.y}년은 기운이 부딪히는 해예요. 계절이 바뀔 때와 과로한 뒤에 특히 몸을 살펴 드리세요.` : `${c.y}년은 큰 흔들림 없이 지나가는 해예요. 평소 습관을 꾸준히 지키는 게 최고예요.`, c.badM.length ? `컨디션이 흔들리기 쉬운 달은 ${ml(c.badM)}이에요. 이 달에는 일정과 외출을 가볍게 잡아 드리세요.` : '', c.joinM.length ? `기운이 편안한 달은 ${ml(c.joinM)}이에요. 검진이나 여행 계획은 이때가 좋아요.` : ''] },
+    { no: '04', title: '앞으로 5년 흐름', paras: [c.nextYears.map((x) => `${x.y}년 ${good(x.k) ? '편안함' : bad(x.k) ? '조심' : '보통'}`).join(' · '), '조심하는 해에는 새로운 일을 벌이기보다 몸을 먼저 챙기게 도와 드리세요.'] },
+    { no: '05', title: '하루 리듬과 생활 습관', paras: [`몸이 가장 편안한 시간은 ${TIME[c.yong]}이에요. 그 시간에 산책이나 가벼운 운동을 권해 보세요.`, `옷이나 소품은 ${COLOR[c.yong]} 계열이 마음을 편하게 해요.`] },
+    { no: '06', title: '자녀가 해 드리면 좋은 것', paras: ['"건강 챙기세요"라는 말보다 함께 걷기나 같이 식사하기처럼 같이 하는 방식이 마음에 닿아요.', '정기 건강검진 날짜를 대신 알아보고 같이 가 드리면 가장 든든해요.', c.inn >= 0.3 ? '마음의 안정이 건강으로 이어지는 분이에요. 자주 안부를 묻고 이야기를 들어 드리세요.' : '혼자 참고 지나치는 편이라 몸이 보내는 신호를 먼저 물어봐 드리세요.'] },
+    { no: '07', title: '꼭 알아 둘 점', paras: ['이 풀이는 전통 명리의 오행 균형을 읽기 쉽게 옮긴 참고용이에요. 질병을 진단하거나 예측하지 않아요.', '몸에 불편한 곳이 있으면 풀이보다 병원 진료가 먼저예요.', NOTE] },
+  ]
+}
+export type TopicKey = 'parent' | 'some' | 'love' | 'charm' | 'escape' | 'marry' | 'kid' | 'kidguide' | 'gifted' | 'preg' | 'samsin' | 'univ' | 'study'
+const BUILD: Record<TopicKey, (c: Ctx) => Chapter[]> = { some, love: (c) => loveChapters(c.r, c.a, new Date()), charm, escape, marry, kid, kidguide, gifted, preg, samsin, univ, study, parent }
 export const TOPIC_KEYS = Object.keys(BUILD) as TopicKey[]
 export const isTopic = (m: string): m is TopicKey => (TOPIC_KEYS as string[]).includes(m)
 export function topicChapters(key: TopicKey, r: SajuResult, a: Analysis, now: Date): Chapter[] { return BUILD[key](ctx(r, a, now)) }
@@ -183,6 +198,7 @@ export const TOPICS: TopicMeta[] = [
   { go: 'gifted', hj: '才', name: '영재 사주', desc: '아이의 재능과 키우는 방법', cats: ['가족·아이'], hook: '아이의 재능은 놀이처럼 먼저 나타나요. 어떤 쪽이 빛날지 짚어 봐요.', gives: ['가장 빛나는 재능', '조합 재능', '몰입 방식', '키우는 법'], who: '아이의 재능이 궁금한 부모님', pts: ['재능 유형', '몰입하는 방식', '재능을 키우는 방법'], tag: 'NEW' },
   { go: 'preg', hj: '胎', name: '임신 사주', desc: '아이 인연의 구조와 5년 흐름', cats: ['가족·아이'], hook: '아이를 기다리는 마음에 참고가 될 수 있는 전통 풀이예요. 가능성이나 성별은 알려주지 않아요.', gives: ['아이 인연의 구조', '5년 흐름', '마음과 생활의 균형'], who: '아이를 기다리는 분', pts: ['자녀 별과 자녀 자리', '앞으로 5년의 흐름', '마음과 생활 균형'], tag: 'NEW' },
   { go: 'samsin', hj: '祖', name: '삼신할매 임신 사주', desc: '삼신할매가 들려주는 아기 길목 이야기', cats: ['가족·아이'], hook: '"아이고, 오래 기다렸구나." 삼신할매가 따뜻하게 말해 주는 임신 준비 이야기예요.', gives: ['아기 길목', '아기가 오기 좋은 때', '삼신할매의 당부'], who: '아이를 기다리며 위로가 필요한 분', pts: ['아기 길목 풀이', '오기 좋은 해와 달', '부부가 함께 읽는 당부'], tag: 'NEW' },
+  { go: 'parent', hj: '孝', name: '부모님 건강 사주', desc: '부모님의 체질 흐름과 챙겨 드릴 습관', cats: ['가족·아이'], hook: '부모님 건강이 걱정될 때, 타고난 체질의 결과 올해 컨디션을 짚어 드려요. 병을 진단하는 풀이는 아니에요.', gives: ['타고난 체력의 결', '신경 써 드릴 곳', '올해 컨디션과 5년 흐름', '자녀가 해 드릴 것'], who: '부모님 건강이 걱정되는 자녀', pts: ['체력의 결과 약한 기운', '조심할 달과 편안한 달', '생활 리듬과 소품', '효도 방법'], tag: 'NEW' },
   { go: 'univ', hj: '學', name: '대학 사주', desc: '입시 흐름과 어울리는 전형·학과 방향', cats: ['시험·학업'], hook: '합격은 노력이 만들지만, 컨디션이 흐르는 때는 알아 두면 도움이 돼요.', gives: ['입시 기운', '좋은 해', '전형 스타일', '학과 방향'], who: '대학 입시를 준비하는 학생과 부모님', pts: ['입시 기운과 흐름', '맞는 전형 스타일', '학과 방향'], tag: 'NEW' },
   { go: 'study', hj: '習', name: '학업 사주', desc: '공부 스타일과 집중 잘 되는 시간', cats: ['시험·학업'], hook: '공부법은 사람마다 달라요. 나에게 맞는 시간과 방법을 찾아 봐요.', gives: ['공부 스타일', '집중 시간', '슬럼프 시기', '공부 환경'], who: '공부 효율을 높이고 싶은 분', pts: ['공부 스타일', '집중 잘 되는 시간', '슬럼프가 오기 쉬운 달'], tag: 'NEW' },
 ]
