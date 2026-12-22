@@ -91,9 +91,18 @@ export interface Strength {
   rooted: boolean
   note: string
 }
+export interface GyeokOutcome {
+  verdict: '성격' | '패격' | '구응' | '혼재'
+  /** 쉬운 말 한 줄 */
+  summary: string
+  /** 근거(자평진전식 규칙 이름 포함) */
+  reasons: string[]
+}
 export interface Gyeokguk {
   name: string
   basis: string
+  /** 격국의 성패(成敗)와 구응(救應) 판정 — 자평진전 요지를 단순화한 규칙 */
+  outcome?: GyeokOutcome
   /** 종격·화격 등 특수격 의심 */
   special: string | null
 }
@@ -181,6 +190,54 @@ function strengthLabel(ratio: number): Strength['label'] {
   return '극신강'
 }
 
+
+/** 격국 성패·구응: 월령 십신이 다른 십신과 만나 이루는 구조를 자평진전 요지로 판정한다.
+ *  stems: 일간을 뺀 천간 + 각 지지의 정기. 확정 판정이 아니라 후보이며, 합·충으로 인한 변화는 반영하지 않는다. */
+function gyeokOutcome(dayStem: string, monthSip: Sipsin, stems: string[], _monthStem: string): GyeokOutcome | undefined {
+  const sips = stems.map((s) => sipsinOf(dayStem, s))
+  const has = (...k: Sipsin[]) => sips.some((x) => k.includes(x))
+  const grp = (g: Group) => sips.some((x) => GROUP_OF[x] === g)
+  const O = (verdict: GyeokOutcome['verdict'], summary: string, ...reasons: string[]): GyeokOutcome => ({ verdict, summary, reasons })
+  switch (monthSip) {
+    case '정관':
+      if (has('상관') && !grp('인성')) return O('패격', '규칙을 따르는 힘이 말을 앞세우는 기운에 부딪혀 흔들리기 쉬워요.', '상관견관(傷官見官): 정관격에 상관이 있고 이를 막아 줄 인성이 없음')
+      if (has('상관') && grp('인성')) return O('구응', '부딪히는 기운이 있지만 배움·도움의 기운이 막아 줘서 다시 균형이 잡혀요.', '상관패인(傷官佩印): 인성이 상관을 눌러 정관격을 구함')
+      if (has('편관')) return O('혼재', '인정받는 길이 두 갈래라 기준이 자주 흔들릴 수 있어요.', '관살혼잡(官殺混雜): 정관과 편관이 함께 드러남')
+      if (grp('재성') || grp('인성')) return O('성격', '안정된 조직에서 신뢰를 쌓아 올라가는 틀이 잘 갖춰졌어요.', grp('재성') ? '재생관(財生官): 재성이 정관을 도움' : '관인상생(官印相生): 인성이 정관을 받쳐 줌')
+      return O('혼재', '틀은 단정하지만 밀어주는 기운이 적어 혼자 애써야 하는 편이에요.', '정관격이지만 재성·인성의 보좌가 드러나지 않음')
+    case '편관':
+      if (has('식신')) return O('성격', '센 압박이 와도 실력과 기술로 다스려 힘으로 바꾸는 틀이에요.', '식신제살(食神制殺): 식신이 칠살을 제어')
+      if (grp('인성')) return O('성격', '압박을 배움과 도움으로 풀어 내 힘으로 만드는 틀이에요.', '살인상생(殺印相生): 인성이 칠살의 기운을 받아 일간에 전함')
+      if (grp('재성')) return O('패격', '압박이 커지는데 막아 줄 기운이 없어 부담이 몰리기 쉬워요.', '재자약살(財滋弱殺): 재성이 칠살을 키우고 제어·화해 장치가 없음')
+      return O('혼재', '압박을 받는 구조지만 풀어 줄 기운이 뚜렷하지 않아 환경 선택이 중요해요.', '칠살격이나 식신·인성 제어가 드러나지 않음')
+    case '정재': case '편재':
+      if (has('비견', '겁재') && !grp('관성') && !grp('식상')) return O('패격', '들어오는 돈이나 기회를 주변과 나누거나 빼앗기기 쉬워요.', '군겁쟁재(群劫爭財): 비겁이 재성을 다투고 관성·식상의 제어가 없음')
+      if (has('비견', '겁재') && grp('관성')) return O('구응', '새는 기운이 있어도 규칙과 원칙이 막아 줘서 재물을 지킬 수 있어요.', '관성이 비겁을 제어해 재성을 구함')
+      if (grp('식상')) return O('성격', '재능과 노력이 돈으로 이어지는 틀이 잘 갖춰졌어요.', '식상생재(食傷生財): 식상이 재성을 생함')
+      if (grp('관성')) return O('성격', '벌어들인 것을 지키고 지위로 키워 가는 틀이에요.', '재자관(財滋官)·재성이 관성을 도움')
+      return O('혼재', '재물 틀은 있지만 이어 주는 기운이 적어 기회를 잡는 힘이 관건이에요.', '재성격이나 식상·관성의 연결이 드러나지 않음')
+    case '식신':
+      if (has('편인') && !grp('재성')) return O('패격', '재능을 펼치려 할 때 걱정과 의심이 발목을 잡기 쉬워요.', '효신탈식(梟神奪食): 편인이 식신을 극하고 재성의 구제가 없음')
+      if (has('편인') && grp('재성')) return O('구응', '재능을 누르는 기운이 있어도 현실적인 기운이 풀어 줘요.', '재성이 편인을 제어해 식신을 구함')
+      if (grp('재성')) return O('성격', '재능이 현실의 성과로 이어지는 틀이 잘 갖춰졌어요.', '식신생재(食神生財)')
+      return O('혼재', '재능은 뚜렷하지만 이를 성과로 연결해 주는 기운은 적은 편이에요.', '식신격이나 재성이 드러나지 않음')
+    case '상관':
+      if (has('정관') && !grp('인성')) return O('패격', '재주와 말솜씨가 강한 만큼 윗사람·규칙과 부딪히기 쉬워요.', '상관견관(傷官見官): 정관이 있고 인성의 제어 없음')
+      if (grp('인성')) return O('성격', '재주를 배움으로 다듬어 품격 있게 쓰는 틀이에요.', '상관패인(傷官佩印)')
+      if (grp('재성')) return O('성격', '재주가 곧 수입이 되는 틀이에요.', '상관생재(傷官生財)')
+      return O('혼재', '재주가 뚜렷하지만 방향을 잡아 줄 기운이 적어 선택과 집중이 필요해요.', '상관격이나 재성·인성이 드러나지 않음')
+    case '정인': case '편인':
+      if (grp('재성') && !has('비견', '겁재')) return O('패격', '배움과 후원의 기운이 현실적인 이해관계에 흔들리기 쉬워요.', '재파인(財破印): 재성이 인성을 극하고 비겁의 구제가 없음')
+      if (grp('재성') && has('비견', '겁재')) return O('구응', '흔드는 기운이 있어도 동료·자기편 기운이 막아 줘요.', '비겁이 재성을 막아 인성을 구함')
+      if (grp('관성')) return O('성격', '조직의 인정과 배움이 서로 받쳐 주는 틀이에요.', '관인상생(官印相生)')
+      return O('혼재', '배움의 기운은 뚜렷하지만 이를 쓰는 통로가 적어 실행이 관건이에요.', '인성격이나 관성·식상의 연결이 드러나지 않음')
+    default:
+      if (grp('관성')) return O('성격', '강한 자기 힘을 규칙과 책임으로 다스려 쓰는 틀이에요.', '비겁이 강하고 관성이 제어함')
+      if (grp('식상') || grp('재성')) return O('성격', '넘치는 힘을 재능·성과 쪽으로 풀어 쓰는 틀이에요.', '비겁의 힘이 식상·재성으로 설기됨')
+      return O('패격', '힘은 많은데 쓸 곳이 없어 부딪히거나 답답해지기 쉬워요.', '비겁이 강하고 관성·식상·재성 어느 쪽도 드러나지 않음')
+  }
+}
+
 export function analyze(r: SajuResult): Analysis {
   const P = r.pillars
   const unk = !!r.input.unknownTime
@@ -243,6 +300,7 @@ export function analyze(r: SajuResult): Analysis {
     basis: `월지 ${monthBranch}의 지장간 ${hs.join('')} 중 ${chosenStem}(${monthSip}) 기준${revealed ? ', 천간에 투출' : ', 투출 없음(정기 기준)'}`,
     special: null,
   }
+  gyeokguk.outcome = gyeokOutcome(dayStem, monthSip, [P[3].pillar.stem, ...(unk ? [] : [P[0].pillar.stem]), P[2].pillar.stem, ...P.filter((_, i) => !(unk && i === 0)).map((p) => mainStemOf(p.pillar.branch))], P[2].pillar.stem)
   if (ratio < 0.18 && !rooted) gyeokguk.special = '자기편이 매우 약하고 뿌리가 없어 종격(從格) 가능성이 있음 — 전문가 확인 필요'
   else if (ratio > 0.85) gyeokguk.special = '자기편이 압도적으로 많아 종강격 계열 가능성이 있음 — 전문가 확인 필요'
 
@@ -352,6 +410,7 @@ export function analysisText(a: Analysis): string {
   if (st.missing.length) L.push('없는 오행: ' + st.missing.map((e) => KO[e]).join(', '))
   L.push(`신강·신약: ${a.strength.label} (자기편 ${pct(a.strength.ratio)}) — ${a.strength.note}`)
   L.push(`격국 후보: ${a.gyeokguk.name} (${a.gyeokguk.basis})${a.gyeokguk.special ? ' / 주의: ' + a.gyeokguk.special : ''}`)
+  if (a.gyeokguk.outcome) L.push(`격국 성패(코드 판정, 합·충 변화는 미반영): ${a.gyeokguk.outcome.verdict} — ${a.gyeokguk.outcome.reasons.join('; ')}`)
   L.push(`조후: ${a.climate.note} (한열 지수 ${a.climate.heat})`)
   const y = a.yongsin
   L.push(`용신 후보: ${KO[y.primary]} [${y.basis}] — ${y.note}`)

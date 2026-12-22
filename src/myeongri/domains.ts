@@ -259,6 +259,7 @@ function careerFacts(r: SajuResult, a: Analysis): string[] {
   const g = Object.entries(a.groups).sort((x, y) => y[1] - x[1]) as [Group, number][]
   F.push(`십신 구성 상위: ${g.slice(0, 3).map(([k, v]) => `${k} ${pct(v)}`).join(', ')}`)
   F.push(`격국 후보 ${a.gyeokguk.name} (${a.gyeokguk.basis})`)
+  if (a.gyeokguk.outcome) F.push(`격국 성패: ${a.gyeokguk.outcome.verdict} — ${a.gyeokguk.outcome.summary}`)
   F.push(`강한 쪽 성향: ${g[0][0]} → ${WORK_BY_GROUP[g[0][0]]}`)
   if (g[1][1] >= 0.18) F.push(`보조 성향: ${g[1][0]} → ${WORK_BY_GROUP[g[1][0]]}`)
   F.push(`${KO[a.yongsin.primary]} 흐름의 일(${WORK_BY_ELEMENT[a.yongsin.primary]})에서 힘이 실리기 쉽습니다. 무리하지 않고 흐름을 타는 것이 좋습니다.`)

@@ -60,7 +60,7 @@ export function plainRead(r: SajuResult, a: Analysis = analyze(r)): PlainCard {
   const why = [st.deukryeong && '태어난 달', st.deukji && '앉은 자리', st.deukse && '주변 기운'].filter(Boolean).join('·') + (st.deukryeong || st.deukji || st.deukse ? '이 모두 나를 받쳐 줘요' : '의 도움이 적어요')
   rows.push(['내 기운의 세기', `${a.strength.label}. ${STR[a.strength.label] ?? ''} (근거: ${why})`])
   const g = gk(a.gyeokguk.name)
-  if (g) rows.push(['타고난 틀', `${a.gyeokguk.name} — ${g}`])
+  if (g) rows.push(['타고난 틀', `${a.gyeokguk.name} — ${g}${a.gyeokguk.outcome ? ' ' + a.gyeokguk.outcome.summary : ''}`])
   rows.push(['내게 필요한 기운', `${EL[y.primary]}이에요. ${HELP[y.primary] ?? ''}에서 힘이 풀려요. 보조로는 ${EL[y.heesin]}이 도와줘요.`])
   rows.push(['조심할 기운', `${EL[y.gisin]} 기운이 너무 많아지면 답답해지기 쉬워요.`])
   const now = r.daewoon.filter((d) => new Date(d.startDate).getTime() <= Date.now()).pop()
