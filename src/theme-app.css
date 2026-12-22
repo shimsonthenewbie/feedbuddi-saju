@@ -273,3 +273,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--appink);outline:0}
 .bmtab,.catrow.bmtabs .bmtab{font-size:15.5px;padding:11px 0 9px}
 
 .scsay .scwho{display:inline-block;font-weight:700;font-size:12px;line-height:1;padding:3px 7px;margin-right:6px;border-radius:9px;background:#ece5d3;color:#6b5a3a;font-style:normal;vertical-align:1px}
+
+.scsay p{word-break:keep-all;overflow-wrap:break-word;text-wrap:balance;font-size:15.5px}
+
+.sc .scbars{top:69%;left:6%;right:6%;gap:.7cqw;padding:1.3cqw 2.6cqw;background:rgba(255,255,255,.85)}
+.sc .scbr{font-size:3.1cqw;gap:1.6cqw}.sc .scbr>div{height:2.6cqw}.sc .scbr span{width:8cqw}
+.sc .scbars{top:66%;gap:1.2cqw;padding:1.8cqw 2.6cqw}
+.sc .scbr{line-height:1.1}.sc .scbr span,.sc .scbr em{line-height:1.1}
+.sc .scbr span{font-size:11.5px!important;white-space:nowrap;width:11cqw}.sc .scbr em{font-size:11px;width:9cqw}
+.sc .scbars{gap:.9cqw}
