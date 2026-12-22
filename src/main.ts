@@ -1289,14 +1289,14 @@ function bindDetail() {
     startService(detailGo)
   }
 }
-const BANNERS: { go: Mode; hj: string; t: string; s: string; cls: string }[] = [
-  { go: 'newyear', hj: '歲', t: '2027 정미년 신년운세', s: '한 해의 흐름을 월별로 미리 보기', cls: 'b1' },
-  { go: 'today', hj: '運', t: '오늘의 운세', s: '애정·재물·직장·건강 점수와 시간대별 흐름', cls: 'b2' },
-  { go: 'match', hj: '緣', t: '두 사람의 궁합', s: '서로 끌리는 이유와 부딪히는 점', cls: 'b3' },
-  { go: 'tojeong', hj: '卦', t: '토정비결', s: '전통 방식으로 보는 올해 총운·12개월', cls: 'b4' },
+const BANNERS: { go: Mode; hj: string; t: string; s: string; cls: string; k: string; img: string }[] = [
+  { go: 'newyear', hj: '歲', t: '2027 정미년 신년운세', s: '한 해의 흐름을 월별로 미리 보기', cls: 'b1', k: '붉은 양의 해', img: 'zodiac-sheep.png' },
+  { go: 'today', hj: '運', t: '오늘의 운세', s: '애정·재물·직장·건강 점수와 시간대별 흐름', cls: 'b2', k: '매일 아침', img: 'zodiac-rooster.png' },
+  { go: 'match', hj: '緣', t: '두 사람의 궁합', s: '서로 끌리는 이유와 부딪히는 점', cls: 'b3', k: '연애·궁합', img: '' },
+  { go: 'tojeong', hj: '卦', t: '토정비결', s: '전통 방식으로 보는 올해 총운·12개월', cls: 'b4', k: '전통 신수', img: 'zodiac-tiger.png' },
 ]
 function bannerHtml(): string {
-  return `<div class="bnwrap" aria-roledescription="carousel" aria-label="추천"><div class="bnrow" id="bnrow">${BANNERS.map((b, i) => `<button type="button" class="bnc ${b.cls}${b.cls === 'b3' ? ' bimg' : ''}" data-detail="${b.go}" aria-label="${i + 1}/${BANNERS.length} ${esc(b.t)}"><span class="bnh" aria-hidden="true">${b.hj}</span><span class="bnt">${esc(b.t)}</span><span class="bns">${esc(b.s)}</span><span class="bng">자세히 보기</span></button>`).join('')}</div>
+  return `<div class="bnwrap" aria-roledescription="carousel" aria-label="추천"><div class="bnrow" id="bnrow">${BANNERS.map((b, i) => `<button type="button" class="bnc ${b.cls}${b.cls === 'b3' ? ' bimg' : ''}" data-detail="${b.go}" aria-label="${i + 1}/${BANNERS.length} ${esc(b.t)}"><span class="bnh" aria-hidden="true">${b.hj}</span>${b.img ? `<img class="bni" src="/char/${b.img}" alt="" loading="lazy" onerror="this.remove()">` : ''}<i class="bnk">${esc(b.k)}</i><span class="bnt">${esc(b.t)}</span><span class="bns">${esc(b.s)}</span><span class="bng">자세히 보기</span></button>`).join('')}</div>
   <div class="bndots" aria-hidden="true">${BANNERS.map((_, i) => `<i class="${i === 0 ? 'on' : ''}"></i>`).join('')}</div></div>`
 }
 let bnTimer = 0
