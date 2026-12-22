@@ -45,7 +45,7 @@ const CONCERN_KEY = 'yy3_concern'
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
 
-interface Ch { an: string; pose: ZxExpr; x: number; y: number; w: number }
+interface Ch { an: string; pose: ZxExpr; x: number; y: number; w: number; flip?: boolean }
 interface Slide { mid?: string; bg: number; title: string; lines: string[]; chars: Ch[]; over?: string; extra?: string; cta?: 'next' | 'concern' | 'final' }
 
 const TIP_STRENGTH: Record<string, string> = {
@@ -126,13 +126,13 @@ function buildSlides(inp: StoryInput, concern: string): Slide[] {
   return [
     { bg: 1, title: '세상에 하나뿐인 이야기', lines: [`동물|${r.input.year}년, ${ANIMAL_KO[mine]}띠로 태어난 ${n}.`, '동물|세상에 하나뿐인 네 이야기를 들려줄게.', '동물|네가 미처 몰랐던 모습까지 말이야!'], chars: [me('bright')], cta: 'next' },
     { bg: 2, title: '나를 알아가는 여행', lines: ['산신령|같은 일을 겪어도 사람마다 마음은 다르지.', '무당|왜 그런지 궁금했던 적 있지?', '무당|오늘은 그 이유를 함께 찾아보자!'], chars: [{ an: 'sansin', pose: 'explain', x: 24, y: 94, w: 30 }, me('joy', 50, 26), { an: 'mudang', pose: 'smile', x: 78, y: 94, w: 30 }], cta: 'next' },
-    { bg: 3, title: '내가 태어난 순간', lines: ['산신령|네가 태어난 순간은 여덟 글자로 남아 있어.', '산신령|그중 태어난 날의 윗글자가 너를 나타내지.', `산신령|네가 태어난 계절은 ${seasonOf(a.monthBranch)}이야.`, '산신령|계절에 따라 같은 기운도 다르게 자라난단다!', ...(unk ? ['산신령|태어난 시간을 몰라도 괜찮아. 여섯 글자부터 보면 돼.'] : [])], chars: [me('read', 32, 32), { an: 'sansin', pose: 'explain', x: 76, y: 94, w: 30 }], over: tiles, cta: 'next' },
-    { bg: 4, title: '내가 가진 본래의 모습', lines: [`산신령|${EL_LINE[dayEl]}`, `산신령|이게 바로 네가 타고난 ${EL_KO[dayEl]}의 힘이야!`, '산신령|다만, 좋은 성향도 지나치면 힘들어지지.', `산신령|${EL_CAUTION[dayEl]}`], chars: [{ an: dayAn, pose: 'crystal', x: 30, y: 94, w: 30 }, { an: 'sansin', pose: 'explain', x: 76, y: 94, w: 30 }], over: `<div class="scball" style="--c:${EL_COLOR[dayEl]}"><b>${EL_KO[dayEl]}</b></div>`, cta: 'next' },
+    { bg: 3, title: '내가 태어난 순간', lines: ['산신령|네가 태어난 순간은 여덟 글자로 남아 있어.', '산신령|그중 태어난 날의 윗글자가 너를 나타내지.', `산신령|네가 태어난 계절은 ${seasonOf(a.monthBranch)}이야.`, '산신령|계절에 따라 같은 기운도 다르게 자라난단다!', ...(unk ? ['산신령|태어난 시간을 몰라도 괜찮아. 여섯 글자부터 보면 돼.'] : [])], chars: [me('read', 76, 32), { an: 'sansin', pose: 'explain', x: 30, y: 94, w: 30 }], over: tiles, cta: 'next' },
+    { bg: 4, title: '내가 가진 본래의 모습', lines: [`산신령|${EL_LINE[dayEl]}`, `산신령|이게 바로 네가 타고난 ${EL_KO[dayEl]}의 힘이야!`, '산신령|다만, 좋은 성향도 지나치면 힘들어지지.', `산신령|${EL_CAUTION[dayEl]}`], chars: [{ an: dayAn, pose: 'crystal', x: 76, y: 94, w: 30 }, { an: 'sansin', pose: 'explain', x: 30, y: 94, w: 30 }], over: `<div class="scball" style="--c:${EL_COLOR[dayEl]}"><b>${EL_KO[dayEl]}</b></div>`, cta: 'next' },
     { bg: 5, title: '내 안의 다섯 가지 힘', lines: ['누구에게나 다섯 가지 기운이 있어.', `가장 많은 건 ${EL_KO[topE]}(${pct(topE)}%), 가장 적은 건 ${EL_KO[lowE]}(${pct(lowE)}%)야.`, '적다고 나쁜 것도, 많다고 좋은 것도 아니야.'], chars: [...blocks], over: bars, cta: 'next' },
-    { bg: 6, title: '나만의 에너지 사용법', lines: ['무당|힘을 쓰는 방법도 사람마다 달라.', `무당|${TIP_STRENGTH[lv] ?? ''}`, '무당|네게 맞는 속도를 찾는 게 중요해!'], chars: [me('think', 30, 30), { an: 'mudang', pose: 'explain', x: 74, y: 96, w: 28 }], over: gauge, cta: 'next' },
+    { bg: 6, title: '나만의 에너지 사용법', lines: ['무당|힘을 쓰는 방법도 사람마다 달라.', `무당|${TIP_STRENGTH[lv] ?? ''}`, '무당|네게 맞는 속도를 찾는 게 중요해!'], chars: [{ ...me('think', 30, 30), flip: true }, { an: 'mudang', pose: 'explain', x: 74, y: 96, w: 28 }], over: gauge, cta: 'next' },
     { bg: 7, title: '나를 돕는 작은 습관', lines: ['무당|일상 속 작은 변화부터 시작해 봐.', `무당|${EL_HABIT[y].color}을 가까이 두는 것도 좋고,`, `무당|${EL_HABIT[y].habit}도 해 봐.`, `무당|네 균형을 돕는 건 ${EL_KO[y]}과 ${EL_KO[hs]}의 기운이야!`].filter(Boolean), chars: [{ an: needAn, pose: 'base', x: 20, y: 94, w: 26 }, { an: 'mudang', pose: 'smile', x: 50, y: 98, w: 26 }, { an: helpAn, pose: 'base', x: 80, y: 94, w: 26 }], over: `<div class="scorb" style="left:28%;top:58%;--c:${EL_COLOR[y]}">${EL_KO[y]}</div><div class="scorb" style="left:72%;top:58%;--c:${EL_COLOR[hs]}">${EL_KO[hs]}</div>`, cta: 'next' },
     { bg: 8, title: '지금 내 마음이 향하는 곳', lines: ['동물|잘하고 싶은 일, 잘되고 싶은 관계.', '동물|이루고 싶은 꿈도 하나쯤 있잖아!', '동물|요즘 네 마음은 어디에 가장 많이 머물러?'], chars: [me('stars', 50, 36)], cta: 'next' },
-    { bg: 9, title: '마음속 이야기', lines: ['산신령|언제나 고민은 있기 마련이지.', '산신령|그걸 어떻게 풀지는 너에게 달려 있잖아?', '산신령|지피지기면 백전백승이라지.', '산신령|네 고민이 뭔지 알면, 대처할 길도 보이는 법이야.', '산신령|결혼, 연애, 직장… 어떤 고민이든 적어 봐.'], chars: [me('curious', 24, 30), { an: 'sansin', pose: 'base', x: 76, y: 94, w: 32 }], extra: concernBox, cta: 'concern' },
+    { bg: 9, title: '마음속 이야기', lines: ['산신령|언제나 고민은 있기 마련이지.', '산신령|그걸 어떻게 풀지는 너에게 달려 있잖아?', '산신령|지피지기면 백전백승이라지.', '산신령|네 고민이 뭔지 알면, 대처할 길도 보이는 법이야.', '산신령|결혼, 연애, 직장… 어떤 고민이든 적어 봐.'], chars: [{ ...me('curious', 24, 30), flip: true }, { an: 'sansin', pose: 'base', x: 76, y: 94, w: 32 }], extra: concernBox, cta: 'concern' },
     { bg: 10, title: '앞으로 펼쳐질 이야기', lines: ['산신령|어때? 네 사주에 대해 조금은 알 것 같아?', '산신령|앞으로의 이야기는 네가 만들어 가는 거야.', '무당|네가 가진 가능성을 조금 더 살펴볼까?', '무당|아직 들려줄 이야기가 많이 남아 있거든!'], chars: [me('joy', 30, 32), { an: 'mudang', pose: 'smile', x: 74, y: 94, w: 32 }], extra: toc, cta: 'final' },
   ]
 }
@@ -158,7 +158,7 @@ export function openStory(inp: StoryInput) {
     const nextBtn = s.cta === 'final'
       ? `<div class="stfin"><button type="button" class="stgo" id="stdet">종합 사주 리포트 보기</button>${concern ? '<button type="button" class="stgo ghost" id="stask">내 고민 풀이 보기</button>' : ''}<button type="button" class="stlink" id="stend">닫기</button></div>`
       : `<button type="button" class="stgo" id="stnext">${s.cta === 'concern' ? '다음' : '다음'}</button>`
-    const chs = s.chars.map((c) => zxImg(c.an, c.pose, 'sch', false).replace('<img ', `<img style="left:${c.x}%;top:${c.y}%;width:${c.w}%" `)).join('')
+    const chs = s.chars.map((c) => zxImg(c.an, c.pose, 'sch', false).replace('<img ', `<img style="left:${c.x}%;top:${c.y}%;width:${c.w}%${c.flip ? ';scale:-1 1' : ''}" `)).join('')
     wrap.innerHTML = `<div class="stbar"><button type="button" class="stx" id="stclose" aria-label="닫기">×</button><div class="stprog" aria-hidden="true"><s style="width:${Math.round(((i + 1) / slides.length) * 100)}%"></s></div><span class="stn2">${i + 1}/${slides.length}</span></div>
     <div class="stpanel sc2" key="${i}"><div class="sc" style="background-image:url(/char/story-${String(s.bg).padStart(2, '0')}.jpg)">${s.over ?? ''}${chs}</div>
     ${s.mid ?? ''}<h3 class="sct">${s.title}</h3>
