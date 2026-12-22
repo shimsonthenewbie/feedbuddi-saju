@@ -1365,9 +1365,7 @@ function gridHtml(): string {
   return `<div class="mgrid">${GRID.map(([m, hj, n]) => `<button type="button" data-open="${m}"><i>${hj}${chImg('menu-' + m)}</i><span>${n}</span></button>`).join('')}</div>`
 }
 function menuHtml(): string {
-  return `<h3 class="sec">추천 메뉴</h3>${gridHtml()}
-  <h3 class="sec">카테고리</h3>
-  <div class="catrow" role="tablist" aria-label="분류">${KO_CATS.map((c) => `<button type="button" role="tab" class="cat ${c === homeCat ? 'on' : ''}" data-cat="${c}" aria-selected="${c === homeCat}">${c}</button>`).join('')}</div>
+  return `<div class="catrow bmtabs" role="tablist" aria-label="분류">${KO_CATS.map((c) => `<button type="button" role="tab" class="cat bmtab ${c === homeCat ? 'on' : ''}" data-cat="${c}" aria-selected="${c === homeCat}">${c}</button>`).join('')}</div>
   <ul class="feed" id="feed">${feedHtml()}</ul>`
 }
 /** 넷플릭스식 가로 줄: 제목 + 옆으로 넘기는 포스터 카드 (rank=true면 큰 순위 숫자) */
