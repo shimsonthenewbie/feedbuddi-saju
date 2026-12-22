@@ -223,12 +223,12 @@ export function storyOf(t: TodayData): Story {
   const me = t.who.dayStem; const sky = t.dayGanzi[0]; const br = t.dayGanzi[1]
   const M = STEM_INFO[me].element as Element; const Ts = STEM_INFO[sky].element as Element; const Tb = BRANCH_ELEMENT[br] as Element
   const lack = (e: Element) => t.who.missing.includes(e) ? '없던' : t.who.lack.includes(e) ? '모자랐던' : ''
-  const key = (e: Element) => (e === t.who.yongEl ? '내게 꼭 필요한(용신)' : lack(e))
+  const key = (e: Element) => (e === t.who.yongEl ? '내게 꼭 필요한' : lack(e))
   let extra: string | null = null
   for (const e of [Ts, Tb]) {
     const k = key(e)
-    if (k === '내게 꼭 필요한(용신)') { extra = `오늘은 ${k} ${EN[e]} 기운이 들어오는 날이에요. 이럴 때 점수가 크게 올라가요.`; break }
-    if (k) { extra = `내 사주에 ${k} ${EN[e]} 기운이 들어오는 날이에요. 빈자리가 채워지는 느낌이 들 수 있어요.`; break }
+    if (k === '내게 꼭 필요한') { extra = `오늘은 ${k} ${EN[e]} 기운이 들어오는 날이에요. 미뤄 둔 부탁이나 제안을 꺼내 보면 좋은 반응을 기대해 볼 만해요.`; break }
+    if (k) { extra = `내 사주에 ${k} ${EN[e]} 기운이 들어오는 날이에요. 빈자리가 채워지는 느낌이 들 수 있으니, 평소 부족하다고 느낀 일 한 가지를 오늘 시작해 보세요.`; break }
   }
   return { meKey: STEM_KEY[me], meName: SN[me], meImage: DM[me], skyKey: STEM_KEY[sky], skyName: SN[sky], skyImage: DM[sky], earthName: `${BK[BH.indexOf(br)]}(${EN[Tb]})`, sky: PAIR[Ts][M], earth: PAIR[Tb][M], extra }
 }
@@ -243,7 +243,7 @@ export function yearStory(dayStem: string, yearGanzi: string, yongEl: Element, m
   const M = STEM_INFO[dayStem].element as Element; const Ts = STEM_INFO[yearGanzi[0]].element as Element; const Tb = BRANCH_ELEMENT[yearGanzi[1]] as Element
   let extra: string | null = null
   for (const e of [Ts, Tb]) {
-    if (e === yongEl) { extra = `올해는 내게 꼭 필요한(용신) ${EN[e]} 기운이 들어오는 해예요. 준비해 둔 일을 꺼내기 좋아요.`; break }
+    if (e === yongEl) { extra = `올해는 내게 꼭 필요한 ${EN[e]} 기운이 들어오는 해예요. 준비해 둔 일을 꺼내기 좋아요.`; break }
     if (missing.includes(e)) { extra = `내 사주에 없던 ${EN[e]} 기운이 들어오는 해예요. 낯설지만 빈자리가 채워지는 경험을 해요.`; break }
     if (lack.includes(e)) { extra = `내 사주에 모자랐던 ${EN[e]} 기운이 들어오는 해예요. 부족했던 부분이 조금 채워져요.`; break }
   }
