@@ -86,7 +86,7 @@ body.bmhome .selbar .sbn::after{content:" ▾";font-size:12px}
 .pc:nth-child(5n+1) .pcimg{background:#ecdcd0}.pc:nth-child(5n+2) .pcimg{background:#dde6dc}.pc:nth-child(5n+3) .pcimg{background:#e2dff0}.pc:nth-child(5n+4) .pcimg{background:#f0e4c8}.pc:nth-child(5n) .pcimg{background:#d8e2ee}
 .pcimg .pchj{position:absolute;right:6px;top:2px;font-size:44px;font-weight:900;color:rgba(31,29,26,.07);line-height:1}
 .pcimg img.chr{position:absolute;inset:8% 8% 6% 8%;width:84%;height:86%;object-fit:contain}
-.pcimg img.chr[src*="love"]{inset:0;width:100%;height:100%;object-fit:cover}
+.pcimg img.chr[src*="love"],.pcimg img.chr[src*="menu-friend"],.pcimg img.chr[src*="menu-pet"],.pcimg img.chr[src*="menu-betray"]{inset:0;width:100%;height:100%;object-fit:cover}
 .pctag{position:absolute;left:7px;top:7px;font-style:normal;font-size:10px;font-weight:800;background:#c8553d;color:#fff;padding:2px 7px;border-radius:999px}
 .pcname{display:block;margin-top:8px;font-size:14px;font-weight:800;line-height:1.3;word-break:keep-all;letter-spacing:-.02em;width:128px}
 .pcsub{display:block;font-size:12.5px;color:#2f7a55;font-weight:700;margin-top:1px}
@@ -166,7 +166,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--appink);outline:0}
 .bnc.b4{background:linear-gradient(135deg,#2f6b5a,#6fb398)}
 .bnc.bimg::after{display:none}
 .bnc.bimg .bnh{display:none}
-.bnc.b3.bimg{background:#2a1a3a url(/char/love-wide.jpg) 85% 30%/cover no-repeat}
+.bnc.b3.bimg{background:#2a1a3a url(/char/love-wide.jpg) 88% 78%/cover no-repeat}
 
 /* 내 사주 맨 위 카드 */
 .solotop .sthead{display:flex;align-items:center;gap:14px}
@@ -284,3 +284,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--appink);outline:0}
 .sc .scbars{gap:.9cqw}
 
 .scsay::before{display:none}
+
+.fth img.chr[src*="menu-friend"],.fth img.chr[src*="menu-pet"],.fth img.chr[src*="menu-betray"]{object-fit:cover}
+.lovetop{aspect-ratio:1/1!important}
