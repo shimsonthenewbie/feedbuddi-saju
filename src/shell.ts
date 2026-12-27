@@ -6,13 +6,10 @@ export function showSplash() {
   try { if (sessionStorage.getItem('yy_splash')) return; sessionStorage.setItem('yy_splash', '1') } catch { /* 저장 불가면 그냥 보여 줌 */ }
   const el = document.createElement('div')
   el.className = 'splash'; el.setAttribute('aria-hidden', 'true')
-  /* 시작 화면: 큰 이름 → 이번 문구 → 12지 동물이 오순도순 모인 그림. 문구는 여기 한 곳만 바꾸면 된다 */
-  const animals = ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'sheep', 'monkey', 'rooster', 'dog', 'pig']
-  const rows = [animals.slice(0, 4), animals.slice(4, 8), animals.slice(8, 12)]
-  const crowd = rows.map((r, ri) => `<div class="sprow r${ri}">${r.map((n, i) => `<img src="/char/${n}-base.png" alt="" decoding="async" style="--d:${(ri * 4 + i) * 70}ms;--t:${((ri * 4 + i) % 3 - 1) * 3}deg">`).join('')}</div>`).join('')
-  el.innerHTML = `<div class="spin"><p class="sptag">로그인 없이 · 무료로 먼저 보기</p><b>용용사주</b>
-    <div class="spcamp"><strong>다양한 사주,<br>용용사주에서!</strong></div>
-    <div class="spart">${crowd}</div></div>`
+  /* 시작 화면: 산·소나무·달 배경 위에 큰 이름과 문구, 아래에 12지 동물이 모인 그림. 문구는 여기 한 곳만 바꾸면 된다 */
+  el.innerHTML = `<div class="spin"><div class="sptop"><p class="sptag">로그인 없이 · 무료로 먼저 보기</p><b>용용사주</b>
+    <div class="spcamp"><strong>다양한 사주,<br>용용사주에서!</strong></div></div>
+    <img class="spcrowd" src="/art/zodiac-crowd.webp" alt="" width="900" height="973" decoding="async"></div>`
   el.addEventListener('click', () => { out() })
   document.body.appendChild(el)
   const out = () => { el.classList.add('out'); setTimeout(() => el.remove(), 350) }
