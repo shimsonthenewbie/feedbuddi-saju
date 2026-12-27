@@ -1195,3 +1195,8 @@ input[type=text],select,textarea{background:#fff;border:1.5px solid var(--line);
 .crlock{opacity:.75;border-style:dashed}
 .crplain{margin:8px 0 0;padding-left:18px;display:grid;gap:8px;font-size:14px}
 .crconsent{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:8px 0}
+.crav{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--bg2);position:absolute;left:10px;top:12px}
+.crrow:has(.crav){padding-left:66px}
+.crtd{display:flex;gap:12px;align-items:center;margin-top:6px}.crtd .crav{position:static;width:56px;height:56px}.crtd p{margin:4px 0 0;font-size:14px}
+.crcta{display:grid;gap:8px;margin-top:10px}
+.crtd .crlv{margin:0 0 0 6px}

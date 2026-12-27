@@ -17,9 +17,14 @@ export interface CrewDeps {
   esc: (s: string) => string
   lat: number
   lon: number
+  go: (mode: string) => void
 }
 
 const MAX = 12
+const ANIMAL: Record<string, string> = { 子: 'rat', 丑: 'ox', 寅: 'tiger', 卯: 'rabbit', 辰: 'dragon', 巳: 'snake', 午: 'horse', 未: 'sheep', 申: 'monkey', 酉: 'rooster', 戌: 'dog', 亥: 'pig' }
+/** 띠 동물 그림(없는 띠면 빈 문자열) */
+const pic = (p: CrewPerson) => { const k = ANIMAL[p.r.pillars[3].pillar.branch]; return k ? `/char/${k}-base.png` : '' }
+const av = (p: CrewPerson) => (pic(p) ? `<img class="crav" src="${pic(p)}" alt="" width="44" height="44" loading="lazy">` : '')
 const ELCLR: Record<string, string> = { tree: '#5f8f4e', fire: '#d4553a', earth: '#b88a3e', metal: '#8a93a0', water: '#3f6fb0' }
 
 export function showCrew(d: CrewDeps) {
@@ -41,7 +46,7 @@ export function showCrew(d: CrewDeps) {
     const fills = fr.map((f, i) => ({ f, p: people[i + 1], fill: bestFill(me, people[i + 1]) })).sort((x, y) => y.fill.score - x.fill.score)
     const fillHtml = n >= 1 ? `<article class="card yr"><h3>내게 모자란 기운, 누가 채워줄까</h3>
       <p class="note">${esc(me.name)}님은 ${EL_EMOJI[me.a.yongsin.primary]} ${EL_KO[me.a.yongsin.primary]} 기운이 가장 필요해요. ${me.a.elementStatus.missing.length ? `사주에 ${me.a.elementStatus.missing.map((e) => EL_KO[e]).join('·')} 기운이 아예 없어요.` : ''}</p>
-      <ul class="crlist">${fills.map(({ f, fill }) => `<li class="crrow"><div class="crwho"><b>${esc(f.name)}</b><i>${esc(f.rel || '친구')}</i></div>
+      <ul class="crlist">${fills.map(({ f, p, fill }) => `<li class="crrow">${av(p)}<div class="crwho"><b>${esc(f.name)}</b><i>${esc(f.rel || '친구')}</i></div>
         <div class="crtitle">${fillTitle(fill)}</div><div class="crlv lv${fill.lv}">${LV_NAME[fill.lv]}</div><p>${esc(LV_NOTE[fill.lv])}</p>
         <button type="button" class="shdel" data-del="${esc(f.id)}" aria-label="${esc(f.name)} 지우기">지우기</button></li>`).join('')}</ul></article>` : ''
 
@@ -53,7 +58,7 @@ export function showCrew(d: CrewDeps) {
     const roleHtml = n >= 3 ? `<article class="card yr"><h3>${male ? '남자' : '여자'} 무리 속 각자의 역할</h3>
       <ul class="crlist">${room.roles.map((r) => {
         const def = ROLES[r.role]
-        return `<li class="crrow"><div class="crwho"><b>${esc(r.person.name)}</b>${r.person === me ? '<i>나</i>' : ''}</div>
+        return `<li class="crrow">${av(r.person)}<div class="crwho"><b>${esc(r.person.name)}</b>${r.person === me ? '<i>나</i>' : ''}</div>
         <div class="crtitle">${def.emoji} ${esc(roleName(r.role))}${r.dup ? ' <em>· 겹침</em>' : ''}</div><p>${esc(def.line)}</p><p class="crtrap">${esc(def.trap)}</p></li>`
       }).join('')}</ul></article>` : `<article class="card yr crlock"><h3>🔒 무리 속 나의 역할</h3><p class="note">친구 ${Math.max(0, 3 - n)}명만 더 넣으면 “리더·광대·탱커…” 중 내 자리가 나와요.</p></article>`
 
@@ -80,10 +85,19 @@ export function showCrew(d: CrewDeps) {
       <p class="note" id="crerr" role="alert"></p>
       <button class="go" type="button" id="crgo">무리에 넣기</button></article>` : '<p class="note">최대 12명까지 넣을 수 있어요.</p>'
 
+    const day = Math.floor(Date.now() / 86400000)
+    const top3 = fills.slice(0, 3)
+    const pick = top3.length ? top3[day % top3.length] : null
+    const todayHtml = pick ? `<article class="card yr crtoday"><p class="crsub">오늘 다시 볼 인연</p><div class="crtd">${av(pick.p)}<div><b>${esc(pick.f.name)}</b><span class="crlv lv${pick.fill.lv}">${LV_NAME[pick.fill.lv]}</span><p>${EL_EMOJI[pick.fill.el]} 오늘은 ${esc(EL_DOES[pick.fill.el])} 기운이 필요한 날이에요. 짧게라도 안부를 건네 보세요.</p></div></div></article>` : ''
+    const cta = n >= 1 ? `<article class="card yr"><h3>더 자세히 알고 싶다면</h3><div class="crcta">
+      <button type="button" class="go ghost" data-go="fight">싸운 친구 왜 그럴까</button>
+      <button type="button" class="go ghost" data-go="makeup">화해하려면</button>
+      <button type="button" class="go ghost" data-go="bf">내 남자친구는 왜 그럴까</button>
+      <button type="button" class="go ghost" data-go="gf">내 여자친구는 왜 그럴까</button></div></article>` : ''
     const share = n >= 1 ? `<article class="card yr"><h3>무리 지도 공유하기</h3><p class="note">친구들에게 “너는 우리 무리에서 뭐야?” 하고 보내보세요.</p>
       <div class="row"><button class="go" type="button" id="crshare">이미지로 공유하기</button></div><div class="row"><button class="go ghost" type="button" id="crcopy">글로 복사하기</button></div></article>` : ''
 
-    out.innerHTML = head + fillHtml + oneLine + roleHtml + roomHtml + share + add
+    out.innerHTML = head + todayHtml + fillHtml + oneLine + roleHtml + roomHtml + cta + share + add
 
     const gv = (id: string) => (document.getElementById(id) as HTMLInputElement | HTMLSelectElement).value.trim()
     document.getElementById('crgo')?.addEventListener('click', () => {
@@ -103,6 +117,7 @@ export function showCrew(d: CrewDeps) {
       draw()
       window.scrollTo({ top: 0, behavior: 'smooth' })
     })
+    out.querySelectorAll<HTMLElement>('[data-go]').forEach((b) => b.addEventListener('click', () => d.go(b.dataset.go!)))
     out.querySelectorAll<HTMLElement>('[data-del]').forEach((b) => b.addEventListener('click', () => {
       const f = d.friends().find((q) => q.id === b.dataset.del)
       if (!f || !confirm(`${f.name}님을 무리에서 지울까요?`)) return
@@ -133,6 +148,7 @@ export function showCrew(d: CrewDeps) {
 async function makeCrewCard(room: ReturnType<typeof analyzeRoom>, who: string, title: string): Promise<Blob> {
   const W = 1080, rows = room.roles.length
   const H = Math.min(1920, 520 + rows * 120 + 260)
+  const imgs = await Promise.all(room.roles.map((r) => new Promise<HTMLImageElement | null>((res) => { const u = pic(r.person); if (!u) return res(null); const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = u })))
   const c = document.createElement('canvas'); c.width = W; c.height = H
   const x = c.getContext('2d')!
   x.fillStyle = '#f8f4ea'; x.fillRect(0, 0, W, H)
@@ -142,9 +158,10 @@ async function makeCrewCard(room: ReturnType<typeof analyzeRoom>, who: string, t
   const wrap = (t: string, y: number, w: number, lh: number) => { let line = ''; let yy = y; for (const ch of t) { line += ch; if (x.measureText(line).width > w) { x.fillText(line, 80, yy); line = ''; yy += lh } } if (line) { x.fillText(line, 80, yy); yy += lh } return yy }
   let y = wrap(room.verdict, 270, W - 160, 50) + 30
   x.strokeStyle = '#cfc6b2'; x.lineWidth = 2; x.beginPath(); x.moveTo(80, y); x.lineTo(W - 80, y); x.stroke(); y += 60
-  room.roles.forEach((r) => {
-    x.font = '700 44px sans-serif'; x.fillStyle = '#26221b'; x.fillText(`${ROLES[r.role].emoji} ${r.person.name}`.slice(0, 12), 80, y)
-    x.font = '500 38px sans-serif'; x.fillStyle = '#8a4b2d'; x.fillText(roleName(r.role).slice(0, 14), 520, y)
+  room.roles.forEach((r, i) => {
+    const im = imgs[i]; if (im) x.drawImage(im, 80, y - 62, 90, 90)
+    x.font = '700 44px sans-serif'; x.fillStyle = '#26221b'; x.fillText(`${ROLES[r.role].emoji} ${r.person.name}`.slice(0, 12), 190, y)
+    x.font = '500 38px sans-serif'; x.fillStyle = '#8a4b2d'; x.fillText(roleName(r.role).slice(0, 14), 620, y)
     y += 100
   })
   x.font = '600 32px sans-serif'; x.fillStyle = '#7a6f5d'; x.fillText('너는 우리 무리에서 뭐야?  saju.feedbuddi.com', 80, H - 70)

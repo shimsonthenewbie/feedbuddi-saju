@@ -1188,7 +1188,7 @@ function showCrewMap() {
   const out = document.getElementById('out')!
   showCrew({
     out, me: loadProfile()!, friends: loadFriends, save: storeFriends,
-    resultOf, esc, lat: SEOUL.lat, lon: SEOUL.lon,
+    resultOf, esc, lat: SEOUL.lat, lon: SEOUL.lon, go: (g) => startService(g as Mode),
   })
 }
 function showWealth() {
