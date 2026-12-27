@@ -56,11 +56,10 @@ h1,h2,h3,.tag,.go,.dtitle b,.slabel,.cn,.lucky b,.pp{font-family:var(--sans);let
 .sprow{display:flex;justify-content:center}
 .sprow+.sprow{margin-top:-4vw}
 .sprow.r1{margin-left:0}
-.sprow img{width:min(25vw,112px);height:auto;margin:0 -2.2vw;transform:rotate(var(--t));filter:drop-shadow(0 4px 8px rgba(60,40,10,.18));animation:sppop .5s cubic-bezier(.3,1.5,.5,1) both;animation-delay:var(--d)}
-@keyframes sppop{from{opacity:0;transform:translateY(14px) scale(.7) rotate(var(--t))}}
+.sprow img{width:min(25vw,112px);height:auto;margin:0 -2.2vw;transform:rotate(var(--t));filter:drop-shadow(0 4px 8px rgba(60,40,10,.18))}
 @keyframes spup{from{opacity:0;transform:translateY(6px)}}
 @media (max-height:640px){.sprow img{width:min(20vw,84px)}}
-@media (prefers-reduced-motion:reduce){.spin,.sprow img{animation:none}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
 
 /* 진입 공지 */
 .sheet.notice{padding:20px 18px calc(14px + env(safe-area-inset-bottom));max-height:80vh;overflow:auto}
