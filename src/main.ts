@@ -49,6 +49,7 @@ import { composeExam, examText, EXAM_DATE } from './i18n/exam'
 import { tojeongOf } from './myeongri/tojeong'
 import { readDreamEn, FEELS_EN } from './i18n/dreamfree-en'
 import { friendChapters, betrayChapters } from './friend-chapters'
+import { relChapters } from './relation-chapters'
 import { petChapters, PETS } from './pet-chapters'
 import { TOPICS, topicChapters, isTopic, type TopicKey } from './topic-chapters'
 import { CAT_EN, ZODIAC_EN, GRADE_EN, reasonEn, noteEn, lunarEn } from './i18n/taegil-en'
@@ -77,7 +78,7 @@ import { composePick } from './i18n/pick'
 import { makeInviteUrl, readInvite, makeCard, makeFaceCard, type Invite } from './share'
 import { matchReading, matchPool } from './i18n/match'
 
-type Mode = 'home' | 'wealth' | 'koname' | 'dream' | 'tarot' | 'astro' | 'name' | 'gusung' | 'mbti' | 'tojeong' | 'iching' | 'taegil' | 'exam' | 'legal' | 'pick' | 'report' | 'year' | 'newyear' | 'face' | 'hand' | 'invite' | 'star' | 'free' | 'today' | 'ask' | 'solo' | 'match' | 'shop' | 'detail' | 'menu' | 'past' | 'pregday' | 'friend' | 'betray' | 'pet' | 'crew' | TopicKey
+type Mode = 'home' | 'wealth' | 'koname' | 'dream' | 'tarot' | 'astro' | 'name' | 'gusung' | 'mbti' | 'tojeong' | 'iching' | 'taegil' | 'exam' | 'legal' | 'pick' | 'report' | 'year' | 'newyear' | 'face' | 'hand' | 'invite' | 'star' | 'free' | 'today' | 'ask' | 'solo' | 'match' | 'shop' | 'detail' | 'menu' | 'past' | 'pregday' | 'friend' | 'betray' | 'pet' | 'crew' | 'bf' | 'gf' | 'fight' | 'makeup' | TopicKey
 const EL = ['tree', 'fire', 'earth', 'metal', 'water'] as const
 type El = (typeof EL)[number]
 const EL_CLASS: Record<El, string> = { tree: 'wood', fire: 'fire', earth: 'earth', metal: 'metal', water: 'water' }
@@ -1298,11 +1299,19 @@ const KO_SVC: Svc[] = [
   KO_SVC.push(
     { go: 'friend' as Mode, hj: '友', name: '친구 찰떡궁합', desc: '내 친구와 나, 얼마나 잘 맞을까', price: '베타 무료', cats: ['친구·관계'], tag: 'NEW', pts: ['친구 궁합 점수', '같이 있으면 좋은 점과 부딪히는 순간', '오래 가는 사이가 되는 법'], who: '친구와 얼마나 잘 맞는지 궁금한 분' },
     { go: 'crew' as Mode, hj: '緣', name: '우리 무리 지도', desc: '내 친구들 속 나의 역할, 누가 내 부족한 기운을 채워줄까', price: '무료', cats: ['친구·관계'], tag: 'NEW', pts: ['친구가 채워주는 기운과 귀인 Lv', '리더·광대·탱커… 무리 속 내 역할', '친구가 늘수록 열리는 무리 분석'], who: '친구들 사이에서 나는 어떤 사람인지 궁금한 분' },
+    { go: 'fight' as Mode, hj: '怒', name: '싸운 내 친구, 도대체 왜 이럴까', desc: '그 친구가 왜 그랬는지, 사주로 근거부터', price: '베타 무료', cats: ['친구·관계'], tag: 'NEW', pts: ['싸운 이유를 사주 근거로 짚기', '그 친구가 지금 속으로 하는 생각', '내가 먼저 돌아볼 것'], who: '친구와 싸우고 마음이 불편한 분' },
+    { go: 'makeup' as Mode, hj: '和', name: '싸운 친구와 화해하려면', desc: '연락할 때와 첫 마디, 마음 여는 행동', price: '베타 무료', cats: ['친구·관계'], tag: 'NEW', pts: ['연락하기 좋은 때와 시간대', '그 친구에게 통하는 첫 마디', '마음을 여는 작은 행동'], who: '먼저 풀고 싶은데 어떻게 할지 모르겠는 분' },
+    { go: 'bf' as Mode, hj: '男', name: '내 남자친구는 왜 그럴까', desc: '그 사람이 그렇게 행동하는 이유와 속마음', price: '베타 무료', cats: ['연애·결혼'], tag: 'NEW', pts: ['연애할 때 나오는 행동의 이유', '겉과 다른 속마음', '마음을 얻는 말과 행동'], who: '남자친구의 마음이 궁금한 분' },
+    { go: 'gf' as Mode, hj: '女', name: '내 여자친구는 왜 그럴까', desc: '그 사람이 그렇게 행동하는 이유와 속마음', price: '베타 무료', cats: ['연애·결혼'], tag: 'NEW', pts: ['연애할 때 나오는 행동의 이유', '겉과 다른 속마음', '마음을 얻는 말과 행동'], who: '여자친구의 마음이 궁금한 분' },
     { go: 'betray' as Mode, hj: '信', name: '배신자 사주', desc: '이 사람, 믿어도 될까? 틀어지기 쉬운 지점', price: '베타 무료', cats: ['친구·관계'], tag: 'NEW', pts: ['믿음 점검 한눈에 보기', '돈·약속에서 틀어지기 쉬운 지점', '믿을 수 있는 신호와 지키는 법'], who: '친구·동료와 선을 어디까지 둘지 고민인 분' },
     { go: 'pet' as Mode, hj: '寵', name: '반려동물 찰떡궁합', desc: '우리 집 아이와 나의 궁합 점수', price: '베타 무료', cats: ['반려동물'], tag: 'NEW', pts: ['나와 반려동물의 궁합 점수', '내 사주에 맞는 동물', '서로에게 힘이 되는 점'], who: '반려동물과 잘 맞는지 궁금한 분' },
   )
   TOC['friend'] = { hook: '친구와 나의 사주를 나란히 놓고 얼마나 찰떡인지 봐요.', gives: ['궁합 점수', '좋은 점', '부딪히는 순간', '오래 가는 법'], chapters: [['궁합 점수', []], ['좋은 점', []], ['부딪히는 순간', []], ['오래 가는 법', []]] }
   TOC['crew'] = { hook: '친구를 넣을수록 지도가 자라요. 내 부족한 기운을 채워주는 사람과 무리 속 내 역할을 봐요.', gives: ['귀인 Lv', '무리 속 역할', '무리 한줄평', '한 방 분석'], chapters: [['귀인 Lv', []], ['무리 속 역할', []], ['무리 한줄평', []], ['한 방 분석', []]] }
+  TOC['fight'] = { hook: '싸운 친구의 속마음을 사주 근거로 짚어봐요.', gives: ['친구 성향', '싸운 이유', '속으로 하는 생각', '내가 돌아볼 것'], chapters: [['친구 성향', []], ['싸운 이유', []], ['속으로 하는 생각', []], ['내가 돌아볼 것', []]] }
+  TOC['makeup'] = { hook: '화해할 때와 첫 마디, 마음 여는 행동을 알려드려요.', gives: ['화해 가능성', '연락할 때', '첫 마디', '마음 여는 행동'], chapters: [['화해 가능성', []], ['연락할 때', []], ['첫 마디', []], ['마음 여는 행동', []]] }
+  TOC['bf'] = { hook: '그 사람이 왜 그렇게 행동하는지 사주로 읽어드려요.', gives: ['한 줄 성향', '연애 행동', '속마음', '궁합', '처방'], chapters: [['한 줄 성향', []], ['연애 행동', []], ['속마음', []], ['궁합', []], ['처방', []]] }
+  TOC['gf'] = { hook: '그 사람이 왜 그렇게 행동하는지 사주로 읽어드려요.', gives: ['한 줄 성향', '연애 행동', '속마음', '궁합', '처방'], chapters: [['한 줄 성향', []], ['연애 행동', []], ['속마음', []], ['궁합', []], ['처방', []]] }
   TOC['betray'] = { hook: '믿어도 될까 싶은 사람과 틀어지기 쉬운 지점을 재미로 점검해 봐요.', gives: ['믿음 점검', '틀어지는 지점', '믿을 수 있는 신호', '지키는 방법'], chapters: [['믿음 점검', []], ['틀어지는 지점', []], ['믿을 수 있는 신호', []], ['지키는 방법', []]] }
   TOC['pet'] = { hook: '반려동물과 나의 궁합 점수와, 내 사주에 맞는 동물을 알려 드려요.', gives: ['궁합 점수', '반려동물의 기질', '서로에게 힘이 되는 점', '어울리는 동물'], chapters: [['궁합 점수', []], ['반려동물의 기질', []], ['서로에게 힘이 되는 점', []], ['어울리는 동물', []]] }
   KO_SVC.push({ go: 'pregday', hj: '祈', name: '임신 길일', desc: '아이를 기다리며 마음을 모으는 좋은 날', price: '무료', cats: ['가족·아이'], tag: 'NEW', pts: ['옛 책력으로 고른 좋은 날', '내 띠와 맞는 날 먼저 보기', '병원 일정이나 배란일과는 별개인 전통 참고'], who: '아이를 기다리며 좋은 날을 챙기고 싶은 분' })
@@ -1327,7 +1336,7 @@ function showIntro(g: Mode) {
   setTimeout(() => { if (document.getElementById('introov') === ov) close() }, 2800)
 }
 /** 포스텔러식: 서비스 설명을 먼저 보여주고, 아래 고정 버튼으로 시작한다. */
-const LVIMG: Record<string, string> = { match: 'love-couple.jpg', pick: 'love-couple.jpg', some: 'love-couple.jpg', love: 'love-wide.jpg', charm: 'love-slush.jpg', escape: 'love-wide.jpg', marry: 'love-elder.jpg', mbti: 'love-monkey.jpg', friend: 'big-friend.jpg', crew: 'big-friend.jpg', pet: 'big-pet.jpg' }
+const LVIMG: Record<string, string> = { match: 'love-couple.jpg', pick: 'love-couple.jpg', some: 'love-couple.jpg', love: 'love-wide.jpg', charm: 'love-slush.jpg', escape: 'love-wide.jpg', marry: 'love-elder.jpg', mbti: 'love-monkey.jpg', friend: 'big-friend.jpg', crew: 'big-friend.jpg', fight: 'big-friend.jpg', makeup: 'big-friend.jpg', bf: 'love-couple.jpg', gf: 'love-couple.jpg', pet: 'big-pet.jpg' }
 function detailHtml(): string {
   const sv = KO_SVC.find((v) => v.go === detailGo)
   if (!sv) return ''
@@ -1349,8 +1358,10 @@ function detailHtml(): string {
   <div class="dfix">${cur ? '<button type="button" class="linkbtn dalt" id="dother">다른 사람 사주로 보기</button>' : ''}<button type="button" class="go" id="dgo">${cur ? (selectedName() === '나' ? `내 사주 ${free ? '무료로 ' : ''}보기` : `${esc(selectedName())}님 ${free ? '무료로 ' : ''}보기`) : (free ? '지금 무료로 보기' : '지금 보러 가기')}</button></div>`
 }
 let taegilPreset: CatKey | null = null
-let matchKind: 'love' | 'friend' | 'betray' = 'love'
-function startService(g: Mode) { matchKind = g === 'friend' ? 'friend' : g === 'betray' ? 'betray' : 'love'; if (g === 'friend' || g === 'betray') g = 'match'; if (g === 'pregday') { taegilPreset = 'preg'; g = 'taegil' } mode = g; window.scrollTo(0, 0); render() }
+const REL_KINDS = ['bf', 'gf', 'fight', 'makeup'] as const
+type RelK = typeof REL_KINDS[number]
+let matchKind: 'love' | 'friend' | 'betray' | RelK = 'love'
+function startService(g: Mode) { matchKind = g === 'friend' ? 'friend' : g === 'betray' ? 'betray' : (REL_KINDS as readonly string[]).includes(g) ? (g as RelK) : 'love'; if (g === 'friend' || g === 'betray' || (REL_KINDS as readonly string[]).includes(g)) g = 'match'; if (g === 'pregday') { taegilPreset = 'preg'; g = 'taegil' } mode = g; window.scrollTo(0, 0); render() }
 function bindDetail() {
   document.getElementById('dother')?.addEventListener('click', () => { openSelectSheet() })
   const go = document.getElementById('dgo')
@@ -2520,7 +2531,7 @@ function matchHtml(people: Person[]): string {
     <ul class="chips2">${m.chips.map((c) => `<li><small>${esc(c.k)}</small>${esc(c.v)}</li>`).join('')}</ul>
   </article>
   ${lang === 'ko' && matchKind === 'love' ? pairStoryHtml(pairStory(analyze(A.result).dayStem, analyze(B.result).dayStem), A.label, B.label) : ''}
-  ${lang === 'ko' ? (() => { const aA = analyze(A.result), aB = analyze(B.result); const mc = matchCalc(A.result, aA, B.result, aB); if (matchKind === 'friend') return chapHtml(friendChapters({ calc: mc, a: A.label, b: B.label })); if (matchKind === 'betray') return chapHtml(betrayChapters({ calc: mc, a: A.label, b: B.label })); const chs = matchChapters({ calc: mc, a: A.label, b: B.label, dayBranchA: A.result.pillars[1].pillar.branch, dayBranchB: B.result.pillars[1].pillar.branch, yearA: A.result.input.year, yearB: B.result.input.year, now: new Date() }); return chapHtml(chs) })() : ''}
+  ${lang === 'ko' ? (() => { const aA = analyze(A.result), aB = analyze(B.result); const mc = matchCalc(A.result, aA, B.result, aB); if (matchKind === 'friend') return chapHtml(friendChapters({ calc: mc, a: A.label, b: B.label })); if (matchKind === 'betray') return chapHtml(betrayChapters({ calc: mc, a: A.label, b: B.label })); if ((REL_KINDS as readonly string[]).includes(matchKind)) return chapHtml(relChapters({ kind: matchKind as RelK, calc: mc, a: A.label, b: B.label, A: aA, B: aB, gender: B.result.input.gender })); const chs = matchChapters({ calc: mc, a: A.label, b: B.label, dayBranchA: A.result.pillars[1].pillar.branch, dayBranchB: B.result.pillars[1].pillar.branch, yearA: A.result.input.year, yearB: B.result.input.year, now: new Date() }); return chapHtml(chs) })() : ''}
   ${matchKind !== 'love' ? '' : rest.map((c) => `<article class="rcard"><h3>${esc(c.title)}</h3>${c.paras.map((p) => `<p>${esc(p)}</p>`).join('')}${c.list ? `<ul>${c.list.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}</article>`).join('')}
   ${lang === 'ko' ? `<article class="card" id="mbtipair"><h3>MBTI 궁합도 함께 보기 (재미)</h3><p class="meta">두 사람의 MBTI를 선택하면 서로의 사주와 상대 유형이 어떻게 어울리는지 알려줘요.</p>
     <div class="row"><select id="mtA" aria-label="첫 번째 사람의 MBTI">${['<option value="">첫 번째 사람 MBTI</option>', ...TYPE_LIST.map((x) => `<option>${x}</option>`)].join('')}</select>
