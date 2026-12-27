@@ -1431,7 +1431,7 @@ function heroHtml(part: 'today' | 'rest' = 'today'): string {
   const pr = loadProfile()
   if (!pr) {
     if (part === 'rest') return ''
-    return `<section class="hero0"><h2>내 사주를 등록하고<br>오늘의 운세 바로 보기</h2><p>생년월일과 태어난 시간만 있으면 돼요. 태어난 시간을 몰라도 괜찮아요.</p><button type="button" class="go" id="regme">내 사주 등록하기</button></section>`
+    return `<section class="hero0 hero0reg"><i class="rbadge">처음이라면 여기부터</i><h2>내 사주를 등록하고<br>오늘의 운세 바로 보기</h2><p>생년월일과 태어난 시간만 있으면 돼요. 태어난 시간을 몰라도 괜찮아요.</p><button type="button" class="go regpulse" id="regme">내 사주 등록하기</button><small class="rnote">30초면 끝 · 로그인 필요 없음</small></section>`
   }
   try {
     const r = resultOf(pr); const a = analyze(r)
@@ -2135,7 +2135,7 @@ function personForm(id: 'a' | 'b', label: string): string {
     <legend class="tag">${esc(label)}</legend>
     <label>${x.nm}<input type="text" name="nm" maxlength="12" autocomplete="off"></label>
     <p class="note nmhint">${x.nmHint}</p>
-    ${guestAsk && id === 'a' && lang === 'ko' ? `<label>관계<select name="rel"><option>가족</option><option selected>친구</option><option>회사</option><option>기타</option></select></label>` : ''}
+    ${guestAsk && id === 'a' && lang === 'ko' ? `<label class="relrow">관계<select name="rel"><option>가족</option><option selected>친구</option><option>회사</option><option>기타</option></select></label>` : ''}
     ${dateField('date')}
     <div class="row">
       ${timeField('time')}

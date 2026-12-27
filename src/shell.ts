@@ -6,10 +6,14 @@ export function showSplash() {
   try { if (sessionStorage.getItem('yy_splash')) return; sessionStorage.setItem('yy_splash', '1') } catch { /* 저장 불가면 그냥 보여 줌 */ }
   const el = document.createElement('div')
   el.className = 'splash'; el.setAttribute('aria-hidden', 'true')
-  el.innerHTML = '<div class="spin"><b>용용사주</b><span>쉬운 말로 보는 내 사주</span><i class="spdots"><u></u><u></u><u></u></i></div>'
+  /* 배달앱식 시작 화면: 혜택 한 줄 → 큰 이름 → 이번 캠페인 → 큰 그림과 배지. 캠페인은 여기 한 곳만 바꾸면 된다 */
+  el.innerHTML = `<div class="spin"><p class="sptag">로그인 없이 · 무료로 먼저 보기</p><b>용용사주</b>
+    <div class="spcamp"><strong>2027 신년운세</strong><em>새해 흐름 미리보기</em></div>
+    <div class="spart"><img src="/art/dragon-hello.webp" alt="" width="349" height="420" decoding="async"><i class="spseal"><span>1분이면</span><b>내 한 해</b></i></div></div>`
+  el.addEventListener('click', () => { out() })
   document.body.appendChild(el)
   const out = () => { el.classList.add('out'); setTimeout(() => el.remove(), 350) }
-  const t = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 1100
+  const t = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 500 : 1800
   setTimeout(out, t)
 }
 
