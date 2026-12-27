@@ -1168,3 +1168,30 @@ input[type=text],select,textarea{background:#fff;border:1.5px solid var(--line);
 .chlist li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:rgba(128,128,128,.1);font-size:13.5px;line-height:1.6}
 .chlist li b{flex:0 0 auto;min-width:44px;font-size:13px;color:var(--gold,#a8801f)}
 .chlist li span{word-break:keep-all}
+
+/* 우리 무리 지도 */
+.crsub{margin:0;font-size:13px;color:var(--mute);letter-spacing:.04em}
+.crhead h2{margin:2px 0 6px}
+.crbar{display:flex;justify-content:space-between;gap:4px;margin-top:14px}
+.crdot{flex:1;text-align:center;font-size:11px;color:var(--mute);position:relative;padding-top:26px}
+.crdot b{position:absolute;top:0;left:50%;transform:translateX(-50%);width:24px;height:24px;border-radius:50%;background:var(--inset);border:1px solid var(--line);font:700 12px/22px var(--sans);color:var(--mute)}
+.crdot.on b{background:var(--gold);border-color:var(--gold);color:#fff}
+.crdot i{font-style:normal;display:block;line-height:1.25}
+.crlist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}
+.crrow{position:relative;padding:12px 12px 12px;background:var(--inset);border:1px solid var(--line);border-radius:8px}
+.crrow p{margin:6px 0 0;font-size:14px}
+.crwho{display:flex;gap:6px;align-items:baseline}
+.crwho i{font-style:normal;font-size:12px;color:var(--mute)}
+.crtitle{font-weight:700;margin-top:4px}
+.crtitle em{font-style:normal;font-weight:400;font-size:12px;color:var(--fire)}
+.crlv{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:99px;font-size:12px;background:var(--line);color:var(--ink)}
+.crlv.lv3{background:var(--gold);color:#fff}.crlv.lv2{background:var(--gold2);color:#fff}.crlv.lv1{background:var(--bg2)}
+.crtrap{color:var(--mute)}
+.crrow .shdel{position:absolute;top:8px;right:8px}
+.crmix{display:flex;justify-content:space-around;align-items:flex-end;height:210px;margin-top:12px}
+.crmx{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:2px}
+.crmx span{display:block;width:30px;border-radius:5px 5px 0 0}
+.crmx small{font-size:11px;color:var(--mute)}
+.crlock{opacity:.75;border-style:dashed}
+.crplain{margin:8px 0 0;padding-left:18px;display:grid;gap:8px;font-size:14px}
+.crconsent{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:8px 0}
