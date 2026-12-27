@@ -44,22 +44,23 @@ h1,h2,h3,.tag,.go,.dtitle b,.slabel,.cn,.lucky b,.pp{font-family:var(--sans);let
 /* 메뉴 칩 */
 .quick button{font-size:14px;font-weight:600;padding:8px 14px 8px 8px}
 
-/* 시작 화면: 어두운 바탕에 큰 이름과 캠페인 그림 */
-.splash{position:fixed;inset:0;z-index:99;background:#14100e;display:flex;align-items:center;justify-content:center;transition:opacity .35s;overflow:hidden}
+/* 시작 화면: 밝은 바탕에 12지 동물이 모여 있는 그림 */
+.splash{position:fixed;inset:0;z-index:99;background:linear-gradient(180deg,#dcebdc 0%,#efeadb 55%,#f4efe4 100%);display:flex;align-items:center;justify-content:center;transition:opacity .35s;overflow:hidden}
 .splash.out{opacity:0;pointer-events:none}
-.spin{width:100%;max-width:480px;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:0 24px;animation:spup .6s ease both}
-.sptag{margin:0;font-size:15px;font-weight:700;color:#e8dfcf}
-.spin>b{font-size:clamp(46px,15vw,68px);font-weight:900;letter-spacing:-.05em;color:#fff;line-height:1.05}
-.spcamp{margin-top:clamp(20px,6vh,56px);display:flex;flex-direction:column;align-items:center;gap:4px}
-.spcamp strong{font-size:clamp(30px,9.5vw,42px);font-weight:900;letter-spacing:-.04em;background:linear-gradient(180deg,#fff0b8,#e0a93a 55%,#b9781a);-webkit-background-clip:text;background-clip:text;color:transparent}
-.spcamp em{font-style:normal;font-size:15px;font-weight:600;color:#e8dfcf}
-.spart{position:relative;width:min(70vw,300px);margin-top:8px}
-.spart img{display:block;width:100%;height:auto;max-height:36vh;object-fit:contain;filter:drop-shadow(0 8px 24px rgba(224,169,58,.35))}
-.spseal{position:absolute;right:-14%;top:4%;width:clamp(96px,30vw,128px);aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(circle at 35% 30%,#fff0b8,#e0a93a 60%,#b9781a);box-shadow:0 0 0 3px #14100e,0 0 0 5px #e0a93a;transform:rotate(-8deg)}
-.spseal span{font-size:13px;font-weight:700;color:#3a2606;font-style:normal}.spseal b{font-size:clamp(19px,6vw,24px);font-weight:900;letter-spacing:-.04em;color:#2a1a02;line-height:1.1}
+.spin{width:100%;max-width:480px;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:0 16px;animation:spup .6s ease both}
+.sptag{margin:0;font-size:15px;font-weight:700;color:#6b6254}
+.spin>b{font-size:clamp(46px,15vw,68px);font-weight:900;letter-spacing:-.05em;color:#1f1d1a;line-height:1.05}
+.spcamp{margin-top:clamp(8px,3vh,28px);text-align:center}
+.spcamp strong{font-size:clamp(26px,8.4vw,36px);font-weight:900;letter-spacing:-.04em;line-height:1.3;color:#c8553d}
+.spart{width:100%;margin-top:clamp(10px,3vh,30px);display:flex;flex-direction:column;align-items:center}
+.sprow{display:flex;justify-content:center}
+.sprow+.sprow{margin-top:-4vw}
+.sprow.r1{margin-left:0}
+.sprow img{width:min(25vw,112px);height:auto;margin:0 -2.2vw;transform:rotate(var(--t));filter:drop-shadow(0 4px 8px rgba(60,40,10,.18));animation:sppop .5s cubic-bezier(.3,1.5,.5,1) both;animation-delay:var(--d)}
+@keyframes sppop{from{opacity:0;transform:translateY(14px) scale(.7) rotate(var(--t))}}
 @keyframes spup{from{opacity:0;transform:translateY(6px)}}
-@media (max-height:640px){.spart{display:none}}
-@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+@media (max-height:640px){.sprow img{width:min(20vw,84px)}}
+@media (prefers-reduced-motion:reduce){.spin,.sprow img{animation:none}}
 
 /* 진입 공지 */
 .sheet.notice{padding:20px 18px calc(14px + env(safe-area-inset-bottom));max-height:80vh;overflow:auto}
