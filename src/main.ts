@@ -2104,7 +2104,8 @@ function shopHtml(): string {
 }
 
 const app = document.getElementById('app')!
-let lang: Lang = (navigator.language || 'ko').startsWith('ko') ? 'ko' : 'en'
+// 기본은 한국어(검색 로봇은 영어 환경으로 들어와 영어 사이트로 읽히기 쉽다). 사용자가 EN을 누르면 그 선택을 기억한다
+let lang: Lang = (() => { try { return localStorage.getItem('yy_lang') === 'en' ? 'en' : 'ko' } catch { return 'ko' } })()
 let mode: Mode = 'home'
 let invite: Invite | null = readInvite(location.hash)
 if (invite) mode = 'invite'
@@ -2115,7 +2116,7 @@ else if (location.hash === '#koname') mode = 'koname'
 else if (location.hash === '#dream') mode = 'dream'
 else if (location.hash === '#tarot') mode = 'tarot'
 else if (location.hash === '#astro') mode = 'astro'
-else if (['gusung', 'taegil', 'name', 'year', 'today', 'newyear', 'face', 'hand'].includes(location.hash.slice(1))) mode = location.hash.slice(1) as Mode
+else if (['gusung', 'taegil', 'name', 'year', 'today', 'newyear', 'face', 'hand', 'match', 'exam'].includes(location.hash.slice(1))) mode = location.hash.slice(1) as Mode
 else if (location.hash === '#name') mode = 'name'
 else if (location.hash === '#gusung') mode = 'gusung'
 else if (location.hash === '#taegil') mode = 'taegil'
@@ -2185,7 +2186,7 @@ function render() {
     ${mode === 'match' && !guestAsk && !editMine && loadProfile() ? '' : personForm('a', guestAsk ? (lang === 'ko' ? '친구' : 'Friend') : x.me)}
     ${mode === 'match' ? personForm('b', x.fav) : ''}
     <p class="err" id="err" role="alert"></p>
-    <button class="go" type="submit">${mode === 'solo' ? x.go : mode === 'today' || mode === 'ask' || mode === 'year' || mode === 'report' || mode === 'pick' || mode === 'wealth' || mode === 'exam' || mode === 'tojeong' || mode === 'gusung' || mode === 'mbti' || mode === 'astro' || mode === 'iching' || mode === 'past' || isTopic(mode) || mode === 'pet' || mode === 'crew' ? x.todayGo : mode === 'invite' ? x.invGo : x.goMatch}</button>
+    <button class="go" type="submit">${mode === 'solo' ? x.go : mode === 'today' || mode === 'ask' || mode === 'year' || mode === 'report' || mode === 'pick' || mode === 'wealth' || mode === 'exam' || mode === 'tojeong' || mode === 'gusung' || mode === 'mbti' || mode === 'astro' || mode === 'iching' || mode === 'past' || isTopic(mode) || mode === 'pet' || mode === 'crew' ? (mode === 'today' || lang !== 'ko' ? x.todayGo : '무료 풀이 보기') : mode === 'invite' ? x.invGo : x.goMatch}</button>
   </form>
   <section id="out"></section>`}
   ${mode === 'detail' ? '' : navHtml()}
@@ -2200,7 +2201,7 @@ function render() {
 function bind() {
   { const lg = document.getElementById('logo'); const goHome = () => { document.getElementById('story')?.remove(); document.getElementById('introov')?.remove(); mode = 'home'; if (location.hash) history.replaceState(null, '', location.pathname + location.search); window.scrollTo(0, 0); render() }; if (lg) { lg.onclick = goHome; lg.onkeydown = (e) => { if (e.key === 'Enter') goHome() } } }
   const hb = document.getElementById('homebtn'); if (hb) hb.onclick = () => { mode = 'home'; if (location.hash) history.replaceState(null, '', location.pathname + location.search); window.scrollTo(0, 0); render() }
-  document.getElementById('lang')!.onclick = () => { lang = lang === 'ko' ? 'en' : 'ko'; readLang = lang; render() }
+  document.getElementById('lang')!.onclick = () => { lang = lang === 'ko' ? 'en' : 'ko'; readLang = lang; try { localStorage.setItem('yy_lang', lang) } catch { /* 저장 불가 */ } render() }
   app.querySelectorAll<HTMLElement>('[data-mode]').forEach((b) => (b.onclick = () => { mode = b.dataset.mode as Mode; window.scrollTo(0, 0); render() }))
   const bindFeed = () => document.querySelectorAll<HTMLElement>('#feed [data-detail]').forEach((b) => (b.onclick = () => openDetail(b.dataset.detail as Mode)))
   bindFeed()
@@ -2666,7 +2667,7 @@ if (crewSlug && /^[a-z0-9]{6,12}$/.test(crewSlug)) {
   if (new URLSearchParams(location.search).get('go') === 'crew') { history.replaceState(null, '', location.pathname); startService('crew' as Mode) }
   render()
   showSplash()
-  setTimeout(() => { if (mode === 'home') maybeNotice((g) => { if (g === 'story') (document.querySelector('[data-story]') as HTMLElement | null)?.click() }) }, 1500)
+  setTimeout(() => { if (mode === 'home' && loadProfile()) maybeNotice((g) => { if (g === 'story') (document.querySelector('[data-story]') as HTMLElement | null)?.click() }) }, 1500)
   setTimeout(() => void loadAstro(), 1200) // 첫 화면이 뜬 뒤 미리 받아 둔다
 }
 // 탭을 켜 둔 채 날짜가 바뀌면(자정이 지나거나 다음 날 다시 열면) 어제 화면이 그대로 남는다.
@@ -2735,4 +2736,4 @@ function storeFriendsLocalOnly(f: Friend[]) { memFriends = f; try { localStorage
     if (mode === 'home') render()
   })
 }
-void ticketBanner(navigator.language.startsWith('ko') ? 'ko' : 'en')
+void ticketBanner(lang)
