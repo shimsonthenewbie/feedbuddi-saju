@@ -183,46 +183,7 @@ export type TopicKey = 'parent' | 'some' | 'love' | 'charm' | 'escape' | 'marry'
 const BUILD: Record<TopicKey, (c: Ctx) => Chapter[]> = { some, love: (c) => loveChapters(c.r, c.a, new Date()), charm, escape, marry, kid, kidguide, gifted, preg, samsin, univ, study, parent }
 export const TOPIC_KEYS = Object.keys(BUILD) as TopicKey[]
 export const isTopic = (m: string): m is TopicKey => (TOPIC_KEYS as string[]).includes(m)
-/** 풀이 맨 앞에 두는 "먼저 맞춰 보기": 내 사주와 지난 세 해의 관계(충·합 등)로 겪었을 법한 일을 단정적으로 짚어 신뢰를 먼저 쌓는다. */
-const PAST: Record<RelKind, { rel: string; any: string }> = {
-  clash: { rel: '가까운 사람과의 관계가 한 번 크게 흔들렸거나, 정리할 건 정리한 일이 있었을 거예요', any: '이사·이직·자리 이동처럼 몸이 움직이는 큰 변화를 하나는 겪었을 거예요' },
-  punish: { rel: '말로 풀리지 않는 일로 마음고생을 길게 한 관계가 있었을 거예요', any: '풀릴 듯 안 풀리며 신경을 오래 쓴 일이 하나 있었을 거예요' },
-  harm: { rel: '믿었던 사람에게 서운함이 쌓였다가 거리를 둔 일이 있었을 거예요', any: '잘해 주고도 속으로 서운했던 일이 있었을 거예요' },
-  break: { rel: '이어질 듯하던 관계가 틀어졌다가 다시 맞춰진 일이 있었을 거예요', any: '세워 둔 계획이 한 번 틀어졌다가 다시 짜인 일이 있었을 거예요' },
-  harmony: { rel: '새로 가까워진 사람, 또는 더 깊어진 관계가 하나 생겼을 거예요', any: '새로 맺은 약속이나 인연이 하나 생겼을 거예요' },
-  half: { rel: '조금씩 가까워지다 자리를 잡은 사람이 있었을 거예요', any: '천천히 자리를 잡은 일이 하나 있었을 거예요' },
-  none: { rel: '큰 사건보다 조용히 쌓아 온 관계가 중심이었을 거예요', any: '눈에 띄는 큰 사건보다 조용히 버틴 해였을 거예요' },
-}
-const GROUP_LINE: Record<Group, string> = {
-  재성: '돈이든 사람이든 내 손으로 직접 챙겨야 하는 일이 유난히 많았죠.',
-  식상: '말 한마디로 덕을 보기도, 곤란해지기도 한 적이 있었죠.',
-  관성: '책임이나 눈치 때문에 마음이 눌린다고 느낀 때가 있었죠.',
-  인성: '혼자 오래 고민하고 결론을 미룬 일이 있었죠.',
-  비겁: '혼자 다 감당하다가 지친 적이 있었죠.',
-}
-function pastCheck(key: TopicKey, c: Ctx, now: Date): Chapter {
-  const ny = now.getFullYear()
-  const rel = ['some', 'love', 'charm', 'escape', 'marry'].includes(key)
-  const row = (y: number) => {
-    const k = branchKind(brOf(y), c.dayBr)
-    return `${y}년엔 ${(rel ? PAST[k].rel : PAST[k].any)}.`
-  }
-  return {
-    no: '00', title: '풀이 전에, 먼저 맞춰 볼게요',
-    paras: [
-      '앞날을 말하기 전에 지나온 길부터 짚어 볼게요. 맞는 부분이 있다면 뒤의 이야기도 믿고 들어 보세요.',
-      row(ny - 1), row(ny),
-      `${GROUP_LINE[c.top]} 이건 사주에 타고난 결이라서, 앞으로도 같은 자리에서 반복되기 쉬워요.`,
-      '여기까지 고개가 끄덕여졌다면, 지금부터가 진짜 풀이예요.',
-    ],
-  }
-}
-const PAST_TOPICS: TopicKey[] = ['some', 'love', 'charm', 'escape', 'marry', 'parent']
-export function topicChapters(key: TopicKey, r: SajuResult, a: Analysis, now: Date): Chapter[] {
-  const base = BUILD[key](ctx(r, a, now))
-  if (!PAST_TOPICS.includes(key)) return base
-  return [pastCheck(key, ctx(r, a, now), now), ...base]
-}
+export function topicChapters(key: TopicKey, r: SajuResult, a: Analysis, now: Date): Chapter[] { return BUILD[key](ctx(r, a, now)) }
 
 export interface TopicMeta { go: TopicKey | 'match'; hj: string; name: string; desc: string; cats: string[]; hook: string; gives: string[]; who: string; pts: string[]; tag?: string }
 export const TOPICS: TopicMeta[] = [
