@@ -38,7 +38,7 @@ export function showCrew(d: CrewDeps) {
       <p class="dbody">${n === 0 ? '친구를 넣으면 내 사주에 모자란 기운을 누가 채워주는지, 무리에서 각자 무슨 역할인지 알려드려요.' : `지금 ${n}명${st.next ? ` · ${st.next.at - n}명 더 모이면 “${esc(st.next.name)}”` : ' · 최고 단계예요'}`}</p>${dots}</article>`
 
     // 1) 내게 채워주는 친구
-    const fills = fr.map((f, i) => ({ f, p: people[i + 1], fill: bestFill(me.a, people[i + 1].a) })).sort((x, y) => y.fill.lv - x.fill.lv || y.fill.ratio - x.fill.ratio)
+    const fills = fr.map((f, i) => ({ f, p: people[i + 1], fill: bestFill(me, people[i + 1]) })).sort((x, y) => y.fill.score - x.fill.score)
     const fillHtml = n >= 1 ? `<article class="card yr"><h3>내게 모자란 기운, 누가 채워줄까</h3>
       <p class="note">${esc(me.name)}님은 ${EL_EMOJI[me.a.yongsin.primary]} ${EL_KO[me.a.yongsin.primary]} 기운이 가장 필요해요. ${me.a.elementStatus.missing.length ? `사주에 ${me.a.elementStatus.missing.map((e) => EL_KO[e]).join('·')} 기운이 아예 없어요.` : ''}</p>
       <ul class="crlist">${fills.map(({ f, fill }) => `<li class="crrow"><div class="crwho"><b>${esc(f.name)}</b><i>${esc(f.rel || '친구')}</i></div>
@@ -54,7 +54,7 @@ export function showCrew(d: CrewDeps) {
       <ul class="crlist">${room.roles.map((r) => {
         const def = ROLES[r.role]
         return `<li class="crrow"><div class="crwho"><b>${esc(r.person.name)}</b>${r.person === me ? '<i>나</i>' : ''}</div>
-        <div class="crtitle">${def.emoji} ${esc(roleName(r.role, male))}${r.dup ? ' <em>· 겹침</em>' : ''}</div><p>${esc(def.line)}</p><p class="crtrap">${esc(def.trap)}</p></li>`
+        <div class="crtitle">${def.emoji} ${esc(roleName(r.role))}${r.dup ? ' <em>· 겹침</em>' : ''}</div><p>${esc(def.line)}</p><p class="crtrap">${esc(def.trap)}</p></li>`
       }).join('')}</ul></article>` : `<article class="card yr crlock"><h3>🔒 무리 속 나의 역할</h3><p class="note">친구 ${Math.max(0, 3 - n)}명만 더 넣으면 “리더·광대·탱커…” 중 내 자리가 나와요.</p></article>`
 
     // 4) 방 분석 (5명부터)
@@ -63,9 +63,9 @@ export function showCrew(d: CrewDeps) {
       const gl = room.glue
       const lines: string[] = []
       if (room.missing.length) lines.push(...room.missing.slice(0, 2).map((e) => `${EL_EMOJI[e]} ${EL_KO[e]} 기운 없음 → ${EL_MISSING[e]}`))
-      if (room.missingRoles.length) lines.push(`비어 있는 자리: ${room.missingRoles.map((k) => roleName(k, male)).join(', ')}. 이 역할을 누가 하는지 정해두지 않으면 매번 같은 한 명이 떠안아요.`)
+      if (room.missingRoles.length) lines.push(`비어 있는 자리: ${room.missingRoles.map((k) => roleName(k)).join(', ')}. 이 역할을 누가 하는지 정해두지 않으면 매번 같은 한 명이 떠안아요.`)
       const dupR = room.roles.filter((r) => r.dup)
-      if (dupR.length) lines.push(`${dupR.map((r) => `${r.person.name}(${roleName(r.role, male)})`).join(', ')}은(는) 자리가 겹쳐요. 같은 역할이 둘이면 주도권 싸움이 나기 쉬워요.`)
+      if (dupR.length) lines.push(`${dupR.map((r) => `${r.person.name}(${roleName(r.role)})`).join(', ')}은(는) 자리가 겹쳐요. 같은 역할이 둘이면 주도권 싸움이 나기 쉬워요.`)
       room.clashes.slice(0, 3).forEach((c) => lines.push(`${c.a.name} ↔ ${c.b.name}: 가까운 자리가 서로 부딪히는 조합이에요. 둘이서만 오래 있으면 말이 날카로워지니 가운데에 완충 한 명을 두세요.`))
       room.harmonies.slice(0, 2).forEach((c) => lines.push(`${c.a.name} ↔ ${c.b.name}: 말 안 해도 통하는 조합이에요. 대신 둘만 붙어 있으면 다른 친구가 소외감을 느껴요.`))
       roomHtml = `<article class="card yr"><h3>한 방 분석</h3>${gl ? `<p class="lead">${esc(gl.name)}님이 무리의 접착제예요. 이 사람이 빠지면 무리가 둘로 갈라지기 쉬워요.</p>` : ''}<ul class="crplain">${lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul></article>`
@@ -111,7 +111,7 @@ export function showCrew(d: CrewDeps) {
 
     const summary = () => {
       const L = [`🗺️ ${me.name}님의 무리 지도 · ${st.title}`, '']
-      room.roles.forEach((r) => L.push(`${ROLES[r.role].emoji} ${r.person.name} — ${roleName(r.role, male)}`))
+      room.roles.forEach((r) => L.push(`${ROLES[r.role].emoji} ${r.person.name} — ${roleName(r.role)}`))
       L.push('', room.verdict, '', '너는 우리 무리에서 뭐야? 👉 saju.feedbuddi.com')
       return L.join('\n')
     }
@@ -119,7 +119,7 @@ export function showCrew(d: CrewDeps) {
       try { await navigator.clipboard.writeText(summary()); alert('복사했어요. 단톡방에 붙여넣어 보세요.') } catch { prompt('아래 글을 복사하세요', summary()) }
     })
     document.getElementById('crshare')?.addEventListener('click', async () => {
-      const blob = await makeCrewCard(room, me.name, st.title, male)
+      const blob = await makeCrewCard(room, me.name, st.title)
       const file = new File([blob], 'muri-map.png', { type: 'image/png' })
       const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean }
       if (nav.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], text: '너는 우리 무리에서 뭐야? saju.feedbuddi.com' }); return } catch { /* 취소 */ } }
@@ -130,7 +130,7 @@ export function showCrew(d: CrewDeps) {
 }
 
 /** 공유 이미지: 방 한줄평과 각자의 역할을 한 장에 */
-async function makeCrewCard(room: ReturnType<typeof analyzeRoom>, who: string, title: string, male: boolean): Promise<Blob> {
+async function makeCrewCard(room: ReturnType<typeof analyzeRoom>, who: string, title: string): Promise<Blob> {
   const W = 1080, rows = room.roles.length
   const H = Math.min(1920, 520 + rows * 120 + 260)
   const c = document.createElement('canvas'); c.width = W; c.height = H
@@ -144,7 +144,7 @@ async function makeCrewCard(room: ReturnType<typeof analyzeRoom>, who: string, t
   x.strokeStyle = '#cfc6b2'; x.lineWidth = 2; x.beginPath(); x.moveTo(80, y); x.lineTo(W - 80, y); x.stroke(); y += 60
   room.roles.forEach((r) => {
     x.font = '700 44px sans-serif'; x.fillStyle = '#26221b'; x.fillText(`${ROLES[r.role].emoji} ${r.person.name}`.slice(0, 12), 80, y)
-    x.font = '500 38px sans-serif'; x.fillStyle = '#8a4b2d'; x.fillText(roleName(r.role, male).slice(0, 14), 520, y)
+    x.font = '500 38px sans-serif'; x.fillStyle = '#8a4b2d'; x.fillText(roleName(r.role).slice(0, 14), 520, y)
     y += 100
   })
   x.font = '600 32px sans-serif'; x.fillStyle = '#7a6f5d'; x.fillText('너는 우리 무리에서 뭐야?  saju.feedbuddi.com', 80, H - 70)
