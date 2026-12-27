@@ -1330,7 +1330,7 @@ function showIntro(g: Mode) {
   const sv = KO_SVC.find((v) => v.go === g); const t = TOC[g]
   if (!sv || !t || lang !== 'ko') return
   document.getElementById('introov')?.remove()
-  document.body.insertAdjacentHTML('beforeend', `<div class="introov" id="introov" role="dialog" aria-label="${esc(sv.name)} 소개"><div class="introin"><div class="introch"><span class="ihj">${sv.hj}</span>${zxImg(myAnimal(g), POSE[g] || 'happy', 'chr')}</div><p class="introt">${esc(sv.name)}</p><p class="introsub">이런 걸 제공해요!</p><ul class="introl">${t.gives.map((x, i) => `<li style="--d:${0.55 + i * 0.28}s">${esc(x)}</li>`).join('')}</ul><p class="introskip">화면을 누르면 넘어가요</p></div></div>`)
+  document.body.insertAdjacentHTML('beforeend', `<div class="introov" id="introov" role="dialog" aria-label="${esc(sv.name)} 소개"><div class="introin"><div class="introch"><span class="ihj">${sv.hj}</span>${zxImg(myAnimal(g), POSE[g] || 'happy', 'chr')}</div><p class="introt">${esc(sv.name)}</p><p class="introsub">풀이 목차</p><ul class="introl">${t.gives.map((x, i) => `<li style="--d:${0.55 + i * 0.28}s">${i + 1}. ${esc(x)}</li>`).join('')}</ul><p class="introskip">화면을 누르면 넘어가요</p></div></div>`)
   const ov = document.getElementById('introov')!
   const close = () => { ov.classList.add('out'); setTimeout(() => ov.remove(), 280) }
   ov.onclick = close
