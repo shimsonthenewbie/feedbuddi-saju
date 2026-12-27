@@ -110,7 +110,8 @@ h1,h2,h3,.tag,.go,.dtitle b,.slabel,.cn,.lucky b,.pp{font-family:var(--sans);let
 .relrow select{display:block;width:100%;min-height:52px;margin-top:8px;font-size:18px;font-weight:700;padding:0 14px;border-radius:14px}
 
 /* 띠별 풀이 세 칸 */
-.t2zhead{margin:8px 0 10px;font-weight:800;font-size:16px;line-height:1.5}
+.t2zhead{margin:4px 0 2px;font-weight:800;font-size:15px;line-height:1.5;letter-spacing:-.03em}
+.t2yr{margin:0 0 10px;font-size:13px}
 .t2zparts{display:grid;gap:8px;margin:0 0 10px}
 .t2zparts>div{border-radius:14px;background:rgba(0,0,0,.035);padding:12px 14px}
 .t2zparts span{display:inline-block;font-size:13px;font-weight:800;color:#c8553d;margin-bottom:4px}
