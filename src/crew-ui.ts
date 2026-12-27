@@ -27,10 +27,34 @@ const pic = (p: CrewPerson) => { const k = ANIMAL[p.r.pillars[3].pillar.branch];
 const av = (p: CrewPerson) => (pic(p) ? `<img class="crav" src="${pic(p)}" alt="" width="44" height="44" loading="lazy">` : '')
 const ELCLR: Record<string, string> = { tree: '#5f8f4e', fire: '#d4553a', earth: '#b88a3e', metal: '#8a93a0', water: '#3f6fb0' }
 
+const ROOM_KEY = 'fb-crew-room'
+interface Room { slug: string; key: string }
+const loadRoom = (): Room | null => { try { const r = JSON.parse(localStorage.getItem(ROOM_KEY) || 'null'); return r && r.slug && r.key ? r : null } catch { return null } }
+async function api<T = any>(body: Record<string, unknown>): Promise<{ ok: boolean; status: number; data: T }> {
+  try {
+    const r = await fetch('/api/crew', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+    return { ok: r.ok, status: r.status, data: (await r.json().catch(() => ({}))) as T }
+  } catch { return { ok: false, status: 0, data: {} as T } }
+}
+
 export function showCrew(d: CrewDeps) {
   const { out, esc } = d
+  let remote: CrewFriend[] = []
+  let remoteSig = ''
+  let inviteMsg = ''
+  const all = () => [...d.friends(), ...remote].slice(0, MAX)
+  const link = (r: Room) => `${location.origin}/?crew=${r.slug}`
+  /** 초대받아 들어온 친구들을 서버에서 가져온다(방장 열쇠가 있을 때만) */
+  const sync = async () => {
+    const r = loadRoom(); if (!r) return
+    const res = await api<{ members: { id: string; name: string; gender: 'M' | 'F'; y: number; m: number; d: number; hh: number; mm: number; unk: boolean }[] }>({ op: 'list', slug: r.slug, key: r.key })
+    if (!res.ok) { if (res.status === 404 || res.status === 403) inviteMsg = '이 초대 링크는 더 이상 쓸 수 없어요. 새로 만들어 주세요.'; return }
+    const next: CrewFriend[] = res.data.members.map((m) => ({ id: 'r_' + m.id, name: m.name, rel: '초대', p: { y: m.y, m: m.m, d: m.d, hh: m.hh, mm: m.mm, gender: m.gender, unk: m.unk, lat: d.lat, lon: d.lon, place: '' } }))
+    const sig = JSON.stringify(next.map((x) => x.id))
+    if (sig !== remoteSig) { remote = next; remoteSig = sig; draw() }
+  }
   const draw = () => {
-    const fr = d.friends()
+    const fr = all()
     const people: CrewPerson[] = [personOf('me', d.me.name || '나', d.me.gender, d.resultOf(d.me)), ...fr.map((f) => personOf(f.id, f.name, f.p.gender, d.resultOf(f.p)))]
     const n = fr.length
     const room = analyzeRoom(people)
@@ -41,6 +65,14 @@ export function showCrew(d: CrewDeps) {
     const dots = `<div class="crbar" aria-label="무리 지도 단계">${STAGES.map((s) => `<span class="crdot${n >= s.at ? ' on' : ''}"><b>${s.at}</b><i>${esc(s.name)}</i></span>`).join('')}</div>`
     const head = `<article class="card yr crhead"><p class="crsub">우리 무리 지도</p><h2>${esc(st.title)}</h2>
       <p class="dbody">${n === 0 ? '친구를 넣으면 내 사주에 모자란 기운을 누가 채워주는지, 무리에서 각자 무슨 역할인지 알려드려요.' : `지금 ${n}명${st.next ? ` · ${st.next.at - n}명 더 모이면 “${esc(st.next.name)}”` : ' · 최고 단계예요'}`}</p>${dots}</article>`
+
+    const room0 = loadRoom()
+    const inviteHtml = `<article class="card yr" id="crinv"><h3>친구에게 링크 보내기</h3>
+      <p class="note">링크를 받은 친구가 이름과 생일만 넣으면 이 지도에 바로 올라와요. 친구 화면에는 “이 무리에서 나는 어떤 사람”이 먼저 나와서, 친구들끼리 퍼지기 쉬워요.</p>
+      ${room0 ? `<div class="crlinkbox"><input readonly value="${esc(link(room0))}" aria-label="초대 링크" id="crlink"></div>
+      <div class="row"><button class="go" type="button" id="crsend">링크 보내기</button></div>
+      <div class="row"><button class="go ghost" type="button" id="crrefresh">들어온 친구 불러오기</button></div>` : `<button class="go" type="button" id="crmk">초대 링크 만들기</button>`}
+      <p class="note" id="crinvmsg" role="status">${esc(inviteMsg)}</p></article>`
 
     // 1) 내게 채워주는 친구
     const fills = fr.map((f, i) => ({ f, p: people[i + 1], fill: bestFill(me, people[i + 1]) })).sort((x, y) => y.fill.score - x.fill.score)
@@ -76,7 +108,7 @@ export function showCrew(d: CrewDeps) {
       roomHtml = `<article class="card yr"><h3>한 방 분석</h3>${gl ? `<p class="lead">${esc(gl.name)}님이 무리의 접착제예요. 이 사람이 빠지면 무리가 둘로 갈라지기 쉬워요.</p>` : ''}<ul class="crplain">${lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul></article>`
     } else roomHtml = `<article class="card yr crlock"><h3>🔒 한 방 분석</h3><p class="note">친구 ${Math.max(0, 5 - n)}명만 더 넣으면 “누가 빠지면 무리가 깨지는지, 누구와 누가 부딪히는지”가 나와요.</p></article>`
 
-    const add = n < MAX ? `<article class="card yr" id="cradd"><h3>친구 넣기</h3>
+    const add = fr.length < MAX ? `<article class="card yr" id="cradd"><h3>친구 넣기</h3>
       <div class="row"><label class="lbl" for="crn">이름 또는 별명</label><input id="crn" maxlength="10" placeholder="예: 민수"></div>
       <div class="row"><label class="lbl" for="crb">생년월일 8자리 (양력)</label><input id="crb" inputmode="numeric" maxlength="8" placeholder="예: 19960315"></div>
       <div class="row"><label class="lbl" for="crt">태어난 시 (모르면 비워두기)</label><input id="crt" inputmode="numeric" maxlength="4" placeholder="예: 0930"></div>
@@ -97,7 +129,7 @@ export function showCrew(d: CrewDeps) {
     const share = n >= 1 ? `<article class="card yr"><h3>무리 지도 공유하기</h3><p class="note">친구들에게 “너는 우리 무리에서 뭐야?” 하고 보내보세요.</p>
       <div class="row"><button class="go" type="button" id="crshare">이미지로 공유하기</button></div><div class="row"><button class="go ghost" type="button" id="crcopy">글로 복사하기</button></div></article>` : ''
 
-    out.innerHTML = head + todayHtml + fillHtml + oneLine + roleHtml + roomHtml + cta + share + add
+    out.innerHTML = head + inviteHtml + todayHtml + fillHtml + oneLine + roleHtml + roomHtml + cta + share + add
 
     const gv = (id: string) => (document.getElementById(id) as HTMLInputElement | HTMLSelectElement).value.trim()
     document.getElementById('crgo')?.addEventListener('click', () => {
@@ -117,10 +149,29 @@ export function showCrew(d: CrewDeps) {
       draw()
       window.scrollTo({ top: 0, behavior: 'smooth' })
     })
+    document.getElementById('crmk')?.addEventListener('click', async () => {
+      const msg = document.getElementById('crinvmsg')!; msg.textContent = '링크 만드는 중…'
+      const res = await api<Room & { error?: string }>({ op: 'create', title: `${d.me.name || '나'}님의 무리` })
+      if (!res.ok) { msg.textContent = '지금은 링크를 만들 수 없어요. 잠시 뒤에 다시 시도해 주세요.'; return }
+      try { localStorage.setItem(ROOM_KEY, JSON.stringify({ slug: res.data.slug, key: res.data.key })) } catch { /* 저장 못 하면 이 화면에서만 */ }
+      inviteMsg = ''; draw(); void sync()
+    })
+    document.getElementById('crsend')?.addEventListener('click', async () => {
+      const r = loadRoom(); if (!r) return
+      const msg = document.getElementById('crinvmsg')!
+      const text = `${d.me.name || '나'}님이 우리 무리 지도에 초대했어요. 이름이랑 생일만 넣으면 “이 무리에서 나는 뭐야?”가 바로 나와요 👇`
+      if (navigator.share) { try { await navigator.share({ title: '우리 무리 지도', text, url: link(r) }); return } catch { /* 취소 */ } }
+      try { await navigator.clipboard.writeText(text + '\n' + link(r)); msg.textContent = '링크를 복사했어요. 단톡방에 붙여넣어 보세요.' } catch { (document.getElementById('crlink') as HTMLInputElement)?.select(); msg.textContent = '링크를 길게 눌러 복사해 주세요.' }
+    })
+    document.getElementById('crrefresh')?.addEventListener('click', async () => { remoteSig = ''; document.getElementById('crinvmsg')!.textContent = '불러오는 중…'; await sync(); const m = document.getElementById('crinvmsg'); if (m) m.textContent = `초대로 들어온 친구 ${remote.length}명` })
     out.querySelectorAll<HTMLElement>('[data-go]').forEach((b) => b.addEventListener('click', () => d.go(b.dataset.go!)))
     out.querySelectorAll<HTMLElement>('[data-del]').forEach((b) => b.addEventListener('click', () => {
-      const f = d.friends().find((q) => q.id === b.dataset.del)
+      const f = all().find((q) => q.id === b.dataset.del)
       if (!f || !confirm(`${f.name}님을 무리에서 지울까요?`)) return
+      if (f.id.startsWith('r_')) {
+        const r = loadRoom(); if (r) void api({ op: 'remove', slug: r.slug, key: r.key, id: f.id.slice(2) }).then(() => { remote = remote.filter((q) => q.id !== f.id); remoteSig = ''; draw() })
+        return
+      }
       d.save(d.friends().filter((q) => q.id !== b.dataset.del)); draw()
     }))
 
@@ -142,6 +193,7 @@ export function showCrew(d: CrewDeps) {
     })
   }
   draw()
+  void sync()
 }
 
 /** 공유 이미지: 방 한줄평과 각자의 역할을 한 장에 */

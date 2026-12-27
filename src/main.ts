@@ -66,6 +66,7 @@ import { wealthChapters } from './wealth-chapters'
 import { examChapters } from './exam-chapters'
 import { matchCalc } from './myeongri/match'
 import { showCrew } from './crew-ui'
+import { showCrewJoin } from './crew-join'
 import { plainRead } from './myeongri/plain'
 import { makeKoName, type Gender } from './i18n/koname'
 import { readName, WX_KO, type Wx } from './myeongri/name'
@@ -2157,7 +2158,9 @@ function lockedHtml(kind: 'need-login' | 'need-pay'): string {
   const p = CATALOG[mode]; const ko = lang === 'ko'
   return `<article class="card"><h2>${esc(ko ? (p?.nameKo ?? '') : mode)}</h2><p>${ko ? (kind === 'need-login' ? '로그인하면 볼 수 있어요.' : '전체 풀이는 결제 후 볼 수 있어요.') : (kind === 'need-login' ? 'Please sign in to view this.' : 'The full reading is available after purchase.')}</p></article>`
 }
+let joinMode = false
 function render() {
+  if (joinMode) return
   if (mode === 'home') { guestAsk = false; editMine = false; editFriendId = null }
   else if (!PROFILE_MODES.includes(mode) && !SELF_MODES.includes(mode)) { guestAsk = false; editMine = false; editFriendId = null }
   if (mode === 'newyear') { mode = 'year'; yearSel = Math.max(0, Math.min(1, 2027 - new Date().getFullYear())); yearAll = true; newYearMode = true } else if (mode !== 'year') newYearMode = false
@@ -2654,10 +2657,18 @@ function bindShare() {
 
 { const mid = mainId(); if (mid !== 'me') { const f = loadFriends().find((q) => q.id === mid); if (f) guestProfile = f.p; else setMain('me') } }
 { const mid = mainId(); if (mid !== 'me') { const f = loadFriends().find((q) => q.id === mid); if (f) guestProfile = f.p; else setMain('me') } }
-render()
-showSplash()
-setTimeout(() => { if (mode === 'home') maybeNotice((g) => { if (g === 'story') (document.querySelector('[data-story]') as HTMLElement | null)?.click() }) }, 1500)
-setTimeout(() => void loadAstro(), 1200) // 첫 화면이 뜬 뒤 미리 받아 둔다
+const crewSlug = new URLSearchParams(location.search).get('crew')
+if (crewSlug && /^[a-z0-9]{6,12}$/.test(crewSlug)) {
+  // 친구가 초대 링크로 들어온 경우: 사이트 첫 화면 대신 합류 화면부터 보여준다(다른 곳의 render() 호출이 덮어쓰지 않게 잠근다)
+  joinMode = true
+  void showCrewJoin(crewSlug, { root: app, resultOf, esc, lat: SEOUL.lat, lon: SEOUL.lon, home: () => { history.replaceState(null, '', location.pathname); location.reload() } })
+} else {
+  if (new URLSearchParams(location.search).get('go') === 'crew') { history.replaceState(null, '', location.pathname); startService('crew' as Mode) }
+  render()
+  showSplash()
+  setTimeout(() => { if (mode === 'home') maybeNotice((g) => { if (g === 'story') (document.querySelector('[data-story]') as HTMLElement | null)?.click() }) }, 1500)
+  setTimeout(() => void loadAstro(), 1200) // 첫 화면이 뜬 뒤 미리 받아 둔다
+}
 // 탭을 켜 둔 채 날짜가 바뀌면(자정이 지나거나 다음 날 다시 열면) 어제 화면이 그대로 남는다.
 // 화면에 돌아왔을 때 날짜가 달라졌으면 오늘 기준으로 다시 그린다. 입력 중인 화면은 건드리지 않는다.
 let shownDay = new Date().toDateString()

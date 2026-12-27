@@ -1200,3 +1200,7 @@ input[type=text],select,textarea{background:#fff;border:1.5px solid var(--line);
 .crtd{display:flex;gap:12px;align-items:center;margin-top:6px}.crtd .crav{position:static;width:56px;height:56px}.crtd p{margin:4px 0 0;font-size:14px}
 .crcta{display:grid;gap:8px;margin-top:10px}
 .crtd .crlv{margin:0 0 0 6px}
+.crjoin{max-width:520px;margin:0 auto;padding:28px 20px 60px;display:grid;gap:12px}
+.crjoin h1{margin:0;font-size:24px;line-height:1.35}
+.crbig{width:160px;height:160px;border-radius:50%;object-fit:cover;background:var(--bg2);justify-self:center}
+.crlinkbox input{width:100%;font-size:13px}

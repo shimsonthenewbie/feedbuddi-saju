@@ -6,6 +6,7 @@
  */
 import { D1Store, MemoryStore, DAILY_CAP, SOON_MS, effective, isTicketId, type D1, type Store, type View, type Sort } from './tickets'
 import { handleAuth, type AuthEnv } from './auth'
+import { handleCrew } from './crew'
 import { buildReportRequest, type Part, type Tone } from '../src/report-prompt'
 import { buildDreamRequest, type DreamInput } from '../src/dream-prompt'
 import { buildTaegilRequest, type TaegilCand } from '../src/taegil-prompt'
@@ -186,6 +187,7 @@ export default {
     const store = storeOf(env)
     const now = Date.now()
     { const r = await handleAuth(req, env, now); if (r) return r }
+    { const r = await handleCrew(req, env, now); if (r) return r }
 
     // 결제 확인 없이 질문권 발급 금지. 이 경로는 테스트 비밀값이 설정된 환경에서만 열린다.
     // (실제 결제 연동 후에는 결제 웹훅이 store.issue()를 호출하고, 이 경로는 쓰지 않는다.)
