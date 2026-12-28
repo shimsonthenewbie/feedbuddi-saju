@@ -459,7 +459,7 @@ function mdLite(text: string): string {
   return text.split(/\n{2,}/).map((b) => b.trim()).filter(Boolean).map((b) => {
     const clean = b.replace(/\*\*/g, '').replace(/^#{1,4}\s*/, '')
     if (/^\d+\.\s/.test(clean) && clean.length < 60 && !clean.includes('\n')) return `<h3 class="rph">${esc(clean.replace(/^\d+\.\s*/, ''))}</h3>`
-    const lines = clean.split('\n')
+    const lines = clean.split('\n').filter((l) => !/^\s*\|?\s*:?-{2,}/.test(l)).map((l) => (/^\s*\|.*\|\s*$/.test(l) ? '- ' + l.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim()).join(' · ') : l))
     if (lines.every((l) => /^\s*[-•*]\s+/.test(l))) return `<ul>${lines.map((l) => `<li>${esc(l.replace(/^\s*[-•*]\s+/, '').replace(/^\[[ xX]?\]\s*/, '☐ '))}</li>`).join('')}</ul>`
     return lines.map((l) => (/^#{1,4}\s/.test(l) || (/^\d+[.\-)]\s?/.test(l) && l.length < 50) ? `<h4>${esc(l.replace(/^#{1,4}\s*/, ''))}</h4>` : `<p>${esc(l)}</p>`)).join('')
   }).join('')
