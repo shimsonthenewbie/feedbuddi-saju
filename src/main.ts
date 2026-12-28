@@ -104,8 +104,8 @@ const T = {
     faceNone: '얼굴을 찾지 못했어요. 밝은 곳에서 정면으로 찍어 주세요.', faceMany: '여러 얼굴이 보여요. 한 사람만 나오게 찍어 주세요.',
     faceSide: '얼굴이 옆으로 돌아가 있어요. 정면으로 다시 찍어 주세요.', faceTilt: '고개가 기울어져 있어요. 바르게 세우고 다시 찍어 주세요.', faceAngle: (yw: number, pt: number, rl: number) => `정면을 바라보는 사진을 올려 주세요. (얼굴이 좌우 ${yw}°, 상하 ${pt}°, 기울기 ${rl}° 만큼 벗어나 있어요)`, ringCaps: ['얼굴을 분석하는 중…', '인상의 특징을 살펴보는 중…', '타고난 성향을 읽는 중…', '리포트를 만드는 중…'], faceFail: '분석을 마치지 못했어요. 잠시 후 다시 시도해 주세요.',
     faceAgain: '다른 사진으로 다시 보기', faceToSaju: '사주도 함께 보기', faceKept: '사진은 저장되지 않아요. 이 화면을 닫으면 사라져요.',
-    rpT: '종합 사주 리포트', rpD: '내 사주를 12단계로 깊이 있게 풀어봐요. 타고난 성향부터 평생의 흐름, 돈·직업·연애·결혼·건강·가족, 대운과 중요한 해까지 한눈에 살펴볼 수 있어요.',
-    rpList: ['현재 상황 풀이', '원국 핵심 구조', '평생 총운', '금전운', '직업운', '연애·결혼운', '건강·가족운', '대운·세운 해석', '생활 속 조언'],
+    rpT: '종합 사주 리포트', rpD: '타고난 성향부터 평생 흐름, 돈·직업, 연애·결혼, 건강·관계, 대운·세운, 월별 흐름, 3개월 실천 계획까지 한 권으로 정리해 드려요.',
+    rpList: ['한 장 요약', '고민 맞춤 답변', '나의 성향 구조', '평생 흐름', '돈과 직업', '연애와 결혼', '건강·관계', '대운·세운·월별 흐름', '3개월 실천 계획'],
     rpTone: '말투', rpPro: '냉정한 전문가', rpWarm: '따뜻한 상담가', rpMake: '내 평생 사주 리포트 받기', rpNoTicket: '리포트를 받으려면 질문권이 필요해요. 결제 기능은 준비 중이에요.',
     rpBusy: (n: number) => `${n}/4 파트를 쓰는 중이에요. 파트마다 1분쯤 걸려요. 화면을 닫지 마세요.`, rpFail: '일부 내용을 완성하지 못했어요. 완성된 내용부터 보여드려요.', rpFailAll: '풀이를 불러오지 못했어요. 질문권은 그대로예요. 잠시 후 다시 시도해 주세요.',
     rpFreeT: '내 AI(제미나이·챗GPT)에서 무료로 받기', rpFreeD: '사주 데이터가 담긴 요청문을 복사해 제미나이나 챗GPT에 붙여 넣어 주세요. 1/4부터 순서대로 같은 대화창에 보내면 돼요.', rpCopy: (n: number) => `${n}/4 복사`, rpCopied: '복사했어요.',
@@ -458,9 +458,9 @@ const rpTicket = () => { try { return localStorage.getItem('fb-saju-ticket') || 
 function mdLite(text: string): string {
   return text.split(/\n{2,}/).map((b) => b.trim()).filter(Boolean).map((b) => {
     const clean = b.replace(/\*\*/g, '').replace(/^#{1,4}\s*/, '')
-    if (/^\d+\.\s/.test(clean) && clean.length < 60 && !clean.includes('\n')) return `<h3 class="rph">${esc(clean)}</h3>`
+    if (/^\d+\.\s/.test(clean) && clean.length < 60 && !clean.includes('\n')) return `<h3 class="rph">${esc(clean.replace(/^\d+\.\s*/, ''))}</h3>`
     const lines = clean.split('\n')
-    if (lines.every((l) => /^\s*[-•*]\s+/.test(l))) return `<ul>${lines.map((l) => `<li>${esc(l.replace(/^\s*[-•*]\s+/, ''))}</li>`).join('')}</ul>`
+    if (lines.every((l) => /^\s*[-•*]\s+/.test(l))) return `<ul>${lines.map((l) => `<li>${esc(l.replace(/^\s*[-•*]\s+/, '').replace(/^\[[ xX]?\]\s*/, '☐ '))}</li>`).join('')}</ul>`
     return lines.map((l) => (/^#{1,4}\s/.test(l) || (/^\d+[.\-)]\s?/.test(l) && l.length < 50) ? `<h4>${esc(l.replace(/^#{1,4}\s*/, ''))}</h4>` : `<p>${esc(l)}</p>`)).join('')
   }).join('')
 }
@@ -528,7 +528,7 @@ function showReport() {
           const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1)
           if (!line) continue
           const m = JSON.parse(line) as { part?: number; text?: string; error?: string; done?: boolean }
-          if (m.text) { got++; box.insertAdjacentHTML('beforeend', `<article class="rcard rp">${mdLite(m.text)}</article>`); msg.textContent = got < 4 ? x.rpBusy(got + 1) : ''; try { localStorage.removeItem('fb-saju-ticket') } catch { /* 사용한 질문권은 지운다 */ } }
+          if (m.text) { got++; const ci = m.text.search(/^#{1,3}\s*15\.\s/m); const main = ci >= 0 ? m.text.slice(0, ci) : m.text; if (ci >= 0) box.insertAdjacentHTML('afterbegin', `<article class="rcard rp sumcard">${mdLite(m.text.slice(ci))}</article>`); if (main.trim()) box.insertAdjacentHTML('beforeend', `<article class="rcard rp">${mdLite(main)}</article>`); msg.textContent = got < 4 ? x.rpBusy(got + 1) : ''; try { localStorage.removeItem('fb-saju-ticket') } catch { /* 사용한 질문권은 지운다 */ } }
           if (m.error) failed = true
         }
       }

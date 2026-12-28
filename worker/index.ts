@@ -7,7 +7,7 @@
 import { D1Store, MemoryStore, DAILY_CAP, SOON_MS, effective, isTicketId, type D1, type Store, type View, type Sort } from './tickets'
 import { handleAuth, type AuthEnv } from './auth'
 import { handleCrew } from './crew'
-import { buildReportRequest, type Part, type Tone } from '../src/report-prompt'
+import { buildReportRequest, splitInternal, type Part, type Tone } from '../src/report-prompt'
 import { buildDreamRequest, type DreamInput } from '../src/dream-prompt'
 import { buildTaegilRequest, type TaegilCand } from '../src/taegil-prompt'
 
@@ -101,7 +101,7 @@ async function rewrite(b: AskBody, env: Env): Promise<Card[] | null> {
 }
 
 /** 종합 리포트: 4개 파트를 차례로 만들어 줄 단위(JSON)로 흘려 보낸다. 질문권 1장 = 리포트 1건. */
-async function geminiText(env: Env, system: string, user: string, ms: number, opt: { model?: string; thinking?: number; temp?: number } = {}): Promise<string | null> {
+async function geminiText(env: Env, system: string, user: string, ms: number, opt: { model?: string; thinking?: number; temp?: number; maxTokens?: number } = {}): Promise<string | null> {
   const model = opt.model || env.GEMINI_MODEL || 'gemini-2.5-flash'
   const ctl = new AbortController()
   const timer = setTimeout(() => ctl.abort(), ms)
@@ -112,7 +112,7 @@ async function geminiText(env: Env, system: string, user: string, ms: number, op
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: system }] },
         contents: [{ role: 'user', parts: [{ text: user }] }],
-        generationConfig: { temperature: opt.temp ?? 0.6, maxOutputTokens: 8192, thinkingConfig: { thinkingBudget: opt.thinking ?? 0 } },
+        generationConfig: { temperature: opt.temp ?? 0.6, maxOutputTokens: opt.maxTokens ?? 8192, thinkingConfig: { thinkingBudget: opt.thinking ?? 0 } },
       }),
     })
     if (!res.ok) return null
@@ -144,19 +144,25 @@ function reportStream(body: { data: string; tone: Tone }, env: Env, onFirstFail:
   const send = (o: unknown) => w.write(enc.encode(JSON.stringify(o) + '\n'))
   const run = (async () => {
     let prev = ''
+    let handoff = ''
+    let dedup = ''
     let okParts = 0
     for (const part of [1, 2, 3, 4] as Part[]) {
-      const rq = buildReportRequest(body.data, part, { tone: body.tone, previousSummary: prev || undefined })
-      let text = await geminiText(env, rq.system, rq.user, 110_000)
-      if (!text) text = await geminiText(env, rq.system, rq.user, 110_000) // 한 번 더 시도
+      const rq = buildReportRequest(body.data, part, { tone: body.tone, previousSummary: prev || undefined, handoff: handoff || undefined, dedup: dedup || undefined })
+      const opt = { maxTokens: 16384 }
+      let text = await geminiText(env, rq.system, rq.user, 150_000, opt)
+      if (!text) text = await geminiText(env, rq.system, rq.user, 150_000, opt) // 한 번 더 시도
       if (!text) {
         if (okParts === 0) await onFirstFail()
         await send({ part, error: 'ai_failed', refunded: okParts === 0 })
         break
       }
       okParts++
-      prev = (prev ? prev + '\n' : '') + digest(text)
-      await send({ part, text })
+      const sp = splitInternal(text)
+      if (sp.handoff) handoff = sp.handoff
+      if (sp.dedup) dedup = sp.dedup
+      prev = (prev ? prev + '\n' : '') + digest(sp.body)
+      await send({ part, text: sp.body })
     }
     await send({ done: true, parts: okParts })
     await w.close()
