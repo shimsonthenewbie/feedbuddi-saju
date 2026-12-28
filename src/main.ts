@@ -1258,7 +1258,9 @@ function navHtml(): string {
 
 
 type Svc = { go: Mode; hj: string; name: string; desc: string; price: string; cats: string[]; tag?: string; pts?: string[]; who?: string }
-const KO_CATS = ['전체', '운세', '연애·결혼', '가족·아이', '시험·학업', '친구·관계', '반려동물', '직업·고민', '내 사주', '타로·재미']
+const KO_CATS = ['전체', '무료', '오늘·올해', '연애·결혼', '친구·관계', '직업·시험·고민', '가족·아이', '나를 알아보기', '재미·타로']
+/** 탭 하나에 서비스가 들어가는지 — '무료' 탭은 가격이 무료인 것만 */
+const inCat = (v: { cats: string[]; price: string }, c: string): boolean => c === '전체' || (c === '무료' ? v.price === '무료' : v.cats.includes(c))
 const KO_SVC: Svc[] = [
   { pts: ['매일 보는 애정·재물·직장·건강 점수', '아침·점심·저녁의 좋은 시기와 쉬어 갈 때', '내 사주와 오늘의 합·충 관계 풀이'], who: '매일 아침 하루 계획을 세울 때', go: 'today', hj: '運', name: '오늘의 운세', desc: '애정·재물·직장·건강 점수와 시간대별 흐름', price: '무료', cats: ['오늘·미래'], tag: 'HOT' },
   { pts: ['사주 여덟 글자와 오행 분포 한눈에 보기', '타고난 성향과 강점·약점 풀이', '어려운 사주 용어를 쉽게 설명'], who: '내 사주를 처음 보는 분께 추천', go: 'solo', hj: '命', name: '내 사주 (무료 풀이)', desc: '사주 여덟 글자와 타고난 성향 풀이', price: '무료', cats: ['나를 알아보기'] },
@@ -1317,7 +1319,19 @@ const KO_SVC: Svc[] = [
   TOC['pet'] = { hook: '반려동물과 나의 궁합 점수와, 내 사주에 맞는 동물을 알려 드려요.', gives: ['궁합 점수', '반려동물의 기질', '서로에게 힘이 되는 점', '어울리는 동물'], chapters: [['궁합 점수', []], ['반려동물의 기질', []], ['서로에게 힘이 되는 점', []], ['어울리는 동물', []]] }
   KO_SVC.push({ go: 'pregday', hj: '祈', name: '임신 길일', desc: '아이를 기다리며 마음을 모으는 좋은 날', price: '무료', cats: ['가족·아이'], tag: 'NEW', pts: ['옛 책력으로 고른 좋은 날', '내 띠와 맞는 날 먼저 보기', '병원 일정이나 배란일과는 별개인 전통 참고'], who: '아이를 기다리며 좋은 날을 챙기고 싶은 분' })
   TOC['pregday'] = { hook: '아이를 기다리는 마음을 모으고 싶은 날, 옛 책력이 말하는 좋은 날을 골라 드려요. 의학적 시기와는 별개예요.', gives: ['좋은 날 후보', '피할 날', '내 띠와의 궁합'], chapters: [['좋은 날 후보', []], ['피하면 좋은 날', []], ['내 띠와 맞는 날', []]] }
-  const order = KO_CATS.slice(1)
+  /* 새 대분류로 한 번에 정리(서비스 키 기준). 목록에 없는 서비스는 예전 이름을 새 이름으로 옮긴다 */
+  const NEW_CAT: Record<string, string[]> = {
+    today: ['오늘·올해'], year: ['오늘·올해'], newyear: ['오늘·올해'], tojeong: ['오늘·올해'], iching: ['오늘·올해', '재미·타로'], taegil: ['오늘·올해'], gusung: ['오늘·올해'], past: ['오늘·올해'],
+    match: ['연애·결혼'], pick: ['연애·결혼'], mbti: ['연애·결혼', '나를 알아보기'], some: ['연애·결혼'], love: ['연애·결혼'], charm: ['연애·결혼'], escape: ['연애·결혼'], marry: ['연애·결혼'], bf: ['연애·결혼'], gf: ['연애·결혼'],
+    friend: ['친구·관계'], crew: ['친구·관계'], fight: ['친구·관계'], makeup: ['친구·관계'], betray: ['친구·관계'],
+    ask: ['직업·시험·고민'], wealth: ['직업·시험·고민'], exam: ['직업·시험·고민'], univ: ['직업·시험·고민'], study: ['직업·시험·고민'],
+    kid: ['가족·아이'], kidguide: ['가족·아이'], gifted: ['가족·아이'], preg: ['가족·아이'], samsin: ['가족·아이'], parent: ['가족·아이'], pregday: ['가족·아이'], pet: ['가족·아이'],
+    solo: ['나를 알아보기'], report: ['나를 알아보기'], astro: ['나를 알아보기'], face: ['나를 알아보기'], hand: ['나를 알아보기'], name: ['나를 알아보기'],
+    tarot: ['재미·타로'], dream: ['재미·타로'], koname: ['재미·타로'],
+  }
+  const OLD_TO_NEW: Record<string, string> = { '운세': '오늘·올해', '시험·학업': '직업·시험·고민', '직업·고민': '직업·시험·고민', '반려동물': '가족·아이', '내 사주': '나를 알아보기', '타로·재미': '재미·타로' }
+  KO_SVC.forEach((v) => { v.cats = NEW_CAT[v.go as string] ?? [...new Set(v.cats.map((c) => OLD_TO_NEW[c] ?? c))] })
+  const order = KO_CATS.slice(2)
   KO_SVC.sort((a, b) => order.indexOf(a.cats[0]) - order.indexOf(b.cats[0]))
 }
 
@@ -1415,7 +1429,7 @@ function bindBanner() {
 }
 let homeCat = '전체'
 function feedHtml(): string {
-  const list = KO_SVC.filter((s) => homeCat === '전체' || s.cats.includes(homeCat))
+  const list = KO_SVC.filter((s) => inCat(s, homeCat))
   if (homeCat === '연애·결혼') {
     const LV: Record<string, [string, string, string]> = { match: ['love-couple.jpg', '50% 40%', '#끌림 #갈등 #결혼궁합'], pick: ['love-wide.jpg', '80% 72%', '#오늘의선택 #썸 #고백'], mbti: ['love-monkey.jpg', '50% 50%', '#연애성향 #나의스타일'], some: ['love-couple.jpg', '50% 40%', '#썸 #고백타이밍 #호감신호'], love: ['love-wide.jpg', '75% 60%', '#연애성향 #인연시기'], charm: ['love-slush.jpg', '50% 50%', '#나의매력 #장점어필'], escape: ['love-wide.jpg', '95% 85%', '#솔로탈출 #인연이오는때'], marry: ['love-elder.jpg', '50% 50%', '#결혼시기 #배우자자리'] }
     return list.map((s) => { const v = LV[s.go] || LV.match; return `<li class="lvc"><button type="button" data-detail="${s.go}"><span class="lvi"><img src="/char/${v[0]}" alt="" loading="lazy" style="object-position:${v[1]}"><i class="lvb">${s.tag || (/무료/.test(s.price) ? '무료' : '연애')}</i></span><b>${esc(s.name)}</b><em>${esc(s.desc)}</em><span class="lvt">${v[2]}</span></button></li>` }).join('')
@@ -1466,21 +1480,21 @@ function rowHtml(title: string, gos: string[], rank = false): string {
   return `<section class="nrow"><div class="nrh"><h3 class="nrt">${esc(title)}</h3><button type="button" class="nrall" data-mode="menu">전체보기 ›</button></div><div class="nrs${rank ? ' rank' : ''}">${items.map((v, i) => `<button type="button" class="pc" data-detail="${v.go}" style="--pi:${i % 5}">${rank ? `<em class="pcn">${i + 1}</em>` : ''}<span class="pcimg"><span class="pchj">${v.hj}</span>${love(v.go) ? `<img class="chr" src="/char/${love(v.go)}" alt="" loading="lazy" style="object-position:${love(v.go).includes('wide') ? '85% 78%' : '50% 35%'}">` : chImg('menu-' + v.go)}${v.tag ? `<i class="pctag">${v.tag}</i>` : ''}</span><b class="pcname">${esc(v.name)}</b><span class="pcsub">${esc(/무료/.test(v.price) ? '무료' : v.price)}</span></button>`).join('')}</div></section>`
 }
 function koRows(): string {
-  const byCat = (c: string) => KO_SVC.filter((v) => v.cats.includes(c)).map((v) => v.go as string)
+  const byCat = (c: string) => KO_SVC.filter((v) => inCat(v, c)).map((v) => v.go as string)
   return [
     rowHtml('오늘 많이 보는 운세', ['today', 'newyear', 'match', 'tarot', 'dream', 'tojeong', 'wealth', 'face', 'year', 'taegil']),
-    rowHtml('연애·궁합', byCat('연애·궁합')),
-    rowHtml('고민·좋은 시기', byCat('고민·좋은 시기')),
+    rowHtml('연애·궁합', byCat('연애·결혼')),
+    rowHtml('고민·좋은 시기', byCat('직업·시험·고민')),
     rowHtml('나를 알아보기', byCat('나를 알아보기')),
-    rowHtml('재미로 보기', byCat('재미로 보기')),
+    rowHtml('재미로 보기', byCat('재미·타로')),
   ].join('')
 }
 /* ───────── 배민식 홈 ───────── */
 const SHORTN: Record<string, string> = { mbti: '사주 MBTI', astro: '별자리', face: '관상', hand: '손 관상', iching: '주역', wealth: '재물·직업', exam: '시험 날', name: '이름 풀이', koname: '한국 이름', report: '종합 리포트', solo: '내 사주', gusung: '구성기학', taegil: '좋은 날', tojeong: '토정비결', newyear: '신년 운세', year: '월별 운세', tomorrow: '내일 운세', pick: '오늘의 선택', ask: '고민 상담', dream: '꿈해몽' }
-const BM_TABS = ['전체', '오늘·미래', '연애·궁합', '고민·좋은 시기', '나를 알아보기', '재미로 보기']
+const BM_TABS = KO_CATS
 let bmTab = '전체'
 function bmPagesHtml(): string {
-  const list = KO_SVC.filter((v) => bmTab === '전체' || v.cats.includes(bmTab))
+  const list = KO_SVC.filter((v) => inCat(v, bmTab))
   const pages: Svc[][] = []
   for (let i = 0; i < list.length; i += 10) pages.push(list.slice(i, i + 10))
   const cell = (v: Svc) => `<button type="button" class="bmi" data-detail="${v.go}"><span class="bmpic">${chImg('menu-' + v.go)}${v.tag ? `<i class="bmtag">${esc(v.tag)}</i>` : ''}</span><span class="bmn">${esc(SHORTN[v.go] || v.name)}</span></button>`
