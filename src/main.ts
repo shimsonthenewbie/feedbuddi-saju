@@ -2711,21 +2711,24 @@ try {
   const q = new URLSearchParams(location.search)
   const tk = q.get('tk') ?? ''
   if (/^[0-9a-f]{32}$/.test(tk)) {
-    localStorage.setItem('fb-saju-ticket', tk)
+    // 이미 가진 질문권을 말없이 덮어쓰지 않는다(남이 보낸 링크로 내 질문권이 사라지는 것 방지)
+    const had = localStorage.getItem('fb-saju-ticket')
+    if (!had || had === tk || window.confirm(lang === 'ko' ? '이미 가진 질문권이 있어요. 링크의 질문권으로 바꿀까요? 바꾸면 지금 가진 질문권은 이 기기에서 사라져요.' : 'You already have a ticket. Replace it with the one in this link? Your current ticket will be removed from this device.')) localStorage.setItem('fb-saju-ticket', tk)
     q.delete('tk')
     history.replaceState(null, '', location.pathname + (q.toString() ? `?${q}` : '') + location.hash)
   }
 } catch { /* 저장소를 쓸 수 없으면 건너뜀 */ }
 function acctBind() {
   document.getElementById('aout')?.addEventListener('click', async () => {
-    await acctLogout()
+    if (!(await acctLogout())) { acct.msg = '로그아웃하지 못했어요. 잠시 후 다시 시도해 주세요.'; render(); return }
     acct.in = false; acct.synced = false; acct.askConsent = false; acct.msg = '로그아웃했어요. 이 기기에 저장된 내 사주도 삭제했어요.'
     clearProfile(); storeFriendsLocalOnly([])
     render()
   })
   document.getElementById('adel')?.addEventListener('click', async () => {
     if (!window.confirm('계정과 서버에 저장된 내 사주를 모두 삭제해요. 되돌릴 수 없어요. 계속할까요?')) return
-    await deleteAccount()
+    // 서버에서 실제로 지워졌을 때만 완료라고 말한다
+    if (!(await deleteAccount())) { acct.msg = '탈퇴하지 못했어요. 잠시 후 다시 시도해 주세요.'; render(); return }
     acct.in = false; acct.synced = false; acct.askConsent = false; acct.msg = '탈퇴가 완료됐어요. 서버에 저장된 정보를 모두 삭제했어요.'
     clearProfile(); storeFriendsLocalOnly([])
     render()

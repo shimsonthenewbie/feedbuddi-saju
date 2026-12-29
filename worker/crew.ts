@@ -2,12 +2,13 @@
  * 우리 무리 지도 초대: 방장이 방을 만들고, 친구가 링크로 들어와 생일을 넣는다. 로그인은 필요 없다.
  * - 방장은 방을 만들 때 받는 비밀 열쇠(ownerKey)를 자기 기기에만 보관한다. 서버에는 열쇠의 SHA-256만 저장한다.
  * - 친구가 넣은 생년월일시는 방장의 지도를 계산하는 데만 쓰고, 화면에는 이름과 결과만 보인다(방장 열쇠로만 읽을 수 있다).
- * - 방 하나에 최대 12명. 방은 90일 동안 새 활동이 없으면 정리 대상이다.
+ * - 방 하나에 최대 12명. 방은 90일 동안 새로 들어온 사람이 없으면 매일 새벽 자동으로 지운다(purgeCrew).
  */
 import type { D1 } from './tickets'
 
 interface CrewEnv { DB?: D1 }
 const MAX_MEMBERS = 12
+export const CREW_KEEP_MS = 90 * 86400_000
 const enc = new TextEncoder()
 const hex = (b: ArrayBuffer | Uint8Array) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('')
 const sha = async (s: string) => hex(await crypto.subtle.digest('SHA-256', enc.encode(s)))
@@ -25,6 +26,14 @@ async function bootstrap(db: D1) {
   await db.prepare('CREATE TABLE IF NOT EXISTS crew_members (id TEXT PRIMARY KEY, slug TEXT NOT NULL, name TEXT NOT NULL, gender TEXT NOT NULL, y INTEGER NOT NULL, m INTEGER NOT NULL, d INTEGER NOT NULL, hh INTEGER NOT NULL, mm INTEGER NOT NULL, unk INTEGER NOT NULL, created_at INTEGER NOT NULL)').bind().run()
   await db.prepare('CREATE INDEX IF NOT EXISTS crew_members_slug ON crew_members(slug)').bind().run()
   ready = true
+}
+
+/** 마지막 활동(방 생성 또는 새 친구)이 90일을 넘은 방과 그 안의 생년월일 기록을 지운다. */
+export async function purgeCrew(db: D1, now: number): Promise<void> {
+  await bootstrap(db)
+  const cut = now - CREW_KEEP_MS
+  await db.prepare('DELETE FROM crew_rooms WHERE created_at<?1 AND NOT EXISTS (SELECT 1 FROM crew_members c WHERE c.slug=crew_rooms.slug AND c.created_at>=?1)').bind(cut).run()
+  await db.prepare('DELETE FROM crew_members WHERE created_at<? AND slug NOT IN (SELECT slug FROM crew_rooms)').bind(cut).run()
 }
 
 export async function handleCrew(req: Request, env: CrewEnv, now: number): Promise<Response | null> {

@@ -3,12 +3,15 @@
  *  1) 질문권은 1회용: 사용 시 원자적으로 'used' 처리(같은 권으로 두 번 못 씀).
  *  2) 같은 구매자(owner)는 COOLDOWN_MS 안에 연속 사용 불가.
  *  3) 하루 전체 AI 호출 상한(DAILY_CAP): 넘으면 AI 대신 엔진 풀이로 돌려 비용 폭주를 막음.
- *  4) AI 호출이 실패하면 질문권을 되돌려 줌(release).
+ *  4) AI 호출이 실패하면 질문권을 되돌려 줌(release). 단, 실패한 호출도 비용이 들므로
+ *     하루 사용량은 되돌리지 않고, 연속 사용 제한도 유지하며, 같은 권의 실패는 하루 MAX_FAILS번까지만 허용한다.
  * 저장소: D1(env.DB)이 있으면 D1, 없으면 메모리(테스트 전용·재시작하면 사라짐).
  */
 export const COOLDOWN_MS = 60_000
 export const TICKET_TTL_MS = 30 * 24 * 3600_000
 export const DAILY_CAP = 500
+/** 질문권 한 장으로 하루에 허용하는 AI 실패 횟수. 넘으면 질문권은 그대로 두고 다음 날까지 쉰다 */
+export const MAX_FAILS = 3
 /** 만료까지 이 기간 이하로 남으면 "임박"으로 본다 */
 export const SOON_MS = 7 * 24 * 3600_000
 /** 사용·만료 후 이 기간이 지난 기록은 자동으로 지운다(개인정보 처리방침의 보유 기간과 같아야 한다) */
@@ -50,6 +53,7 @@ function matches(r: TicketRow, view: View, now: number): boolean {
 export class MemoryStore implements Store {
   t = new Map<string, { owner: string; status: string; exp: number; at: number; usedAt?: number }>()
   b = new Map<string, number>()
+  f = new Map<string, number>()
   async issue(owner: string, now: number) {
     const id = hex(); this.t.set(id, { owner, status: 'unused', exp: now + TICKET_TTL_MS, at: now }); return id
   }
@@ -79,6 +83,7 @@ export class MemoryStore implements Store {
     const t = this.t.get(id)
     if (!t) return 'invalid'
     if (t.status !== 'unused' || t.exp <= now) return 'used_or_expired'
+    if ((this.f.get(`${id}|${day(now)}`) ?? 0) >= MAX_FAILS) return 'cooldown'
     for (const o of this.t.values()) if (o.owner === t.owner && o.usedAt && o.usedAt > now - COOLDOWN_MS) return 'cooldown'
     const d = day(now), n = this.b.get(d) ?? 0
     if (n >= cap) return 'cap'
@@ -87,8 +92,8 @@ export class MemoryStore implements Store {
   }
   async release(id: string, now: number) {
     const t = this.t.get(id); if (!t || t.status !== 'used') return
-    t.status = 'unused'; t.usedAt = undefined
-    const d = day(now); this.b.set(d, Math.max(0, (this.b.get(d) ?? 1) - 1))
+    t.status = 'unused' // usedAt은 남겨 연속 사용 제한을 유지한다
+    const k = `${id}|${day(now)}`; this.f.set(k, (this.f.get(k) ?? 0) + 1)
   }
 }
 
@@ -98,6 +103,10 @@ export interface D1 {
 }
 export class D1Store implements Store {
   constructor(private db: D1) {}
+  /** 실패 횟수 표는 없으면 만든다(운영 DB에 따로 명령을 넣지 않아도 되게) */
+  private async failTable() {
+    await this.db.prepare('CREATE TABLE IF NOT EXISTS ticket_fails (id TEXT NOT NULL, day TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (id, day))').bind().run()
+  }
   async issue(owner: string, now: number) {
     const id = hex()
     await this.db.prepare('INSERT INTO tickets (id,owner,status,created_at,expires_at) VALUES (?,?,?,?,?)').bind(id, owner, 'unused', now, now + TICKET_TTL_MS).run()
@@ -135,6 +144,8 @@ export class D1Store implements Store {
   async purge(now: number) {
     const r = await this.db.prepare('DELETE FROM tickets WHERE COALESCE(used_at, expires_at) < ?').bind(now - KEEP_MS).run()
     await this.db.prepare('DELETE FROM grants WHERE at < ?').bind(now - KEEP_MS).run()
+    await this.failTable()
+    await this.db.prepare('DELETE FROM ticket_fails WHERE day < ?').bind(day(now - 2 * 24 * 3600_000)).run()
     await this.db.prepare('DELETE FROM budget WHERE day < ?').bind(day(now - 40 * 24 * 3600_000)).run()
     return r.meta.changes
   }
@@ -143,6 +154,9 @@ export class D1Store implements Store {
     const row = await this.db.prepare('SELECT status, expires_at FROM tickets WHERE id=?').bind(id).first<{ status: string; expires_at: number }>()
     if (!row) return 'invalid'
     if (row.status !== 'unused' || row.expires_at <= now) return 'used_or_expired'
+    await this.failTable()
+    const f = await this.db.prepare('SELECT n FROM ticket_fails WHERE id=? AND day=?').bind(id, day(now)).first<{ n: number }>()
+    if ((f?.n ?? 0) >= MAX_FAILS) return 'cooldown'
     // 한 문장으로 원자적 처리: 아직 안 쓴 권 + 같은 구매자의 최근 사용 없음
     const r = await this.db.prepare(
       `UPDATE tickets SET status='used', used_at=?1
@@ -158,7 +172,10 @@ export class D1Store implements Store {
     return null
   }
   async release(id: string, now: number) {
-    const r = await this.db.prepare("UPDATE tickets SET status='unused', used_at=NULL WHERE id=? AND status='used'").bind(id).run()
-    if (r.meta.changes === 1) await this.db.prepare('UPDATE budget SET n=MAX(0,n-1) WHERE day=?').bind(day(now)).run()
+    // used_at은 남겨 연속 사용 제한을 유지한다. 하루 사용량(budget)도 되돌리지 않는다.
+    const r = await this.db.prepare("UPDATE tickets SET status='unused' WHERE id=? AND status='used'").bind(id).run()
+    if (r.meta.changes !== 1) return
+    await this.failTable()
+    await this.db.prepare('INSERT INTO ticket_fails (id,day,n) VALUES (?,?,1) ON CONFLICT(id,day) DO UPDATE SET n=n+1').bind(id, day(now)).run()
   }
 }

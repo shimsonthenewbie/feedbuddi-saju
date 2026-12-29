@@ -39,7 +39,7 @@ export async function showCrewJoin(slug: string, d: JoinDeps) {
     <div class="row"><label class="lbl" for="jb">생년월일 8자리 (양력)</label><input id="jb" inputmode="numeric" maxlength="8" placeholder="예: 19960315"></div>
     <div class="row"><label class="lbl" for="jt">태어난 시 (모르면 비워두기)</label><input id="jt" inputmode="numeric" maxlength="4" placeholder="예: 0930"></div>
     <div class="row"><label class="lbl" for="jg">성별</label><select id="jg"><option value="M">남</option><option value="F">여</option></select></div>
-    <label class="crconsent"><input type="checkbox" id="jc"> 내 이름과 생년월일시가 이 무리 지도를 만드는 데 쓰이는 것에 동의해요. 방장 화면에는 이름과 결과만 보이고, 언제든 방장에게 빼달라고 할 수 있어요.</label>
+    <label class="crconsent"><input type="checkbox" id="jc"> 만 14세 이상이고, 내 이름(별명)·생년월일시·성별을 서버에 저장해 이 무리 지도를 만드는 데 쓰는 것에 동의해요. 지도 계산을 위해 이 정보가 방장의 기기로 전달돼요. 90일 동안 새로 들어온 친구가 없으면 자동으로 지워지고, 그 전에도 방장에게 빼달라고 할 수 있어요.</label>
     <p class="note" id="jerr" role="alert"></p>
     <button class="go" id="jgo" type="button">무리에 들어가기</button>`}
   </main>`

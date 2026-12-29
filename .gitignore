@@ -5,3 +5,6 @@ public/mediapipe/
 
 public/fonts/
 scratch/
+.wrangler/
+.dev.vars*
+.env*

@@ -6,7 +6,7 @@
  */
 import { D1Store, MemoryStore, DAILY_CAP, SOON_MS, effective, isTicketId, type D1, type Store, type View, type Sort } from './tickets'
 import { handleAuth, type AuthEnv } from './auth'
-import { handleCrew } from './crew'
+import { handleCrew, purgeCrew } from './crew'
 import { buildReportRequest, splitInternal, type Part, type Tone } from '../src/report-prompt'
 import { buildDreamRequest, type DreamInput } from '../src/dream-prompt'
 import { buildTaegilRequest, type TaegilCand } from '../src/taegil-prompt'
@@ -36,10 +36,16 @@ const LANG: Record<string, string> = {
 const json = (o: unknown, status = 200) =>
   new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } })
 
+/** 요청 본문 전체 크기 상한(바이트). 가장 큰 정상 요청(종합 리포트 6만 자)보다 넉넉하다 */
+const MAX_BODY = 256 * 1024
+const MAX_CARDS = 30000
+const shortList = (v: any, n: number) => Array.isArray(v) && v.length <= n && v.every((p: any) => typeof p === 'string')
+
 function valid(b: any): b is AskBody {
-  return b && typeof b.lang === 'string' && typeof b.cat === 'string' && typeof b.question === 'string' && b.question.length <= 300
+  return b && typeof b.lang === 'string' && typeof b.cat === 'string' && b.cat.length <= 40 && (b.date == null || (typeof b.date === 'string' && b.date.length <= 40)) && typeof b.question === 'string' && b.question.length <= 300
     && typeof b.facts === 'string' && b.facts.length <= 8000 && Array.isArray(b.cards) && b.cards.length > 0 && b.cards.length <= 12
-    && b.cards.every((c: any) => c && typeof c.kind === 'string' && typeof c.title === 'string' && Array.isArray(c.paras) && c.paras.every((p: any) => typeof p === 'string'))
+    && b.cards.every((c: any) => c && typeof c.kind === 'string' && typeof c.title === 'string' && shortList(c.paras, 30) && (c.list == null || shortList(c.list, 60)))
+    && JSON.stringify(b.cards).length <= MAX_CARDS
 }
 
 function prompt(b: AskBody): string {
@@ -190,6 +196,7 @@ export default {
     // 같은 사이트에서 온 요청만 받는다(다른 사이트가 우리 서버를 끌어 쓰는 것 방지).
     const origin = req.headers.get('origin')
     if (origin && origin !== url.origin) return json({ error: 'origin' }, 403)
+    if (Number(req.headers.get('content-length')) > MAX_BODY) return json({ error: 'too_big' }, 413)
     const store = storeOf(env)
     const now = Date.now()
     { const r = await handleAuth(req, env, now); if (r) return r }
@@ -350,6 +357,7 @@ export default {
       const store = storeOf(env)
       const now = Date.now()
       const removed = await store.purge(now)
+      if (env.DB) await purgeCrew(env.DB, now).catch(() => undefined)
       const sum = await store.summary(now)
       const url = env.ADMIN_WEBHOOK_URL
       if (url && url.startsWith('https://') && sum.soon > 0) {
