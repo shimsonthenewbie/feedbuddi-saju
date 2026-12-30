@@ -25,7 +25,7 @@ export function matchChapters(x: MatchIn): Chapter[] {
   const { calc: c, a, b } = x
   const lead = c.direction === 'a' ? a : c.direction === 'b' ? b : '', led = c.direction === 'a' ? b : a
   const out: Chapter[] = []
-  out.push({ no: '01', title: '두 사람이 만나면 이런 그림이에요', paras: [pairLine(c, a, b), `${nm(a)}에게 ${J(b, '은/는')} ${FEEL[c.aSeesB]}.`, `${nm(b)}에게 ${J(a, '은/는')} ${FEEL[c.bSeesA]}.`, c.aSeesB === c.bSeesA ? '서로를 비슷하게 느껴요. 말하지 않아도 되는 게 많은 대신, 당연해지는 것도 빨라요.' : '같은 연애를 하면서 서로 다른 걸 느끼고 있어요. “너는 나랑 있으면 어때?” 하고 한번 물어보세요. 생각과 다른 대답이 나올 거예요.'] })
+  out.push({ no: '01', title: '두 사람이 만나면 이런 그림이에요', paras: [pairLine(c, a, b), ...(c.aSeesB === c.bSeesA ? [`서로에게 ${FEEL[c.aSeesB]}.`] : [`${nm(a)}에게 ${J(b, '은/는')} ${FEEL[c.aSeesB]}.`, `${nm(b)}에게 ${J(a, '은/는')} ${FEEL[c.bSeesA]}.`]), c.aSeesB === c.bSeesA ? '서로를 비슷하게 느껴요. 말하지 않아도 되는 게 많은 대신, 당연해지는 것도 빨라요.' : '같은 연애를 하면서 서로 다른 걸 느끼고 있어요. “너는 나랑 있으면 어때?” 하고 한번 물어보세요. 생각과 다른 대답이 나올 거예요.'] })
 
   const f2: string[] = []
   for (const d of ['a', 'b'] as const) {
@@ -50,7 +50,7 @@ export function matchChapters(x: MatchIn): Chapter[] {
   for (let y = y0; y <= y0 + 5; y++) {
     const yb = EARTH[(((y - 4) % 12) + 12) % 12], ka = branchKind(yb, x.dayBranchA), kb = branchKind(yb, x.dayBranchB), ani = BR_ANI[yb]
     if (bad(ka) && bad(kb)) { shaken++; rows.push(`${y}년: 그해에 들어오는 ${josa(ani, '이/가')} 두 사람 모두를 건드려요. 이사나 이직 같은 큰일이 겹치면 서로에게 날이 서요. 큰 결정은 하나만 하세요.`) }
-    else if (bad(ka) || bad(kb)) { shaken++; const w = bad(ka) ? a : b; rows.push(`${y}년: ${josa(ani, '이/가')} ${w === '나' ? '내' : nm(w)} 쪽을 건드려요. ${J(w, '이/가')} 예민한 해예요. 상대는 이유를 캐묻기보다 옆에 있어 주세요.`) }
+    else if (bad(ka) || bad(kb)) { shaken++; const w = bad(ka) ? a : b; rows.push(`${y}년: ${josa(ani, '이/가')} ${w === '나' ? '내' : nm(w)} 쪽을 건드려요. ${J(w, '이/가')} 예민한 해예요. ${J(w === a ? b : a, '이/가')} 이유를 캐묻지 않고 옆에 있어 주면 잘 지나가요.`) }
     else if (good(ka) || good(kb)) rows.push(`${y}년: ${josa(ani, '이/가')} ${good(ka) && good(kb) ? '두 사람 모두와' : ((good(ka) ? a : b) === '나' ? '내' : nm(good(ka) ? a : b) + '의') + ' 글자와'} 손을 잡아요. 약속을 정하고 한 걸음 나아가기 좋은 해예요.`)
   }
   out.push({ no: '06', title: '가까워지는 해, 흔들리는 해', paras: [shaken ? '흔들리는 해는 헤어지는 해가 아니에요. 서로에게 여유가 적은 해예요. 미리 알면 “아, 이래서 그렇구나” 하고 넘어갈 수 있어요.' : '앞으로 여섯 해 동안 두 사람을 크게 흔드는 해는 보이지 않아요.'], list: rows })
@@ -58,7 +58,7 @@ export function matchChapters(x: MatchIn): Chapter[] {
   out.push({ no: '07', title: '이번 주에 해 볼 것', paras: ['관계는 큰 이벤트보다 작은 반복으로 바뀌어요. 하나만 골라서 이번 주에 해 보세요.'], list: [c.axes.conflict < 65 ? '서운한 말은 “너는 왜”로 시작하지 말고 “나는 이럴 때 서운해”로 말하기' : '고마웠던 일 하나를 구체적으로 말하기. “어제 데리러 와 줘서 좋았어”처럼', c.strains.length ? '각자 혼자 쉬는 저녁을 하루 정하고, 그날은 연락이 늦어도 묻지 않기' : '처음 만난 날 갔던 곳에 다시 가 보기', lead ? `${J(led, '이/가')} 다음 데이트를 처음부터 끝까지 정해 보기` : '서로 상대가 좋아하는 것 하나를 배워 보기'] })
 
   // 점수가 왜 이렇게 나왔는지
-  const plus = [good(c.dayBranch) && '가장 가까운 자리의 글자끼리 손을 잡아서', c.stemRel === 'combine' && '나를 나타내는 두 글자가 짝이라서', c.stemRel === 'feed' && '한쪽이 한쪽을 키워 주는 사이라서', c.stemRel === 'same' && '닮은 글자끼리라 말이 빨리 통해서', good(c.monthBranch) && '생활의 박자가 닮아서', good(c.yearBranch) && '자라 온 분위기가 닮아서', c.fills.length > 0 && `서로에게 힘이 되는 것을 ${c.fills.length}가지 가지고 있어서`].filter(Boolean) as string[]
+  const plus = [good(c.dayBranch) && '가장 가까운 자리의 글자끼리 손을 잡아서', c.stemRel === 'combine' && '나를 나타내는 두 글자가 짝이라서', c.stemRel === 'feed' && '한쪽이 한쪽을 키워 주는 사이라서', c.stemRel === 'same' && '닮은 글자끼리라 말이 빨리 통해서', good(c.monthBranch) && '생활의 박자가 닮아서', good(c.yearBranch) && '자라 온 분위기가 닮아서', c.fills.length > 0 && `서로에게 힘이 되는 기운(${[...new Set(c.fills.map((f) => EL[f.el]))].join(', ')})을 가지고 있어서`].filter(Boolean) as string[]
   const minus = [bad(c.dayBranch) && '가장 가까운 자리의 글자끼리 부딪혀서', c.stemRel === 'clash' && '나를 나타내는 두 글자가 마주 서서', c.stemRel === 'control' && '한쪽으로 힘이 기울어서', bad(c.monthBranch) && '생활의 박자가 달라서', bad(c.yearBranch) && '자라 온 분위기가 달라서', c.strains.length > 0 && '상대의 센 기운이 버거울 때가 있어서'].filter(Boolean) as string[]
   out.push({ no: '08', title: '궁합 총평', paras: [`이 점수는 이렇게 나왔어요. ${plus.length ? `${plus.join(', ')} 올라갔어요.` : '크게 올려 준 것은 없어요.'} ${minus.length ? `${minus.join(', ')} 내려갔어요.` : '크게 깎인 것도 없어요.'}`, `${J(a, '과/와')} ${nm(b)}의 궁합은 ${c.score}점이에요. ${c.tier === 'top' ? '흔하지 않은 짝이에요. 좋은 짝일수록 당연하게 여기는 게 제일 큰 적이에요.' : c.tier === 'good' ? '오래 볼수록 고마워지는 짝이에요. 큰 결정도 같이 내려 볼 만해요.' : c.tier === 'work' ? '저절로 굴러가지는 않지만, 애쓴 만큼 돌아오는 짝이에요. 맞춰 본 두 사람은 점수 높은 사이보다 단단해져요.' : '쉬운 짝은 아니에요. 다만 어디서 부딪히는지 이제 알았으니, 모르고 싸우던 때와는 달라요. 큰 약속은 천천히 하세요.'}`, '점수는 두 사람의 글자를 견준 것일 뿐이에요. 오늘 저녁에 어떤 말투로 말을 거느냐가 이 점수보다 힘이 세요.'] })
   return out

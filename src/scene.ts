@@ -25,9 +25,9 @@ export const seatGroup = (r: SajuResult, a: Analysis, k: number): Group => GROUP
 const has = (r: SajuResult) => r.pillars.map((q, k) => ({ s: q.pillar.stem, b: q.pillar.branch, k })).filter((x) => !(x.k === 0 && r.input.unknownTime))
 
 /** 다루는 해가 다음 해면 '올해'를 '내년'으로 바꿔 읽는 사람이 헷갈리지 않게 한다 */
-export function yearWord(cs: { title: string; paras: string[]; list?: string[] }[], y: number, now: Date) {
+export function yearWord<T extends { title: string; paras: string[]; list?: string[] }>(cs: T[], y: number, now: Date): T[] {
   if (y !== now.getFullYear() + 1) return cs
-  const f = (t: string) => t.replace(/올해(는|가|를|와)?/g, (_, q) => '내년' + (({ 는: '은', 가: '이', 를: '을', 와: '과' } as Record<string, string>)[q] ?? ''))
+  const f = (t: string) => t.replace(/올해는(?=[^.“”]*(?:해예요|해란다|고요하구나|드는구나))/g, '내년은').replace(/올해는/g, '내년에는').replace(/올해 가장/g, '내년에 가장').replace(/올해(가|를|와)?/g, (_, q) => '내년' + (({ 가: '이', 를: '을', 와: '과' } as Record<string, string>)[q] ?? ''))
   return cs.map((c) => ({ ...c, title: f(c.title), paras: c.paras.map(f), list: c.list?.map(f) }))
 }
 

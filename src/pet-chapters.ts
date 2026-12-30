@@ -39,7 +39,7 @@ export function petScore(r: SajuResult, a: Analysis, petKey: string, petYear?: n
     const pb = brOf(petYear), k = branchKind(pb, dayBr)
     const d = k === 'harmony' ? 10 : k === 'half' ? 5 : k === 'clash' ? -12 : k === 'punish' ? -6 : k === 'harm' ? -4 : k === 'break' ? -3 : 0
     s += d
-    zodiac = d >= 5 ? `태어난 해의 띠(${ANI[pb]})가 내 태어난 날의 글자와 서로 끌어당기는 사이예요.` : d <= -4 ? `태어난 해의 띠(${ANI[pb]})가 내 태어난 날의 글자와 부딪히는 사이라, 서로 길들이는 데 시간이 걸려요.` : `태어난 해의 띠(${ANI[pb]})와 내 태어난 날의 글자는 크게 부딪히지도 끌리지도 않아요.`
+    zodiac = d >= 5 ? `아이의 띠인 ${josa(ANI[pb], '이/가')} 내 태어난 날의 글자와 서로 끌어당기는 사이예요.` : d <= -4 ? `아이의 띠인 ${josa(ANI[pb], '이/가')} 내 태어난 날의 글자와 부딪히는 사이라, 서로 길들이는 데 시간이 걸려요.` : `아이의 띠인 ${josa(ANI[pb], '과/와')} 내 태어난 날의 글자는 크게 부딪히지도 끌리지도 않아요.`
   }
   return { pet, score: Math.max(40, Math.min(98, Math.round(s))), why, zodiac }
 }
