@@ -7,7 +7,7 @@
 import { D1Store, MemoryStore, DAILY_CAP, SOON_MS, effective, isTicketId, type D1, type Store, type View, type Sort } from './tickets'
 import { handleAuth, type AuthEnv } from './auth'
 import { handleCrew, purgeCrew } from './crew'
-import { buildReportRequest, splitInternal, type Part, type Tone } from '../src/report-prompt'
+import { buildReportRequest, checkPart, type Part, type Tone } from '../src/report-prompt'
 import { buildDreamRequest, type DreamInput } from '../src/dream-prompt'
 import { buildTaegilRequest, type TaegilCand } from '../src/taegil-prompt'
 
@@ -106,7 +106,7 @@ async function rewrite(b: AskBody, env: Env): Promise<Card[] | null> {
   }
 }
 
-/** 종합 리포트: 4개 파트를 차례로 만들어 줄 단위(JSON)로 흘려 보낸다. 질문권 1장 = 리포트 1건. */
+/** 종합 리포트: 3개 파트를 차례로 만들어 줄 단위(JSON)로 흘려 보낸다. 질문권 1장 = 리포트 1건. */
 async function geminiText(env: Env, system: string, user: string, ms: number, opt: { model?: string; thinking?: number; temp?: number; maxTokens?: number } = {}): Promise<string | null> {
   const model = opt.model || env.GEMINI_MODEL || 'gemini-2.5-flash'
   const ctl = new AbortController()
@@ -153,26 +153,24 @@ function reportStream(body: { data: string; tone: Tone }, env: Env, onFail: () =
   const send = (o: unknown) => w.write(enc.encode(JSON.stringify(o) + '\n'))
   const run = (async () => {
     let prev = ''
-    let handoff = ''
-    let dedup = ''
     let okParts = 0
-    for (const part of [1, 2, 3, 4] as Part[]) {
-      const rq = buildReportRequest(body.data, part, { tone: body.tone, previousSummary: prev || undefined, handoff: handoff || undefined, dedup: dedup || undefined })
+    for (const part of [1, 2, 3] as Part[]) {
+      const rq = buildReportRequest(body.data, part, { tone: body.tone, previousSummary: prev || undefined })
       const opt = { maxTokens: 16384 }
       let text = await geminiText(env, rq.system, rq.user, 150_000, opt)
-      if (!text) text = await geminiText(env, rq.system, rq.user, 150_000, opt) // 한 번 더 시도
+      const why = text ? checkPart(text, body.data, part) : null
+      if (!text || why) text = await geminiText(env, rq.system, rq.user + (why ? `\n\n[다시 쓰기] 앞서 쓴 글의 문제: ${why}. 이 문제를 고쳐 처음부터 다시 쓴다.` : ''), 150_000, opt) // 한 번 더 시도
+      // 두 번째 글은 조금 짧아도 내용이 온전하면 받아들인다
+      if (text && checkPart(text, body.data, part, 3000)) text = null
       if (!text) {
-        // 4파트를 다 받지 못하면 질문권을 돌려준다(고민 답변·월별 흐름·요약이 마지막 파트에 있다)
+        // 세 파트를 다 받지 못하면 질문권을 돌려준다
         await onFail()
         await send({ part, error: 'ai_failed', refunded: true })
         break
       }
       okParts++
-      const sp = splitInternal(text)
-      if (sp.handoff) handoff = sp.handoff
-      if (sp.dedup) dedup = sp.dedup
-      prev = (prev ? prev + '\n' : '') + digest(sp.body)
-      await send({ part, text: sp.body })
+      prev = (prev ? prev + '\n' : '') + digest(text)
+      await send({ part, text })
     }
     await send({ done: true, parts: okParts })
     await w.close()

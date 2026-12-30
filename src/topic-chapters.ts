@@ -7,6 +7,7 @@ import type { Analysis, Group } from './myeongri'
 import type { Chapter } from './match-chapters'
 import { fieldLuck, josa, monthList, yearTone, type FieldLuck } from './myeongri/fieldLuck'
 import { focusSlots } from './exam-chapters'
+import type { Rel } from './now-state'
 import { loveChapters } from './love-chapters'
 
 const good = (k: RelKind) => k === 'harmony' || k === 'half'
@@ -18,20 +19,20 @@ const TIME: Record<Element, string> = { tree: '이른 아침', fire: '낮 시간
 const brOf = (y: number) => EARTH[(((y - 4) % 12) + 12) % 12]
 
 interface Ctx {
-  r: SajuResult; a: Analysis; now: Date; y: number; male: boolean
+  r: SajuResult; a: Analysis; now: Date; rel: Rel; y: number; male: boolean
   star: number; starName: string; sik: number; inn: number; bi: number; jae: number; gwan: number
   dayBr: string; hourBr: string | null; top: Group; second: Group
   love: FieldLuck; body: FieldLuck; study: FieldLuck; yt: 'up' | 'down' | 'flat'; nextYears: { y: number; k: RelKind }[]
   dohwa: boolean; yong: Element; str: string; weak: boolean; strong: boolean
 }
-function ctx(r: SajuResult, a: Analysis, now: Date): Ctx {
+function ctx(r: SajuResult, a: Analysis, now: Date, rel: Rel): Ctx {
   const male = r.input.gender === 'M'
   const y = now.getFullYear() + (now.getMonth() >= 10 ? 1 : 0)
   const dayBr = r.pillars[1].pillar.branch
   const g = a.groups
   const ranked = (Object.keys(g) as Group[]).sort((p, q) => g[q] - g[p])
   return {
-    r, a, now, y, male,
+    r, a, now, rel, y, male,
     star: male ? g['재성'] : g['관성'], starName: male ? '재성' : '관성',
     sik: g['식상'], inn: g['인성'], bi: g['비겁'], jae: g['재성'], gwan: g['관성'],
     dayBr, hourBr: r.input.unknownTime ? null : r.pillars[0].pillar.branch,
@@ -193,10 +194,10 @@ function parent(c: Ctx): Chapter[] {
   ]
 }
 export type TopicKey = 'parent' | 'some' | 'love' | 'charm' | 'escape' | 'marry' | 'kid' | 'kidguide' | 'gifted' | 'preg' | 'samsin' | 'univ' | 'study'
-const BUILD: Record<TopicKey, (c: Ctx) => Chapter[]> = { some, love: (c) => loveChapters(c.r, c.a, c.now), charm, escape, marry, kid, kidguide, gifted, preg, samsin, univ, study, parent }
+const BUILD: Record<TopicKey, (c: Ctx) => Chapter[]> = { some, love: (c) => loveChapters(c.r, c.a, c.now, c.rel), charm, escape, marry, kid, kidguide, gifted, preg, samsin, univ, study, parent }
 export const TOPIC_KEYS = Object.keys(BUILD) as TopicKey[]
 export const isTopic = (m: string): m is TopicKey => (TOPIC_KEYS as string[]).includes(m)
-export function topicChapters(key: TopicKey, r: SajuResult, a: Analysis, now: Date): Chapter[] { return BUILD[key](ctx(r, a, now)) }
+export function topicChapters(key: TopicKey, r: SajuResult, a: Analysis, now: Date, rel: Rel = ''): Chapter[] { return BUILD[key](ctx(r, a, now, rel)) }
 
 export interface TopicMeta { go: TopicKey | 'match'; hj: string; name: string; desc: string; cats: string[]; hook: string; gives: string[]; who: string; pts: string[]; tag?: string }
 export const TOPICS: TopicMeta[] = [
