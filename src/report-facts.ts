@@ -52,7 +52,7 @@ export function reportData(p: Person, now = new Date()): string {
   L.push(`일하는 방식: ${workVerdict(r, a)}`)
   L.push(`돈: ${moneyVerdict(a)}`)
   const ys = [0, 1, 2, 3, 4].map((k) => yearLuck(r, a, Y + k, false))
-  const word = (s: number) => (s >= 1 ? '밀어도 되는 해' : s <= -1 ? '속도를 줄일 해' : '평소대로 가는 해')
+  const word = (s: number) => (s >= 1 ? '기회를 잡아 움직여도 좋은 해' : s <= -1 ? '속도를 줄일 해' : '평소대로 가는 해')
   L.push(`해마다: ${ys.map((v) => `${v.year}년 ${word(v.score)}(${sgn(v.score)}, ${gist(v)})`).join(' / ')}`)
   const wk = fieldLuck(r, a, Y, 'work'), up = ys.slice(1).find((v) => v.score >= 1)
   const gm = wk.good.map((x) => x.m + '월').join('·'), bm = wk.bad.map((x) => x.m + '월').join('·')
