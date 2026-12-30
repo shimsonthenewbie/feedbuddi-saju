@@ -161,7 +161,7 @@ function reportStream(body: { data: string; tone: Tone }, env: Env, onFail: () =
       const why = text ? checkPart(text, body.data, part) : null
       if (!text || why) text = await geminiText(env, rq.system, rq.user + (why ? `\n\n[다시 쓰기] 앞서 쓴 글의 문제: ${why}. 이 문제를 고쳐 처음부터 다시 쓴다.` : ''), 150_000, opt) // 한 번 더 시도
       // 두 번째 글은 조금 짧아도 내용이 온전하면 받아들인다
-      if (text && checkPart(text, body.data, part, 3000)) text = null
+      if (text && checkPart(text, body.data, part, 4500)) text = null
       if (!text) {
         // 세 파트를 다 받지 못하면 질문권을 돌려준다
         await onFail()

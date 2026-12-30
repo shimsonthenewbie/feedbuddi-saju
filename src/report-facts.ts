@@ -1,8 +1,9 @@
 /** 종합 리포트에 넘길 자료. 코드가 결론을 먼저 정하고(앞뒤가 어긋나지 않게) 글쓰기에 필요한 값만 짧게 추린다. */
-import { analyze, GROUP_OF, KO, type Analysis, type Group, type Sipsin } from './myeongri'
+import { analyze, GROUP_OF, KO, mainStemOf, sipsinOf, type Analysis, type Group, type Sipsin } from './myeongri'
 import { domainFacts, workProfileLines, type DomainKey } from './myeongri/domains'
 import { calendarMonths, fieldLuck, type Field } from './myeongri/fieldLuck'
 import { marryYears } from './love-chapters'
+import { branchKind } from './myeongri/match'
 import { pastMarkers, themesOf } from './myeongri/now'
 import { daewoonOverview, luckAt, yearLuck, type Luck } from './myeongri/timing'
 import type { Person } from './prompt'
@@ -17,6 +18,23 @@ const sgn = (n: number) => (n > 0 ? '+' : '') + n
 const kindOf = (l: Luck) => (l.score > 0 && l.kind === 'mind' ? '무난한 가운데 잔일이 많음' : KIND[l.kind])
 const topic = (l: Luck) => [...new Set([l.stemSipsin, l.branchSipsin].map((x) => PLAIN[GROUP_OF[x as Sipsin]]))].join(' + ')
 const gist = (l: Luck) => `${kindOf(l)}${l.areas.length ? `(${l.areas.slice(0, 2).map((x) => AREA[x]).join(', ')})` : ''}`
+/** 글자마다의 그림. 풀이 전체를 한 폭의 풍경으로 잇기 위한 재료 */
+const STEM_PIC: Record<string, string> = { 甲: '큰 나무', 乙: '여린 나무·덩굴', 丙: '한낮의 해', 丁: '등불·촛불', 戊: '큰 산', 己: '밭의 흙', 庚: '무쇠·바위', 辛: '보석·벼린 칼날', 壬: '큰물(강·바다)', 癸: '빗물·이슬' }
+const BR_PIC: Record<string, string> = { 子: '쥐, 한겨울의 물', 丑: '소, 물기 머금은 겨울 흙', 寅: '호랑이, 이른 봄의 큰 나무', 卯: '토끼, 봄날의 풀', 辰: '용, 물기 있는 봄 흙', 巳: '뱀, 초여름의 불', 午: '말, 한여름의 불', 未: '양, 한여름의 마른 흙', 申: '원숭이, 초가을의 쇠', 酉: '닭, 한가을의 맑은 쇠', 戌: '개, 메마른 늦가을 흙', 亥: '돼지, 초겨울의 물' }
+const SPOT = ['태어난 시(일의 마무리·앞날)', '태어난 날(가장 가까운 사람·내 생활)', '태어난 달(일터·부모형제)', '태어난 해(바탕·윗사람·어린 시절)']
+const REL: Record<string, string> = { harmony: '손을 잡음', half: '가까워짐', clash: '정면으로 부딪힘', punish: '껄끄러움', harm: '은근히 거슬림', break: '틈이 생김', none: '' }
+/** 해나 달의 두 글자가 내 여덟 글자와 어떻게 만나는지 */
+function meets(r: Person['result'], gz: string): string {
+  const [s, b] = [...gz]
+  const out = r.pillars.map((q, k) => ({ q: q.pillar, k })).filter(({ k }) => !(k === 0 && r.input.unknownTime)).flatMap(({ q, k }) => {
+    const at = SPOT[k].split('(')[0], x: string[] = []
+    if (q.stem === s && k !== 1) x.push(`${at} 위 글자와 같음`)
+    if (q.branch === b) x.push(`${at} 아래 글자와 같음`)
+    else if (REL[branchKind(b, q.branch)]) x.push(`${at} 아래 글자와 ${REL[branchKind(b, q.branch)]}`)
+    return x
+  })
+  return `위 ${STEM_PIC[s]}, 아래 ${BR_PIC[b]}${out.length ? ` → ${out.join(', ')}` : ''}`
+}
 const strip = (s: string) => s.replace(/\s*\([^)]*[\u4e00-\u9fff][^)]*\)/g, '').replace(/[\u4e00-\u9fff]+/g, '').replace(/(일지-[가-힣]+ ?,? ?)+흐름이 보여/, '배우자 자리에 합과 부딪힘이 함께 있어').replace(/, 시주 지지\)/g, '').replace(/^쪽에 돈을/, '돈을')
 
 function workVerdict(r: Person['result'], a: Analysis): string {
@@ -48,6 +66,17 @@ export function reportData(p: Person, now = new Date()): string {
   L.push(`나를 받치는 힘: ${a.strength.label}. 도움이 되는 기운(용신): ${KO[a.yongsin.primary]}, 그다음(희신): ${KO[a.yongsin.heesin]}. 부담이 되는 기운(기신): ${KO[a.yongsin.gisin]}`)
   L.push(`구조 이름(격국): ${a.gyeokguk.name}. 계절 균형: ${strip(a.climate.note)}`)
 
+  h('여덟 글자의 풍경 — 비유와 근거는 여기서만 꺼낸다')
+  r.pillars.forEach((q, k) => {
+    if (k === 0 && i.unknownTime) return
+    const st = q.pillar.stem, br = q.pillar.branch, role = (c: string) => PLAIN[GROUP_OF[sipsinOf(a.dayStem, c)]]
+    L.push(`${SPOT[k]}: 위 ${STEM_PIC[st]}${k === 1 ? '(나)' : `(나에게 ${role(st)})`}, 아래 ${BR_PIC[br]}(나에게 ${role(mainStemOf(br))})`)
+  })
+  const same = r.pillars.filter((_, k) => !(k === 0 && i.unknownTime)).map((q) => q.pillar.branch).filter((b, k, all) => all.indexOf(b) !== k)
+  if (same.length) L.push(`아래 글자 가운데 되풀이되는 것: ${[...new Set(same)].map((b) => BR_PIC[b]).join(' / ')}`)
+  L.push('해마다 들어오는 글자:')
+  for (const v of [Y - 1, Y, Y + 1, Y + 2, Y + 3, Y + 4]) L.push(`- ${v}년: ${meets(r, yearLuck(r, a, v, false).ganzi)}`)
+
   h('정해진 결론 — 모든 장에서 이대로 지키고 뒤집지 말 것')
   L.push(`일하는 방식: ${workVerdict(r, a)}`)
   L.push(`돈: ${moneyVerdict(a)}`)
@@ -78,12 +107,12 @@ export function reportData(p: Person, now = new Date()): string {
     const t = [...m.themes].sort((p1, p2) => p2.weight - p1.weight).map((x) => first(x.text)).find((x) => !seen.has(x))
     if (t && mk.length < 3) { seen.add(t); mk.push({ year: m.year, age: m.age, turning: m.turning, t }) }
   }
-  L.push('지나온 해 맞춰 보기: ' + mk.sort((m, n) => m.year - n.year).map((m) => `${m.year}년(만 ${m.age}세)${m.turning ? ' 10년 흐름이 바뀐 해.' : ''} ${m.t}`).join(' / '))
+  L.push('지나온 해 맞춰 보기: ' + mk.sort((m, n) => m.year - n.year).map((m) => `${m.year}년(만 ${m.age}세)${m.turning ? ' 10년 흐름이 바뀐 해.' : ''} ${m.t} (${meets(r, yearLuck(r, a, m.year, false).ganzi)})`).join(' / '))
 
   const fl = F.map(([f, n]) => ({ n, l: fieldLuck(r, a, Y, f) }))
   const tag = (m: number) => { const g = fl.filter((x) => x.l.good.some((p1) => p1.m === m)).map((x) => x.n), b = fl.filter((x) => x.l.bad.some((p1) => p1.m === m)).map((x) => x.n); return (g.length ? `. 좋은 분야: ${g.join('·')}` : '') + (b.length ? `. 조심할 분야: ${b.join('·')}` : '') }
   h(`${Y}년 1~12월`)
-  for (const { m, luck } of calendarMonths(r, a, Y)) L.push(`${m}월(${Number(luck.from!.slice(8))}일 무렵부터): ${sgn(luck.score)}, ${gist(luck)}. 주제: ${topic(luck)}${tag(m)}`)
+  for (const { m, luck } of calendarMonths(r, a, Y)) L.push(`${m}월(${Number(luck.from!.slice(8))}일 무렵부터): ${sgn(luck.score)}, ${gist(luck)}. 주제: ${topic(luck)}${tag(m)}. 들어오는 글자: ${meets(r, luck.ganzi)}`)
 
   h('분야별 단서')
   const pick: [DomainKey, string, number][] = [['love', '연애·결혼', 6], ['wealth', '돈', 5], ['career', '일', 8], ['relation', '사람·가족', 5]]
