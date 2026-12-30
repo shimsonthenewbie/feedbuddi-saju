@@ -51,6 +51,12 @@ const COUPLE_WHY: [RegExp, string][] = [
 ]
 const forCouple = (p: MonthPick[]) => p.map((x) => ({ ...x, why: COUPLE_WHY.find(([re]) => re.test(x.why))?.[1] ?? x.why }))
 
+/** 결혼 이야기가 나오기 쉬운 해(배우자 자리와 맞고 전체 점수가 나쁘지 않은 해) */
+export function marryYears(r: SajuResult, a: Analysis, y: number): number[] {
+  const dayBr = r.pillars[1].pillar.branch
+  return [0, 1, 2, 3, 4, 5].map((i) => y + i).filter((v) => ['harmony', 'half'].includes(branchKind(EARTH[(((v - 4) % 12) + 12) % 12], dayBr)) && yearTone(r, a, v) !== 'down').slice(0, 3)
+}
+
 export function loveChapters(r: SajuResult, a: Analysis, now: Date, rel: Rel = ''): Chapter[] {
   const male = r.input.gender === 'M', g = a.groups
   const star = male ? g['재성'] : g['관성']
@@ -61,7 +67,7 @@ export function loveChapters(r: SajuResult, a: Analysis, now: Date, rel: Rel = '
   const couple = rel === 'date' || rel === 'married'
   const raw = fieldLuck(r, a, y, 'love'), L = couple ? { ...raw, good: forCouple(raw.good) } : raw
   const best = topMonth(L.good), worst = topMonth(L.bad, -1)
-  const good = [0, 1, 2, 3, 4, 5].map((i) => y + i).filter((v) => ['harmony', 'half'].includes(branchKind(EARTH[(((v - 4) % 12) + 12) % 12], dayBr)) && yearTone(r, a, v) !== 'down').slice(0, 3)
+  const good = marryYears(r, a, y)
   const place = g['식상'] >= 0.22 ? '취미 모임이나 배우는 자리처럼 말이 오가는 곳' : g['인성'] >= 0.25 ? '지인 소개나 스터디처럼 서로를 천천히 볼 수 있는 곳' : g['비겁'] >= 0.3 ? '친구의 친구, 운동 모임처럼 여럿이 어울리는 곳' : g['관성'] >= 0.25 ? '직장이나 일로 이어진 자리' : '자주 가는 동네와 단골 가게처럼 반복해서 마주치는 곳'
 
   const now3: Chapter = rel === 'married'
@@ -82,7 +88,7 @@ export function loveChapters(r: SajuResult, a: Analysis, now: Date, rel: Rel = '
       best ? `${best.m}월을 기억해 두세요. ${whySentence(best.why)}. ${couple ? '여행이나 중요한 이야기는 이때로 잡으세요.' : '이 달에 들어온 약속은 귀찮아도 나가세요.'}` : `유난히 튀는 달은 없어요. ${couple ? '기념일을 하나 새로 만드는 것도 방법이에요.' : '만나는 횟수를 늘리는 쪽이 답이에요.'}`,
       worst ? `${worst.m}월은 조심하세요. ${whySentence(worst.why)}. 중요한 이야기를 문자로 하지 마세요.` : '크게 흔들리는 달은 보이지 않아요.'], list: [...monthLines(L.good), ...monthLines(L.bad)] },
     rel === 'married' ? { no: '05', title: '앞으로 몇 해, 부부의 때', paras: [good.length ? `${good.map((v) => v + '년').join(', ')}에는 둘의 마음이 가까워지기 쉬워요. 이사, 아이, 큰 지출처럼 같이 정할 일은 이때로 맞춰 보세요.` : '앞으로 5년 안에 유난히 튀는 해는 없어요. 특별한 때를 기다리기보다 지금의 약속을 지키는 쪽이 힘이 돼요.', '결혼 생활의 고비는 큰 사건보다 말하지 않은 서운함이 쌓여서 와요. 석 달에 한 번은 서운한 것 하나씩만 꺼내 놓으세요.'] }
-      : { no: '05', title: '결혼으로 이어지는 때', paras: [good.length ? `결혼 이야기가 자연스럽게 나오기 쉬운 해는 ${good.map((v) => v + '년').join(', ')}이에요.` : '앞으로 5년 안에 결혼 쪽으로 확 기우는 해는 없어요. 때보다 사람을 보고 정하세요.', `결혼 상대로 볼 때는 ${seat[0]}인지보다, 같이 있을 때 내가 어떤 사람이 되는지를 보세요.`, '돈, 부모님, 아이. 이 세 가지를 웃으면서 이야기할 수 있으면 준비가 된 거예요.'] },
+      : { no: '05', title: '결혼으로 이어지는 때', paras: [good.length ? `결혼 이야기가 자연스럽게 나오기 쉬운 해는 ${good.map((v) => v + '년').join(', ')}이에요.` : '앞으로 5년 안에 결혼 쪽으로 확 기우는 해는 없어요. 때보다 사람을 보고 정하세요.', `${seat[0]}에게 끌리는 마음은 믿어도 돼요. 거기에 하나 더, 같이 있을 때 내가 어떤 사람이 되는지를 보세요.`, '돈, 부모님, 아이. 이 세 가지를 웃으면서 이야기할 수 있으면 준비가 된 거예요.'] },
     { no: '06', title: '마지막으로 한마디', paras: [
       couple ? (top === '인성' ? '생각을 줄이고 한마디를 늘리세요. 상대는 내 속을 못 봐요.' : top === '관성' ? '잘하려고 애쓰는 모습보다 힘들다고 말하는 모습에 상대는 더 가까워져요.' : top === '비겁' ? '이긴 날보다 져 준 날이 오래 남아요.' : top === '식상' ? '웃기는 재주만큼 조용히 들어 주는 재주도 보여 주세요.' : '해 주는 것보다 들어 주는 게 먼저예요.')
         : star > 0.35 ? '사랑이 모자란 적은 없었어요. 모자란 건 한 사람을 끝까지 보는 시간이었어요.' : star < 0.12 ? '늦는 게 아니라 아무나 들이지 않는 거예요. 다만 문은 열어 두고 기다리세요.' : top === '인성' ? '생각을 줄이고 한마디를 늘리세요. 이 사주의 연애는 거기서 갈려요.' : top === '관성' ? '잘하려고 애쓰는 사람보다 솔직한 사람이 오래 사랑받아요.' : top === '비겁' ? '이기는 연애 말고 같이 이기는 연애를 하세요.' : top === '식상' ? '재미있는 사람에서 믿을 수 있는 사람으로 넘어갈 때예요.' : '해 주는 것보다 들어주는 게 먼저예요.',

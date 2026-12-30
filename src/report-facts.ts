@@ -2,6 +2,7 @@
 import { analyze, GROUP_OF, KO, type Analysis, type Group, type Sipsin } from './myeongri'
 import { domainFacts, workProfileLines, type DomainKey } from './myeongri/domains'
 import { calendarMonths, fieldLuck, type Field } from './myeongri/fieldLuck'
+import { marryYears } from './love-chapters'
 import { pastMarkers, themesOf } from './myeongri/now'
 import { daewoonOverview, luckAt, yearLuck, type Luck } from './myeongri/timing'
 import type { Person } from './prompt'
@@ -53,6 +54,11 @@ export function reportData(p: Person, now = new Date()): string {
   const ys = [0, 1, 2, 3, 4].map((k) => yearLuck(r, a, Y + k, false))
   const word = (s: number) => (s >= 1 ? '밀어도 되는 해' : s <= -1 ? '속도를 줄일 해' : '평소대로 가는 해')
   L.push(`해마다: ${ys.map((v) => `${v.year}년 ${word(v.score)}(${sgn(v.score)}, ${gist(v)})`).join(' / ')}`)
+  const wk = fieldLuck(r, a, Y, 'work'), up = ys.slice(1).find((v) => v.score >= 1)
+  const gm = wk.good.map((x) => x.m + '월').join('·'), bm = wk.bad.map((x) => x.m + '월').join('·')
+  L.push(`자리 옮기기(이직·독립·새 시작): ${ys[0].score <= -1 ? `${Y}년은 먼저 나서서 옮기는 해가 아님.${gm ? ` ${gm}에 들어온 제안이 조건에 맞을 때만 받아들임.` : ''}${up ? ` 맞는 제안이 없으면 ${up.year}년에 옮김.` : ' 없으면 지금 자리에서 준비를 이어 감.'}` : `${Y}년에 옮겨도 됨.${gm ? ` 가장 나은 때는 ${gm}.` : ''}`}${bm ? ` ${bm}에는 옮기지 않음.` : ''} 어느 장에서든 이 답과 다르게 말하지 않는다.`)
+  const my = marryYears(r, a, Y)
+  L.push(`결혼 이야기가 나오기 쉬운 해: ${my.length ? my.map((v) => v + '년').join(', ') : '유난히 튀는 해 없음'}`)
   const F: [Field, string][] = [['money', '돈'], ['work', '일'], ['love', '연애·결혼'], ['people', '사람'], ['body', '몸']]
   for (const [f, n] of F) {
     const l = fieldLuck(r, a, Y, f)
