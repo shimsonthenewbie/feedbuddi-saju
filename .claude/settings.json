@@ -30,5 +30,8 @@
         "repo": "anthropics/claude-plugins-official"
       }
     }
+  },
+  "env": {
+    "PONYTAIL_DEFAULT_MODE": "lite"
   }
 }
