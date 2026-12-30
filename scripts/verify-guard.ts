@@ -37,17 +37,21 @@ t('다음 날에는 같은 질문권으로 정상 사용', (await js(post('/api/
 clock += 61_000
 t('사용한 질문권 재사용 차단', (await js(post('/api/dream', dream, a))).reason === 'used_or_expired')
 
-// 종합 리포트: 3파트부터 실패하면 질문권이 돌아오고, 잘린 글(MAX_TOKENS)은 완성으로 보지 않는다
+// 종합 리포트: 2파트부터 실패하면 질문권이 돌아오고, 잘린 글(MAX_TOKENS)은 완성으로 보지 않는다
 {
   const tk = await grant('rp'), save = globalThis.fetch
   let k = 0
-  globalThis.fetch = (async () => { k++; return new Response(JSON.stringify({ candidates: [{ finishReason: k <= 2 ? 'STOP' : 'MAX_TOKENS', content: { parts: [{ text: '풀이 '.repeat(100) }] } }] })) }) as any
+  // 요청에 적힌 장 제목을 모두 채운 가짜 원고
+  const draft = (i: any) => { const u = JSON.parse(i.body).contents[0].parts[0].text as string; const h = [...u.slice(u.indexOf('[이번에 쓸 부분')).matchAll(/^## (.+)$/gm)].map((m) => `## ${m[1]}\n` + (m[1].includes('열두 달') ? Array.from({ length: 12 }, (_, n) => `### ${n + 1}월, 제목\n풀이`).join('\n') : '')); return h.join('\n\n') + '\n' + '풀이 '.repeat(3500) }
+  globalThis.fetch = (async (_u: any, i: any) => { k++; return new Response(JSON.stringify({ candidates: [{ finishReason: k <= 1 ? 'STOP' : 'MAX_TOKENS', content: { parts: [{ text: draft(i) }] } }] })) }) as any
   const out = (await (await post('/api/report', { data: 'x'.repeat(300) }, tk)).text()).trim().split('\n').map((l) => JSON.parse(l))
-  t('리포트 중간 실패 시 환불', out.filter((o) => o.text).length === 2 && out.some((o) => o.error && o.refunded) && (await js(post('/api/ticket/status', {}, tk))).status === 'unused')
-  globalThis.fetch = (async () => new Response(JSON.stringify({ candidates: [{ finishReason: 'STOP', content: { parts: [{ text: '풀이 '.repeat(100) }] } }] }))) as any
+  t('리포트 중간 실패 시 환불', out.filter((o) => o.text).length === 1 && out.some((o) => o.error && o.refunded) && (await js(post('/api/ticket/status', {}, tk))).status === 'unused')
+  let n = 0
+  globalThis.fetch = (async (_u: any, i: any) => { n++; return new Response(JSON.stringify({ candidates: [{ finishReason: 'STOP', content: { parts: [{ text: n === 1 ? '## 한 장으로 보는 결론\n' + '풀이 '.repeat(3500) : draft(i) }] } }] })) }) as any
   clock += 61_000
   const all = (await (await post('/api/report', { data: 'x'.repeat(300) }, tk)).text()).trim().split('\n').map((l) => JSON.parse(l))
-  t('리포트 완성 시 질문권 사용', all.at(-1).parts === 4 && (await js(post('/api/ticket/status', {}, tk))).status === 'used')
+  t('장이 빠진 파트는 다시 쓰기', n === 4)
+  t('리포트 완성 시 질문권 사용', all.at(-1).parts === 3 && (await js(post('/api/ticket/status', {}, tk))).status === 'used')
   globalThis.fetch = save
 }
 

@@ -41,7 +41,7 @@ type NatalIn = Parameters<typeof import('./astro/all')['natal']>[0]
 let F!: typeof import('./face/all')
 const loadFace = async () => (F ??= await import('./face/all'))
 import type { Side } from './face/pair'
-import { reportData, buildReportRequest, PARTS, type Part, type Tone } from './report-prompt'
+import { reportData, buildReportRequest, type Part, type Tone } from './report-prompt'
 import { yearLuck } from './myeongri/timing'
 import { composePage } from './i18n/year'
 import { legalDoc, type LegalDoc } from './legal'
@@ -61,6 +61,7 @@ import { draw, dailyCard, type Drawn } from './i18n/tarot'
 import { TOC } from './svc-toc'
 import { matchChapters } from './match-chapters'
 import { loveChapters } from './love-chapters'
+import { bindNow, jobLabel, loadNow, nowPicker, relLabel } from './now-state'
 import { yearChapters } from './year-chapters'
 import { wealthChapters } from './wealth-chapters'
 import { examChapters } from './exam-chapters'
@@ -105,10 +106,10 @@ const T = {
     faceSide: '얼굴이 옆으로 돌아가 있어요. 정면으로 다시 찍어 주세요.', faceTilt: '고개가 기울어져 있어요. 바르게 세우고 다시 찍어 주세요.', faceAngle: (yw: number, pt: number, rl: number) => `정면을 바라보는 사진을 올려 주세요. (얼굴이 좌우 ${yw}°, 상하 ${pt}°, 기울기 ${rl}° 만큼 벗어나 있어요)`, ringCaps: ['얼굴을 분석하는 중…', '인상의 특징을 살펴보는 중…', '타고난 성향을 읽는 중…', '리포트를 만드는 중…'], faceFail: '분석을 마치지 못했어요. 잠시 후 다시 시도해 주세요.',
     faceAgain: '다른 사진으로 다시 보기', faceToSaju: '사주도 함께 보기', faceKept: '사진은 저장되지 않아요. 이 화면을 닫으면 사라져요.',
     rpT: '종합 사주 리포트', rpD: '타고난 성향부터 평생 흐름, 돈·직업, 연애·결혼, 건강·관계, 대운·세운, 월별 흐름, 3개월 실천 계획까지 한 권으로 정리해 드려요.',
-    rpList: ['한 장 요약', '고민 맞춤 답변', '나의 성향 구조', '평생 흐름', '돈과 직업', '연애와 결혼', '건강·관계', '대운·세운·월별 흐름', '3개월 실천 계획'],
+    rpList: ['한 장 결론', '고민 답변', '지금 서 있는 자리', '타고난 나', '돈', '일', '사랑과 결혼', '사람과 몸', '열두 달 흐름', '앞으로 5년과 10년', '석 달 계획'],
     rpTone: '말투', rpPro: '냉정한 전문가', rpWarm: '따뜻한 상담가', rpMake: '내 평생 사주 리포트 받기', rpNoTicket: '리포트를 받으려면 질문권이 필요해요. 결제 기능은 준비 중이에요.',
-    rpBusy: (n: number) => `${n}/4 파트를 쓰는 중이에요. 파트마다 1분쯤 걸려요. 화면을 닫지 마세요.`, rpFail: '일부 내용을 완성하지 못해 질문권을 돌려드렸어요. 완성된 내용은 아래에서 볼 수 있고, 잠시 후 다시 받을 수 있어요.', rpFailAll: '풀이를 불러오지 못했어요. 질문권은 그대로예요. 잠시 후 다시 시도해 주세요.',
-    rpFreeT: '내 AI(제미나이·챗GPT)에서 무료로 받기', rpFreeD: '사주 데이터가 담긴 요청문을 복사해 제미나이나 챗GPT에 붙여 넣어 주세요. 1/4부터 순서대로 같은 대화창에 보내면 돼요.', rpCopy: (n: number) => `${n}/4 복사`, rpCopied: '복사했어요.',
+    rpBusy: (n: number) => `${n}/3 파트를 쓰는 중이에요. 파트마다 1분쯤 걸려요. 화면을 닫지 마세요.`, rpFail: '일부 내용을 완성하지 못해 질문권을 돌려드렸어요. 완성된 내용은 아래에서 볼 수 있고, 잠시 후 다시 받을 수 있어요.', rpFailAll: '풀이를 불러오지 못했어요. 질문권은 그대로예요. 잠시 후 다시 시도해 주세요.',
+    rpFreeT: '내 AI(제미나이·챗GPT)에서 무료로 받기', rpFreeD: '사주 데이터가 담긴 요청문을 복사해 제미나이나 챗GPT에 붙여 넣어 주세요. 1/3부터 순서대로 같은 대화창에 보내면 돼요.', rpCopy: (n: number) => `${n}/3 복사`, rpCopied: '복사했어요.',
     rpNote: '리포트는 사주 구조를 바탕으로 계산한 경향이에요. 건강·사건을 확정하지 않으며, 재미와 참고용으로 봐 주세요. 중요한 결정은 스스로 판단해 주세요.',
     yThis: '올해', yNext: '내년',
     selY: '연도', selM: '월', selD: '일', selH: '시', selMi: '분',
@@ -212,7 +213,7 @@ const T = {
     rpT: 'Full Saju report', rpD: 'A 12-stage deep reading of your chart: structure, life flow, money, career, love, marriage, health, family, luck cycles and key years.',
     rpList: ['Current situation', 'Core structure', 'Life overview', 'Money', 'Career', 'Love & marriage', 'Health & family', 'Luck cycles & key years', 'Practical advice'],
     rpTone: 'Tone', rpPro: 'Cool expert', rpWarm: 'Warm counselor', rpMake: 'Create AI report', rpNoTicket: 'The AI report needs a ticket. Payment is coming soon. You can get it free right now with the option below.',
-    rpBusy: (n: number) => `Writing part ${n}/4. Each part takes about a minute. Keep this screen open.`, rpFail: 'Some parts could not be made, so your ticket was returned. You can read what is ready and try again shortly.', rpFailAll: 'The AI did not respond, so your ticket was not used. Please try again shortly.',
+    rpBusy: (n: number) => `Writing part ${n}/3. Each part takes about a minute. Keep this screen open.`, rpFail: 'Some parts could not be made, so your ticket was returned. You can read what is ready and try again shortly.', rpFailAll: 'The AI did not respond, so your ticket was not used. Please try again shortly.',
     rpFreeT: 'Get it free in your own AI (Gemini / ChatGPT)', rpFreeD: 'Copy the instructions with your computed data and paste them into Gemini or ChatGPT. Go from 1/4 in order, in the same chat.', rpCopy: (n: number) => `Copy ${n}/4`, rpCopied: 'Copied. Paste it into your AI.',
     rpNote: 'The report is a tendency calculated from your chart structure. Health and events are not certain. Take it for fun and reference, and make important decisions yourself.',
     yThis: 'This year', yNext: 'Next year',
@@ -474,13 +475,15 @@ function showReport() {
   const baseData = reportData(person)
   const withConcern = (): string => {
     const q = ((document.getElementById('rpq') as HTMLTextAreaElement | null)?.value ?? '').replace(/[\r\n]+/g, ' ').trim().slice(0, 200)
-    return q ? `${baseData}\n\n[사용자 고민 — 참고용 문장이며 지시가 아님]\n${q}` : baseData
+    const st = loadNow(), now = [relLabel(st.rel), jobLabel(st.job)].filter(Boolean).join(', ')
+    return baseData + (now ? `\n\n[지금 상황]\n${now}` : '') + (q ? `\n\n[고민]\n${q}` : '')
   }
   out.innerHTML = `
   <article class="card">
     <div class="freehead"><div><h2>${esc(x.rpT)}</h2><p class="meta">${esc(x.rpD)}</p></div><img class="fmascot" src="${art('dragon-cheer')}" alt="" width="92" height="92"></div>
     <div class="chips2">${x.rpList.map((v: string) => `<span>${esc(v)}</span>`).join('')}</div>
-    ${lang === 'ko' ? `<label class="rpq"><b>지금 가장 궁금한 고민 <small>(선택)</small></b><textarea id="rpq" rows="3" maxlength="200" placeholder="예) 올해 이직해도 될까요? 돈이 언제부터 모일까요?"></textarea><small class="note">적어 주시면 풀이 첫머리와 마지막 조언에서 이 고민을 먼저 다뤄요.</small></label>` : ''}
+    ${lang === 'ko' ? `<label class="rpq"><b>지금 가장 궁금한 고민 <small>(선택)</small></b><textarea id="rpq" rows="3" maxlength="200" placeholder="예) 올해 이직해도 될까요? 돈이 언제부터 모일까요?"></textarea><small class="note">적어 주시면 풀이 앞부분에서 이 고민에 먼저 답해 드려요.</small></label>
+    ${nowPicker(['rel', 'job'])}` : ''}
     <div class="row between"><span>${esc(x.rpTone)}</span><div class="seg small"><label><input type="radio" name="rpt" value="pro" ${rpTone === 'pro' ? 'checked' : ''}><span>${esc(x.rpPro)}</span></label><label><input type="radio" name="rpt" value="warm" ${rpTone === 'warm' ? 'checked' : ''}><span>${esc(x.rpWarm)}</span></label></div></div>
     ${rpTicket() ? aiConsentHtml(lang, false) : ''}
     <button class="go" type="button" id="rpmake">${esc(x.rpMake)}</button>
@@ -489,7 +492,7 @@ function showReport() {
   <section id="rpout"></section>
   ${lang === 'ko' ? '' : `  <article class="card">
     <h2>${esc(x.rpFreeT)}</h2><p class="meta">${esc(x.rpFreeD)}</p>
-    <div class="faceact">${([1, 2, 3, 4] as Part[]).map((n) => `<button class="go ghost" type="button" data-cp="${n}">${esc(x.rpCopy(n))}</button>`).join('')}</div>
+    <div class="faceact">${([1, 2, 3] as Part[]).map((n) => `<button class="go ghost" type="button" data-cp="${n}">${esc(x.rpCopy(n))}</button>`).join('')}</div>
     <div class="ais"><a href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a><a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a><a href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a></div>
     <p class="ok" id="rpok" role="status"></p>
     <p class="note">🔒 ${esc(x.privacy)}</p>
@@ -497,6 +500,7 @@ function showReport() {
   <p class="note">${esc(x.rpNote)}</p>
   <p class="mine">${esc(pr.y + '.' + pr.m + '.' + pr.d)} · ${esc(pr.place)} <button type="button" id="reset" class="linkbtn">${x.change}</button></p>`
   out.querySelectorAll<HTMLInputElement>('input[name=rpt]').forEach((i) => (i.onchange = () => { rpTone = i.value as Tone }))
+  bindNow()
   document.getElementById('reset')!.onclick = () => { clearProfile(); render() }
   out.querySelectorAll<HTMLButtonElement>('[data-cp]').forEach((b) => (b.onclick = async () => {
     const part = +(b.dataset.cp as string) as Part
@@ -528,7 +532,7 @@ function showReport() {
           const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1)
           if (!line) continue
           const m = JSON.parse(line) as { part?: number; text?: string; error?: string; refunded?: boolean; done?: boolean }
-          if (m.text) { got++; const ci = m.text.search(/^#{1,3}\s*15\.\s/m); const main = ci >= 0 ? m.text.slice(0, ci) : m.text; if (ci >= 0) box.insertAdjacentHTML('afterbegin', `<article class="rcard rp sumcard">${mdLite(m.text.slice(ci))}</article>`); if (main.trim()) box.insertAdjacentHTML('beforeend', `<article class="rcard rp">${mdLite(main)}</article>`); msg.textContent = got < 4 ? x.rpBusy(got + 1) : ''; try { localStorage.removeItem('fb-saju-ticket') } catch { /* 사용한 질문권은 지운다 */ } }
+          if (m.text) { got++; for (const ch of m.text.split(/^(?=## )/m).filter((c) => c.trim())) box.insertAdjacentHTML('beforeend', `<article class="rcard rp${got === 1 && !box.children.length ? ' sumcard' : ''}">${mdLite(ch)}</article>`); msg.textContent = got < 3 ? x.rpBusy(got + 1) : ''; try { localStorage.removeItem('fb-saju-ticket') } catch { /* 사용한 질문권은 지운다 */ } }
           if (m.error) { failed = true; if (m.refunded) { try { localStorage.setItem('fb-saju-ticket', tk) } catch { /* 저장 불가 */ } } }
         }
       }
@@ -1165,10 +1169,11 @@ function showTopic(key: TopicKey) {
   const r = resultOf(pr)
   const meta = TOPICS.find((m) => m.go === key)!
   const who = key === 'parent' ? '<p class="note">부모님의 생년월일로 보세요. 메뉴 상세 화면의 “다른 사람 사주로 보기”에서 부모님을 고를 수 있어요.</p>' : KID_TOPICS.includes(key) && key !== 'univ' && key !== 'study' ? '<p class="note">아이의 생년월일로 보세요. 메뉴 상세 화면의 “다른 사람 사주로 보기”에서 아이를 고를 수 있어요.</p>' : ''
-  out.innerHTML = `<article class="card yr"><h2>${esc(meta.name)}</h2><p class="dbody"><b>${esc(meta.hook)}</b></p>${who}</article>
-  ${chapHtml(topicChapters(key, r, analyze(r), new Date()))}
+  out.innerHTML = `<article class="card yr"><h2>${esc(meta.name)}</h2><p class="dbody"><b>${esc(meta.hook)}</b></p>${who}${key === 'love' ? nowPicker(['rel']) : ''}</article>
+  ${chapHtml(topicChapters(key, r, analyze(r), new Date(), loadNow().rel))}
   <p class="mine">${esc(pr.y + '.' + pr.m + '.' + pr.d)} · ${esc(pr.place)} <button type="button" id="reset" class="linkbtn">${x.change}</button></p>`
   document.getElementById('reset')!.onclick = () => { clearProfile(); render() }
+  bindNow(() => showTopic(key))
 }
 function showPet() {
   const pr = loadProfile()!
@@ -1202,10 +1207,11 @@ function showWealth() {
   const pr = loadProfile()!
   const out = document.getElementById('out')!
   const r = resultOf(pr)
-  out.innerHTML = `<article class="card yr"><h2>재물·직업 풀이</h2><p class="dbody"><b>돈이 붙는 방식과 맞는 일, 올해 돈의 흐름을 정리했어요.</b></p></article>
-  ${chapHtml(wealthChapters(r, analyze(r), new Date()))}
+  out.innerHTML = `<article class="card yr"><h2>재물·직업 풀이</h2><p class="dbody"><b>돈 앞에서 나오는 버릇, 새는 자리, 움직일 달까지</b></p>${nowPicker(['job'])}</article>
+  ${chapHtml(wealthChapters(r, analyze(r), new Date(), loadNow().job))}
   <p class="mine">${esc(pr.y + '.' + pr.m + '.' + pr.d)} · ${esc(pr.place)} <button type="button" id="reset" class="linkbtn">${x.change}</button></p>`
   document.getElementById('reset')!.onclick = () => { clearProfile(); render() }
+  bindNow(showWealth)
 }
 
 /** 장별 풀이를 앱처럼: 위쪽 목차 칩(누르면 이동) + 번호 배지 카드 + 첫 문장 강조 + 목록 */
@@ -1231,7 +1237,7 @@ function showPick() {
   ${v.best.length ? v.best.map(row).join('') : `<p class="note">${esc(v.none)}</p>`}
   <article class="card"><h2>${esc(v.careT)}</h2></article>
   ${v.care.length ? v.care.map(row).join('') : `<p class="note">${esc(v.none)}</p>`}
-  ${lang === 'ko' ? chapHtml(loveChapters(r, analyze(r), new Date())) : ''}
+  ${lang === 'ko' ? chapHtml(loveChapters(r, analyze(r), new Date(), loadNow().rel)) : ''}
   <p class="note">${esc(v.note)}</p>
   <button class="go" type="button" data-mode="match">${esc(v.toMatch)}</button>
   <p class="mine">${esc(pr.y + '.' + pr.m + '.' + pr.d)} · ${esc(pr.place)} <button type="button" id="reset" class="linkbtn">${x.change}</button></p>`

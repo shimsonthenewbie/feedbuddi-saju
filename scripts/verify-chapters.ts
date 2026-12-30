@@ -24,6 +24,8 @@ for (let i = 0; i < 300; i++) {
     if (l.good.some((g) => cm[g.m - 1].luck.score <= -1)) fail(`전체 흐름이 나쁜 달을 좋다고 함(${f})`, id)
   }
   const T: Record<string, any[]> = { 연애: loveChapters(r, a, now), 재물: wealthChapters(r, a, now), 올해: yearChapters(r, a, 2027), 시험: examChapters(r, a) }
+  for (const j of ['office', 'biz', 'free', 'study', 'rest'] as const) T[`재물-${j}`] = wealthChapters(r, a, now, j)
+  for (const j of ['solo', 'some', 'date', 'married', 'after'] as const) T[`연애-${j}`] = loveChapters(r, a, now, j)
   for (const k of TOPIC_KEYS) T[k] = topicChapters(k, r, a, now)
   for (const [k, cs] of Object.entries(T)) {
     const s = cs.map((c) => [c.title, ...c.paras, ...(c.list ?? [])].join('\n')).join('\n'); n++
