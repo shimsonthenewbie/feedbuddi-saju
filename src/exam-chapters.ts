@@ -10,9 +10,15 @@ const bad = (k: RelKind) => k === 'clash' || k === 'punish' || k === 'harm' || k
 // 지지별 시간대(자시는 23:30~01:29이므로 낮 시간만 다룬다)
 const SLOT: [number, string][] = [[1, '새벽 1:30~3:30'], [2, '새벽 3:30~5:30'], [3, '오전 5:30~7:30'], [4, '오전 7:30~9:30'], [5, '오전 9:30~11:30'], [6, '낮 11:30~1:30'], [7, '오후 1:30~3:30'], [8, '오후 3:30~5:30'], [9, '저녁 5:30~7:30'], [10, '저녁 7:30~9:30']]
 
+/** 집중이 잘 되는 시간대(깨어 있는 시간만). 공부 관련 풀이가 모두 이 판정을 쓴다. */
+export function focusSlots(r: SajuResult): string {
+  const dayBr = r.pillars[1].pillar.branch
+  return SLOT.filter(([i]) => i >= 3 && good(branchKind(EARTH[i], dayBr))).map(([, l]) => l).join(', ')
+}
+
 export function examChapters(r: SajuResult, a: Analysis): Chapter[] {
   const dayBr = r.pillars[1].pillar.branch
-  const slots = SLOT.map(([i, label]) => ({ label, k: branchKind(EARTH[i], dayBr) }))
+  const slots = SLOT.filter(([i]) => i >= 3).map(([i, label]) => ({ label, k: branchKind(EARTH[i], dayBr) }))
   const clear = slots.filter((s) => good(s.k)).map((s) => s.label)
   const risky = slots.filter((s) => bad(s.k)).map((s) => s.label)
   const sik = a.groups['식상'], inn = a.groups['인성'], gwan = a.groups['관성'], bi = a.groups['비겁']

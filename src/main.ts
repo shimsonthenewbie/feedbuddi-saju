@@ -107,7 +107,7 @@ const T = {
     rpT: '종합 사주 리포트', rpD: '타고난 성향부터 평생 흐름, 돈·직업, 연애·결혼, 건강·관계, 대운·세운, 월별 흐름, 3개월 실천 계획까지 한 권으로 정리해 드려요.',
     rpList: ['한 장 요약', '고민 맞춤 답변', '나의 성향 구조', '평생 흐름', '돈과 직업', '연애와 결혼', '건강·관계', '대운·세운·월별 흐름', '3개월 실천 계획'],
     rpTone: '말투', rpPro: '냉정한 전문가', rpWarm: '따뜻한 상담가', rpMake: '내 평생 사주 리포트 받기', rpNoTicket: '리포트를 받으려면 질문권이 필요해요. 결제 기능은 준비 중이에요.',
-    rpBusy: (n: number) => `${n}/4 파트를 쓰는 중이에요. 파트마다 1분쯤 걸려요. 화면을 닫지 마세요.`, rpFail: '일부 내용을 완성하지 못했어요. 완성된 내용부터 보여드려요.', rpFailAll: '풀이를 불러오지 못했어요. 질문권은 그대로예요. 잠시 후 다시 시도해 주세요.',
+    rpBusy: (n: number) => `${n}/4 파트를 쓰는 중이에요. 파트마다 1분쯤 걸려요. 화면을 닫지 마세요.`, rpFail: '일부 내용을 완성하지 못해 질문권을 돌려드렸어요. 완성된 내용은 아래에서 볼 수 있고, 잠시 후 다시 받을 수 있어요.', rpFailAll: '풀이를 불러오지 못했어요. 질문권은 그대로예요. 잠시 후 다시 시도해 주세요.',
     rpFreeT: '내 AI(제미나이·챗GPT)에서 무료로 받기', rpFreeD: '사주 데이터가 담긴 요청문을 복사해 제미나이나 챗GPT에 붙여 넣어 주세요. 1/4부터 순서대로 같은 대화창에 보내면 돼요.', rpCopy: (n: number) => `${n}/4 복사`, rpCopied: '복사했어요.',
     rpNote: '리포트는 사주 구조를 바탕으로 계산한 경향이에요. 건강·사건을 확정하지 않으며, 재미와 참고용으로 봐 주세요. 중요한 결정은 스스로 판단해 주세요.',
     yThis: '올해', yNext: '내년',
@@ -212,7 +212,7 @@ const T = {
     rpT: 'Full Saju report', rpD: 'A 12-stage deep reading of your chart: structure, life flow, money, career, love, marriage, health, family, luck cycles and key years.',
     rpList: ['Current situation', 'Core structure', 'Life overview', 'Money', 'Career', 'Love & marriage', 'Health & family', 'Luck cycles & key years', 'Practical advice'],
     rpTone: 'Tone', rpPro: 'Cool expert', rpWarm: 'Warm counselor', rpMake: 'Create AI report', rpNoTicket: 'The AI report needs a ticket. Payment is coming soon. You can get it free right now with the option below.',
-    rpBusy: (n: number) => `Writing part ${n}/4. Each part takes about a minute. Keep this screen open.`, rpFail: 'Some parts could not be made. Showing what is ready.', rpFailAll: 'The AI did not respond, so your ticket was not used. Please try again shortly.',
+    rpBusy: (n: number) => `Writing part ${n}/4. Each part takes about a minute. Keep this screen open.`, rpFail: 'Some parts could not be made, so your ticket was returned. You can read what is ready and try again shortly.', rpFailAll: 'The AI did not respond, so your ticket was not used. Please try again shortly.',
     rpFreeT: 'Get it free in your own AI (Gemini / ChatGPT)', rpFreeD: 'Copy the instructions with your computed data and paste them into Gemini or ChatGPT. Go from 1/4 in order, in the same chat.', rpCopy: (n: number) => `Copy ${n}/4`, rpCopied: 'Copied. Paste it into your AI.',
     rpNote: 'The report is a tendency calculated from your chart structure. Health and events are not certain. Take it for fun and reference, and make important decisions yourself.',
     yThis: 'This year', yNext: 'Next year',
@@ -527,9 +527,9 @@ function showReport() {
         while ((i = buf.indexOf('\n')) >= 0) {
           const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1)
           if (!line) continue
-          const m = JSON.parse(line) as { part?: number; text?: string; error?: string; done?: boolean }
+          const m = JSON.parse(line) as { part?: number; text?: string; error?: string; refunded?: boolean; done?: boolean }
           if (m.text) { got++; const ci = m.text.search(/^#{1,3}\s*15\.\s/m); const main = ci >= 0 ? m.text.slice(0, ci) : m.text; if (ci >= 0) box.insertAdjacentHTML('afterbegin', `<article class="rcard rp sumcard">${mdLite(m.text.slice(ci))}</article>`); if (main.trim()) box.insertAdjacentHTML('beforeend', `<article class="rcard rp">${mdLite(main)}</article>`); msg.textContent = got < 4 ? x.rpBusy(got + 1) : ''; try { localStorage.removeItem('fb-saju-ticket') } catch { /* 사용한 질문권은 지운다 */ } }
-          if (m.error) failed = true
+          if (m.error) { failed = true; if (m.refunded) { try { localStorage.setItem('fb-saju-ticket', tk) } catch { /* 저장 불가 */ } } }
         }
       }
     } catch { failed = true }

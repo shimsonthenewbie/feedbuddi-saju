@@ -33,7 +33,7 @@ const CHEONGEUK_JICHUNG = -0.8
 const GONGMANG_PENALTY = -0.3
 const MONTH_F = 0.7
 
-type Palace = keyof typeof PALACE_W
+export type Palace = keyof typeof PALACE_W
 const PALACE_MEANING: Record<string, string> = {
   년주: '조상·외부 환경·사회적 배경',
   월주: '부모·직업·사회 활동',

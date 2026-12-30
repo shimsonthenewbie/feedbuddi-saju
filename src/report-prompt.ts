@@ -48,7 +48,12 @@ const INPUT_NOTE =
 /** 서버에 보낼 컨텍스트: 차트 + 분야별 근거 + 현재 시점 진단 */
 export function reportData(p: Person, now = new Date()): string {
   const a = analyze(p.result)
+  // 11·12월에 받는 리포트는 올해가 거의 끝났으므로 다음 해를 중심으로 쓰게 한다
+  const late = now.getMonth() >= 10
+  const y = now.getFullYear()
+  const focus = late ? `[풀이 중심 기간]\n지금은 ${y}년 ${now.getMonth() + 1}월이다. ${y}년은 지나온 해로 짧게 돌아보고, 시기 풀이·월별 흐름·실천 목표는 ${y + 1}년을 중심으로 써라. "올해 안에 끝낼 목표"는 쓰지 말고 앞으로 3개월과 ${y + 1}년 목표로 바꿔 써라.` : ''
   return [
+    ...(focus ? [focus] : []),
     chartText(p),
     domainsText(p.result, a, ['love', 'wealth', 'career', 'health', 'relation'], now.getFullYear(), 8),
     nowText(p.result, a, now),

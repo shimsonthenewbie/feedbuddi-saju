@@ -13,7 +13,8 @@
     "verify:dream": "tsx scripts/verify-dream.ts",
     "smoke": "node scripts/smoke.cjs",
     "verify:auth": "tsx scripts/verify-auth.ts",
-    "verify:guard": "tsx scripts/verify-guard.ts"
+    "verify:guard": "tsx scripts/verify-guard.ts",
+    "verify:chapters": "tsx scripts/verify-chapters.ts"
   },
   "dependencies": {
     "@mediapipe/hands": "^0.4.1675469240",

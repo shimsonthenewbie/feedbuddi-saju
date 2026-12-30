@@ -37,6 +37,20 @@ t('다음 날에는 같은 질문권으로 정상 사용', (await js(post('/api/
 clock += 61_000
 t('사용한 질문권 재사용 차단', (await js(post('/api/dream', dream, a))).reason === 'used_or_expired')
 
+// 종합 리포트: 3파트부터 실패하면 질문권이 돌아오고, 잘린 글(MAX_TOKENS)은 완성으로 보지 않는다
+{
+  const tk = await grant('rp'), save = globalThis.fetch
+  let k = 0
+  globalThis.fetch = (async () => { k++; return new Response(JSON.stringify({ candidates: [{ finishReason: k <= 2 ? 'STOP' : 'MAX_TOKENS', content: { parts: [{ text: '풀이 '.repeat(100) }] } }] })) }) as any
+  const out = (await (await post('/api/report', { data: 'x'.repeat(300) }, tk)).text()).trim().split('\n').map((l) => JSON.parse(l))
+  t('리포트 중간 실패 시 환불', out.filter((o) => o.text).length === 2 && out.some((o) => o.error && o.refunded) && (await js(post('/api/ticket/status', {}, tk))).status === 'unused')
+  globalThis.fetch = (async () => new Response(JSON.stringify({ candidates: [{ finishReason: 'STOP', content: { parts: [{ text: '풀이 '.repeat(100) }] } }] }))) as any
+  clock += 61_000
+  const all = (await (await post('/api/report', { data: 'x'.repeat(300) }, tk)).text()).trim().split('\n').map((l) => JSON.parse(l))
+  t('리포트 완성 시 질문권 사용', all.at(-1).parts === 4 && (await js(post('/api/ticket/status', {}, tk))).status === 'used')
+  globalThis.fetch = save
+}
+
 const card = { kind: 'k', title: 't', paras: ['x'] }
 const ask = { lang: 'ko', cat: 'work', question: 'q', facts: 'f' }
 t('정상 상담 요청 통과', (await post('/api/ask', { ...ask, cards: [card] })).status === 200)

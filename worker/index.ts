@@ -123,6 +123,9 @@ async function geminiText(env: Env, system: string, user: string, ms: number, op
     })
     if (!res.ok) return null
     const data: any = await res.json()
+    // 길이 제한 등으로 중간에 잘린 글은 실패로 보고 다시 시도한다
+    const fin = data?.candidates?.[0]?.finishReason
+    if (fin && fin !== 'STOP') return null
     const parts: any[] = data?.candidates?.[0]?.content?.parts ?? []
     const text = parts.map((p) => (typeof p?.text === 'string' ? p.text : '')).join('').trim()
     return text.length > 200 ? text : null
@@ -143,7 +146,7 @@ function digest(text: string): string {
   return out.join('\n').slice(0, 2500)
 }
 
-function reportStream(body: { data: string; tone: Tone }, env: Env, onFirstFail: () => Promise<void>): Response {
+function reportStream(body: { data: string; tone: Tone }, env: Env, onFail: () => Promise<void>): Response {
   const enc = new TextEncoder()
   const { readable, writable } = new TransformStream()
   const w = writable.getWriter()
@@ -159,8 +162,9 @@ function reportStream(body: { data: string; tone: Tone }, env: Env, onFirstFail:
       let text = await geminiText(env, rq.system, rq.user, 150_000, opt)
       if (!text) text = await geminiText(env, rq.system, rq.user, 150_000, opt) // 한 번 더 시도
       if (!text) {
-        if (okParts === 0) await onFirstFail()
-        await send({ part, error: 'ai_failed', refunded: okParts === 0 })
+        // 4파트를 다 받지 못하면 질문권을 돌려준다(고민 답변·월별 흐름·요약이 마지막 파트에 있다)
+        await onFail()
+        await send({ part, error: 'ai_failed', refunded: true })
         break
       }
       okParts++
