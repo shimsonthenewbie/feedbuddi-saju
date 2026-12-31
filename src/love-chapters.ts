@@ -2,13 +2,14 @@
  * 연애운(내 사주 기반) 장별 풀이. "생기기 쉬운 일 → 비유 → 이유 → 시기 → 할 일 → 맞는지 묻기" 순서로 쓴다.
  * 갈래: 나를 나타내는 글자(10) × 배우자 자리의 역할(10) × 인연의 별 세기 × 가장 강한 역할 × 지금 연애 상태 × 해·달 점수.
  */
-import type { SajuResult } from './engine/types'
+import type { Element, SajuResult } from './engine/types'
 import { EARTH } from './engine/constants'
 import { branchKind } from './myeongri/match'
 import { mainStemOf, sipsinOf, type Analysis, type Group } from './myeongri'
 import type { Chapter } from './match-chapters'
 import { fieldLuck, monthLines, monthList, topMonth, whySentence, yearTone, type MonthPick } from './myeongri/fieldLuck'
 import type { Rel } from './now-state'
+import { monthWhy, sceneLine } from './scene'
 
 /** 글자별 연애 버릇: [첫 문장, 비유, 고칠 행동] */
 const STEM: Record<string, [string, string, string]> = {
@@ -57,6 +58,9 @@ export function marryYears(r: SajuResult, a: Analysis, y: number): number[] {
   return [0, 1, 2, 3, 4, 5].map((i) => y + i).filter((v) => ['harmony', 'half'].includes(branchKind(EARTH[(((v - 4) % 12) + 12) % 12], dayBr)) && yearTone(r, a, v) !== 'down').slice(0, 3)
 }
 
+/** 마음이 깊어지는 자리(솔로 탈출 풀이와 같은 기준) */
+const MOOD: Record<Element, string> = { tree: '함께 배우거나 걷는 자리', fire: '환하고 사람 많은 자리', earth: '늘 가던 편한 자리', metal: '서로의 일솜씨가 보이는 자리', water: '조용히 오래 얘기할 수 있는 자리' }
+
 export function loveChapters(r: SajuResult, a: Analysis, now: Date, rel: Rel = ''): Chapter[] {
   const male = r.input.gender === 'M', g = a.groups
   const star = male ? g['재성'] : g['관성']
@@ -75,18 +79,18 @@ export function loveChapters(r: SajuResult, a: Analysis, now: Date, rel: Rel = '
     : rel === 'date' ? { no: '03', title: '지금 두 사람 사이', paras: [`가까워질수록 ${seat[1]}.`, `오래 가려면 ${seat[2]}.`, L.year === 'down' ? `${y}년에는 "우리 어떻게 할 거야?"라는 질문이 무겁게 들리기 쉬워요. 답을 재촉하기보다 서로 1년 안에 하고 싶은 일을 먼저 맞춰 보세요.` : `${y}년은 관계를 한 걸음 옮기기 괜찮은 해예요. 부모님 이야기나 돈 이야기처럼 미뤄 둔 주제를 하나 꺼내 보세요.`] }
     : rel === 'some' ? { no: '03', title: '지금 그 사람과', paras: [`내가 끌리는 쪽은 ${seat[0]}이에요. 그 사람이 여기에 가까운지 떠올려 보세요.`, '연락이 자주 오는지보다 약속을 먼저 잡는지를 보세요. 두 주 동안 먼저 날짜를 꺼낸 적이 없다면 마음이 거기까지예요.', best ? `애매하게 두지 말고 ${best.m}월을 넘기기 전에 둘 중 하나로 정하세요.` : '세 번 만나고도 헷갈리면, 헷갈리는 게 답이에요.'] }
     : rel === 'after' ? { no: '03', title: '지나간 사람과 다음 사람', paras: [`이번에도 ${seat[1]}. 상대만의 문제였는지, 다음에도 되풀이될 모양인지 나눠서 보세요.`, worst ? `${monthList(L.bad)}에는 외로워서 연락하고 싶어지기 쉬워요. 이때 보낸 메시지는 대부분 후회로 돌아와요.` : '그리움이 올라오는 날에는 연락 대신 약속을 하나 잡으세요.', best ? `새 인연을 받아들일 자리는 ${best.m}월쯤 다시 열려요. 그 전까지는 회복이 먼저예요.` : '새 인연보다 잠과 식사부터 제자리로 돌려놓으세요.'] }
-    : { no: '03', title: '인연을 만나는 자리', paras: [`소개팅 앱을 열 개 돌리는 것보다 ${place}에서 인연이 이어져요.`, `내가 끌리는 쪽은 ${seat[0]}이에요.`, star < 0.12 ? '인연을 뜻하는 기운이 옅어서 저절로 찾아오길 기다리면 오래 걸려요. 한 달에 두 번은 새 얼굴이 있는 자리에 나가세요.' : star > 0.35 ? '인연은 많이 들어와요. 문제는 고르는 눈이에요. 설레는 사람 말고, 약속을 지키는 사람에게 한 번 더 기회를 주세요.' : '인연의 기운은 모자라지도 넘치지도 않아요. 움직인 횟수가 그대로 결과가 돼요.'] }
+    : { no: '03', title: '인연을 만나는 자리', paras: [`소개팅 앱을 열 개 돌리는 것보다 ${place}에서 얼굴을 트고, ${MOOD[a.yongsin.primary]}에서 두 번째로 만나는 게 나아요.`, `내가 끌리는 쪽은 ${seat[0]}이에요.`, star < 0.12 ? '인연을 뜻하는 기운이 옅어서 저절로 찾아오길 기다리면 오래 걸려요. 한 달에 두 번은 새 얼굴이 있는 자리에 나가세요.' : star > 0.35 ? '인연은 많이 들어와요. 문제는 고르는 눈이에요. 설레는 사람 말고, 약속을 지키는 사람에게 한 번 더 기회를 주세요.' : '인연의 기운은 모자라지도 넘치지도 않아요. 움직인 횟수가 그대로 결과가 돼요.'] }
 
   return [
-    { no: '01', title: '좋아할 때 나오는 내 버릇', paras: [s[0], s[1], `이렇게 해 보세요. ${s[2]}`] },
+    { no: '01', title: '좋아할 때 나오는 내 버릇', paras: [sceneLine(r, a), s[0], s[1], `이렇게 해 보세요. ${s[2]}`] },
     { no: '02', title: '싸울 때 나오는 내 버릇', paras: [FIGHT[top],
       g['식상'] <= 0.1 ? '게다가 표현이 적은 편이라, 상대는 내가 화난 줄도 모를 때가 많아요.' : g['식상'] >= 0.25 && top !== '식상' ? '말솜씨가 좋은 것도 이럴 때는 독이 돼요. 이기는 말은 기억에 오래 남아요.' : '상대가 가장 힘들어하는 건 내용이 아니라 그 뒤의 침묵이에요.',
       '싸운 날에는 결론을 내지 말고, 다시 이야기할 시간만 정하고 끝내세요.'] },
     now3,
     { no: '04', title: `${y}년 연애의 흐름`, paras: [
       L.year === 'up' ? `${y}년은 마음을 드러낼수록 얻는 해예요. ${couple ? '익숙하다고 넘긴 고마움을 말로 꺼내 보세요.' : '재다가 놓치는 쪽이 더 아까워요.'}` : L.year === 'down' ? `${y}년은 사랑보다 생활이 먼저 치고 들어오는 해예요. ${couple ? '상대가 싫어진 게 아니라 내가 지친 것일 수 있어요.' : '만남이 줄어도 매력이 떨어진 게 아니라 여유가 없는 거예요.'}` : `${y}년은 큰 파도가 없는 해예요. 설렘을 기다리면 심심하고, 만들면 재미있어져요.`,
-      best ? `${best.m}월을 기억해 두세요. ${whySentence(best.why)}. ${couple ? '여행이나 중요한 이야기는 이때로 잡으세요.' : '이 달에 들어온 약속은 귀찮아도 나가세요.'}` : `유난히 튀는 달은 없어요. ${couple ? '기념일을 하나 새로 만드는 것도 방법이에요.' : '만나는 횟수를 늘리는 쪽이 답이에요.'}`,
-      worst ? `${worst.m}월은 조심하세요. ${whySentence(worst.why)}. 중요한 이야기를 문자로 하지 마세요.` : '크게 흔들리는 달은 보이지 않아요.'], list: [...monthLines(L.good), ...monthLines(L.bad)] },
+      best ? `${best.m}월을 기억해 두세요. ${monthWhy(r, a, y, best.m, 'good')} ${whySentence(best.why)}. ${couple ? '여행이나 중요한 이야기는 이때로 잡으세요.' : '이 달에 들어온 약속은 귀찮아도 나가세요.'}` : `유난히 튀는 달은 없어요. ${couple ? '기념일을 하나 새로 만드는 것도 방법이에요.' : '만나는 횟수를 늘리는 쪽이 답이에요.'}`,
+      worst ? `${worst.m}월은 조심하세요. ${monthWhy(r, a, y, worst.m, 'bad')} ${whySentence(worst.why)}. 중요한 이야기를 문자로 하지 마세요.` : '크게 흔들리는 달은 보이지 않아요.'], list: [...monthLines(L.good), ...monthLines(L.bad)] },
     rel === 'married' ? { no: '05', title: '앞으로 몇 해, 부부의 때', paras: [good.length ? `${good.map((v) => v + '년').join(', ')}에는 둘의 마음이 가까워지기 쉬워요. 이사, 아이, 큰 지출처럼 같이 정할 일은 이때로 맞춰 보세요.` : '앞으로 5년 안에 유난히 튀는 해는 없어요. 특별한 때를 기다리기보다 지금의 약속을 지키는 쪽이 힘이 돼요.', '결혼 생활의 고비는 큰 사건보다 말하지 않은 서운함이 쌓여서 와요. 석 달에 한 번은 서운한 것 하나씩만 꺼내 놓으세요.'] }
       : { no: '05', title: '결혼으로 이어지는 때', paras: [good.length ? `결혼 이야기가 자연스럽게 나오기 쉬운 해는 ${good.map((v) => v + '년').join(', ')}이에요.` : '앞으로 5년 안에 결혼 쪽으로 확 기우는 해는 없어요. 때보다 사람을 보고 정하세요.', `${seat[0]}에게 끌리는 마음은 믿어도 돼요. 거기에 하나 더, 같이 있을 때 내가 어떤 사람이 되는지를 보세요.`, '돈, 부모님, 아이. 이 세 가지를 웃으면서 이야기할 수 있으면 준비가 된 거예요.'] },
     { no: '06', title: '마지막으로 한마디', paras: [

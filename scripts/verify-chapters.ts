@@ -7,6 +7,11 @@ import { wealthChapters } from '../src/wealth-chapters'
 import { yearChapters } from '../src/year-chapters'
 import { examChapters } from '../src/exam-chapters'
 import { topicChapters, TOPIC_KEYS } from '../src/topic-chapters'
+import { matchCalc } from '../src/myeongri/match'
+import { matchChapters } from '../src/match-chapters'
+import { friendChapters, betrayChapters } from '../src/friend-chapters'
+import { relChapters } from '../src/relation-chapters'
+import { petChapters, PETS } from '../src/pet-chapters'
 
 const now = new Date('2026-12-30T12:00:00+09:00')
 const errs = new Map<string, string>()
@@ -27,9 +32,15 @@ for (let i = 0; i < 300; i++) {
   for (const j of ['office', 'biz', 'free', 'study', 'rest'] as const) T[`재물-${j}`] = wealthChapters(r, a, now, j)
   for (const j of ['solo', 'some', 'date', 'married', 'after'] as const) T[`연애-${j}`] = loveChapters(r, a, now, j)
   for (const k of TOPIC_KEYS) T[k] = topicChapters(k, r, a, now)
+  const i2 = { ...input, year: 1965 + (i * 11) % 42, month: 1 + (i * 7) % 12, day: 1 + (i * 3) % 28, gender: i % 3 ? 'F' : 'M' } as any
+  const r2 = calculateSaju(i2), a2 = analyze(r2), mc = matchCalc(r, a, r2, a2), A = i % 2 ? '나' : '민수', B = i % 4 === 3 ? '하늘' : '서연'
+  T['궁합'] = matchChapters({ calc: mc, a: A, b: B, dayBranchA: r.pillars[1].pillar.branch, dayBranchB: r2.pillars[1].pillar.branch, yearA: input.year, yearB: i2.year, now })
+  T['친구'] = friendChapters({ calc: mc, a: A, b: B, ra: r, A: a, rb: r2, B: a2, now }); T['배신자'] = betrayChapters({ calc: mc, a: A, b: B, ra: r, A: a, rb: r2, B: a2, now })
+  for (const k of ['bf', 'gf', 'fight', 'makeup'] as const) T[k] = relChapters({ kind: k, calc: mc, a: A, b: B, A: a, B: a2, gender: i2.gender })
+  T['반려동물'] = petChapters(r, a, PETS[i % PETS.length].k, i % 3 ? '콩이' : '', 2010 + (i % 15))
   for (const [k, cs] of Object.entries(T)) {
     const s = cs.map((c) => [c.title, ...c.paras, ...(c.list ?? [])].join('\n')).join('\n'); n++
-    for (const [re, name] of [[/undefined|NaN|null|\[object/, '빈 값 노출'], [/위에서 말한|위의 달/, '없는 내용 참조'], [/계열 계열/, '낱말 중복'], [/달이 없어요(,|이에요)/, '어색한 달 문장'], [/(쇠|나무|기)이에요|(쇠|나무|기)과 |부을 /, '조사 오류'], [/\.\./, '마침표 중복']] as [RegExp, string][]) {
+    for (const [re, name] of [[/undefined|NaN|null|\[object/, '빈 값 노출'], [/위에서 말한|위의 달/, '없는 내용 참조'], [/계열 계열/, '낱말 중복'], [/달이 없어요(,|이에요)/, '어색한 달 문장'], [/(쇠|나무|기)이에요|(쇠|나무|기)과 |부을 /, '조사 오류'], [/\.\./, '마침표 중복'], [/(^|\s)나(님| 쪽)|은\(는\)/m, '이름 조사 오류'], [/근거:/, '자료 말투'], [/[\u4e00-\u9fff]/, '한자 노출']] as [RegExp, string][]) {
       const m = re.exec(s); if (m) fail(`${name}(${k})`, s.slice(Math.max(0, m.index - 25), m.index + 25).replace(/\n/g, ' '))
     }
     ;(pool[k] ??= []).push(new Set(sent(s)))
