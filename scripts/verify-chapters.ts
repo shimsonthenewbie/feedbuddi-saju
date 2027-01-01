@@ -52,5 +52,12 @@ for (const [k, sets] of Object.entries(pool)) {
   for (let i = 0; i + 1 < sets.length; i += 2) { const A = sets[i], B = sets[i + 1]; sum += [...A].filter((x) => B.has(x)).length / A.size; c++ }
   console.log(k.padEnd(9), '두 사람이 같은 문장 평균', Math.round((100 * sum) / c) + '%')
 }
+// 모든 풀이 글은 해요체로 통일한다. 타로 78장은 자리 셋 × 방향 둘을 모두 본다.
+const { readFileSync, readdirSync } = await import('node:fs')
+for (const dir of ['src', 'src/face', 'src/hand', 'src/i18n', 'src/i18n/daily', 'src/i18n/consult', 'src/i18n/free', 'src/i18n/year', 'src/i18n/astro', 'src/i18n/match', 'src/i18n/exam', 'src/myeongri'])
+  for (const f of readdirSync(dir)) if (f.endsWith('.ts') && !/legal|prompt|report-v2/.test(f))
+    for (const l of readFileSync(`${dir}/${f}`, 'utf8').split('\n')) if (!/^\s*(\/\/|\*|\/\*)/.test(l)) { const m = /[가-힣})>]니다[.'"`<]/.exec(l.replace(/네 탓이 아니다/g, '')); if (m && !/아니다|다니다/.test(m[0])) fail(`합니다체(${f})`, l.slice(Math.max(0, m.index - 20), m.index + 6)) }
+const { DECK, cardText } = await import('../src/i18n/tarot')
+if (DECK.length !== 78 || DECK.some((c) => [0, 1, 2].some((p) => [true, false].some((reversed) => /undefined|[\u4e00-\u9fff]/.test(cardText({ card: c, reversed }, p)))))) fail('타로 카드 글', '78장이 아니거나 빈 글')
 if (errs.size) { for (const [k, d] of errs) console.log('실패:', k, '→', d); process.exit(1) }
 console.log(`풀이 글 ${n}건 검사 통과`)

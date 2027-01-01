@@ -54,12 +54,13 @@ import { friendChapters, betrayChapters } from './friend-chapters'
 import { relChapters } from './relation-chapters'
 import { petChapters, PETS } from './pet-chapters'
 import { TOPICS, topicChapters, isTopic, type TopicKey } from './topic-chapters'
+import { reasonKo, noteKo, CAT_TIP } from './i18n/taegil-ko'
 import { CAT_EN, ZODIAC_EN, GRADE_EN, reasonEn, noteEn, lunarEn } from './i18n/taegil-en'
 import { mbtiOf, myTypeRead, pairRead, TYPE_LIST, TYPES } from './myeongri/mbti'
 import { gungtongCard } from './myeongri/gungtong'
 import { composeTojeong } from './i18n/tojeong'
 import { dailyHexagram } from './i18n/iching'
-import { draw, dailyCard, threeCards, type Drawn } from './i18n/tarot'
+import { draw, dailyCard, threeCards, cardText, type Drawn } from './i18n/tarot'
 import { TOC } from './svc-toc'
 import { matchChapters } from './match-chapters'
 import { loveChapters } from './love-chapters'
@@ -674,7 +675,7 @@ function taegilHtml(): string {
     <select id="tgcat">${(Object.keys(CATS) as CatKey[]).map((k) => `<option value="${k}"${taegilPreset === k ? ' selected' : ''}>${esc(CATS[k].name)} — ${esc(CATS[k].hint)}</option>`).join('')}</select>
     <label class="lbl" for="tgper">날짜를 찾을 기간</label>
     <select id="tgper"><option value="30">앞으로 30일</option><option value="90" selected>앞으로 3개월</option><option value="180">앞으로 6개월</option><option value="365">앞으로 1년</option></select>
-    <label class="lbl" for="tgzod">내 띠 (충이 되는 날은 제외)</label>
+    <label class="lbl" for="tgzod">내 띠 (나와 부딪히는 날은 제외)</label>
     <select id="tgzod"><option value="">모름·선택 안 함</option>${ZB.split('').map((b) => `<option value="${b}"${b === def ? ' selected' : ''}>${esc(zodiacOf(b))}띠 (${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((k) => yNow - k).find((yy) => yearBranch(yy) === b)}·${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((k) => yNow - 12 - k).find((yy) => yearBranch(yy) === b)}년생…)</option>`).join('')}</select>
     <label class="chk"><input type="checkbox" id="tgwk"> 주말만 보기</label>
     <button class="go" id="tggo" type="button">좋은 날 찾기</button></section>
@@ -685,12 +686,12 @@ const WD_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 function tgCard(p: DayPick, bad = false): string {
   const d = p.date, en = lang === 'en'
   const catShort = (ko: string) => (Object.values(CAT_EN).find((_, i) => (CATS[Object.keys(CATS)[i] as CatKey].name.split('·')[0] === ko))?.short ?? ko)
-  const tr = (r: string) => (en ? reasonEn(r, catShort) : r)
+  const tr = (r: string) => (en ? reasonEn(r, catShort) : reasonKo(r))
   return `<article class="rcard ym k-${GRADE_CLS[p.grade]}"><div class="yh"><b>${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()} (${en ? WD_EN[d.getDay()] : WD[d.getDay()]})</b><span class="yk">${esc(en ? GRADE_EN[p.grade] : p.grade)}</span></div>
-    <p class="meta">${esc(en ? lunarEn(p.lunar) : p.lunar)} · ${esc(p.ganji)}${en ? '' : '일'}</p>
+    <p class="meta">${esc(en ? `${lunarEn(p.lunar)} · ${p.ganji}` : p.lunar)}</p>
     ${(bad ? p.cautions : p.reasons).map((r) => `<p>${bad ? '✕' : '✓'} ${esc(tr(r))}</p>`).join('')}
-    ${!bad && p.cautions.length ? `<p class="meta">${en ? 'Watch out' : '조심'}: ${esc(p.cautions.map(tr).join(' · '))}</p>` : ''}
-    ${p.note ? `<p class="dtip">✦ ${esc(en ? noteEn(p.note) : p.note)}</p>` : ''}</article>`
+    ${!bad && p.cautions.length ? `<p class="meta">${en ? 'Watch out' : '조심'}: ${esc(p.cautions.map(tr).join(en ? ' · ' : ' '))}</p>` : ''}
+    ${p.note ? `<p class="dtip">✦ ${esc(en ? noteEn(p.note) : noteKo(p.note))}</p>` : ''}</article>`
 }
 function initTaegil() {
   const go = document.getElementById('tggo') as HTMLButtonElement
@@ -712,11 +713,12 @@ function initTaegil() {
       <article class="card"><p class="note">A simple scoring of the traditional almanac (no-evil-spirits days, the Twelve Day Officers, auspicious/inauspicious days, daily advice) plus clashes and harmonies with your zodiac sign and day branch. Schools differ, so the same day can be rated differently. For entertainment and reference only.</p></article>`
       return
     }
-    out.innerHTML = `<article class="card"><h2>${esc(CATS[cat].name)} 좋은 날</h2><p class="meta">${r.total}일을 살펴 좋은 날 ${r.best.length}일을 골랐어요.${zod ? ` 내 띠(${esc(zodiacOf(zod))})${dayBranch ? '·일주' : ''}를 반영했어요.` : ' 내 띠를 선택하면 충이 되는 날을 더 정확히 걸러낼 수 있어요.'}</p></article>
+    out.innerHTML = `<article class="card"><h2>${esc(CATS[cat].name)} 좋은 날</h2><p class="meta">${r.total}일을 살펴 좋은 날 ${r.best.length}일을 골랐어요.${zod ? ` 내 띠(${esc(zodiacOf(zod))})${dayBranch ? '·일주' : ''}를 반영했어요.` : ' 내 띠를 선택하면 나와 부딪히는 날까지 걸러 드려요.'}</p></article>
+      <article class="card"><h3>날짜를 정하기 전에</h3><p class="dbody">${esc(CAT_TIP[cat])}</p></article>
       ${r.best.length ? r.best.map((p) => tgCard(p)).join('') : '<article class="card"><p>이 기간에는 추천할 만한 날이 없어요. 기간을 늘려 보세요.</p></article>'}
-      ${r.worst.length ? `<article class="card"><h3>가능하면 피할 날</h3><p class="meta">피해야 할 조건이 겹친 날이에요.</p></article>${r.worst.map((p) => tgCard(p, true)).join('')}` : ''}
+      ${r.worst.length ? `<article class="card"><h3>가능하면 피할 날</h3><p class="meta">꺼리는 이유가 여러 개 겹친 날이에요. 이미 정한 날이라면 걱정하지 말고 준비를 조금 더 꼼꼼히 하세요.</p></article>${r.worst.map((p) => tgCard(p, true)).join('')}` : ''}
       <section class="card tg" id="tgai">${rpTicket() ? `<h3>내 사정에 맞춘 날짜 추천 (질문권 1장)</h3><p class="meta">가능한 일정을 적으면 내게 맞는 날을 1~3순위로 골라드려요. 추천 이유와 준비물도 알려드려요.</p><textarea id="tgsit" rows="4" maxlength="600" placeholder="예: 이번 달 안에 중요한 계약을 해야 하고, 평일 오후만 가능해요. 상대방은 20일 이후를 원해요."></textarea>${aiConsentHtml(lang, true)}<button class="go" id="tgaib" type="button">맞춤 날짜 추천받기</button><p class="note" id="tgmsg" role="status"></p><div id="tgaiout"></div>` : '<p class="note">내 상황(일정·제약)에 맞는 날짜 추천에는 질문권이 필요해요. 질문권은 곧 판매할 예정이에요.</p>'}</section>
-      <article class="card"><p class="note">손 없는 날, 건제 12신, 황도·흑도, 의기(옛 책력의 일 별 길흉), 내 띠·일지와의 충·합을 종합한 용용사주의 간단한 계산 방식이에요. 유파마다 기준이 달라 같은 날도 풀이가 다를 수 있어요. 예식장·계약 일정·가족 사정을 우선하고, 재미와 참고용으로 봐 주세요.</p></article>`
+      <article class="card"><p class="note">옛 달력에 적힌 일별 좋고 나쁨, 손 없는 날, 내 띠와 태어난 날이 그날과 어울리는지를 점수로 더해 골랐어요. 보는 사람마다 기준이 달라 같은 날도 풀이가 다를 수 있어요. 예식장·계약 일정·가족 사정을 우선하고, 재미와 참고용으로 봐 주세요.</p></article>`
     const toCand = (p: DayPick): TaegilCand => ({ date: `${p.date.getMonth() + 1}월 ${p.date.getDate()}일`, weekday: WD[p.date.getDay()], lunar: p.lunar, ganji: p.ganji, grade: p.grade, reasons: p.reasons, cautions: p.cautions, note: p.note })
     const aib = document.getElementById('tgaib') as HTMLButtonElement | null
     if (aib) aib.onclick = async () => {
@@ -783,9 +785,9 @@ function showPast() {
     <div class="pfb"><button type="button" class="${st === 'y' ? 'on' : ''}" data-fb="y">맞아요</button><button type="button" class="${st === 'n' ? 'on' : ''}" data-fb="n">조금 달라요</button></div></article>`
   }
   const um = usualMonths(r, an)
-  const usualLine = um.whens.length ? `<p class="dbody"><b>해마다 반복되는 흐름</b><br>${esc(selectedName() === '나' ? '내' : selectedName() + '님')} 사주는 해마다 ${esc(um.whens.join(', '))} 무렵에 ${esc(um.areas.join(', ') || '생활')} 쪽으로 신경 쓸 일이 늘어나는 편입니다. 아래 해별 풀이에는 이 시기를 빼고, 그해에 유난히 변화가 컸던 시기만 올렸습니다.</p>` : ''
-  const tally = () => { const v = Object.values(fb); return v.length ? `${v.length}개 중 ${v.filter((x) => x === 'y').length}개가 맞았다고 답하셨습니다.` : '각 해마다 맞았는지 눌러 주세요. 이 기기에만 기록됩니다.' }
-  out.innerHTML = `<article class="card yr"><h2>지나온 해 돌아보기</h2><p class="dbody">${esc(selectedName() === '나' ? '내' : selectedName() + '님')} 사주에서 일이 몰렸을 가능성이 큰 해를 골랐습니다. 이미 지나온 시간이라 직접 맞춰 볼 수 있습니다.</p>${usualLine}<p class="meta" id="pasttally">${tally()}</p></article>
+  const usualLine = um.whens.length ? `<p class="dbody"><b>해마다 반복되는 흐름</b><br>${esc(selectedName() === '나' ? '내' : selectedName() + '님')} 사주는 해마다 ${esc(um.whens.join(', '))} 무렵에 ${esc(um.areas.join(', ') || '생활')} 쪽으로 신경 쓸 일이 늘어나는 편이에요. 아래 해별 풀이에는 이 시기를 빼고, 그해에 유난히 변화가 컸던 시기만 올렸어요.</p>` : ''
+  const tally = () => { const v = Object.values(fb); return v.length ? `${v.length}개 중 ${v.filter((x) => x === 'y').length}개가 맞았다고 답하셨어요.` : '각 해마다 맞았는지 눌러 주세요. 이 기기에만 기록돼요.' }
+  out.innerHTML = `<article class="card yr"><h2>지나온 해 돌아보기</h2><p class="dbody">${esc(selectedName() === '나' ? '내' : selectedName() + '님')} 사주에서 일이 몰렸을 가능성이 큰 해를 골랐어요. 이미 지나온 시간이라 직접 맞춰 볼 수 있어요.</p>${usualLine}<p class="meta" id="pasttally">${tally()}</p></article>
   ${list.length ? list.map(card).join('') : '<article class="card"><p class="dbody">뚜렷한 변화의 시기가 많지 않아요. 태어난 시간을 입력하면 더 자세히 볼 수 있어요.</p></article>'}
   <article class="card"><p class="note">사주를 바탕으로 추정한 참고용 풀이이며, 실제로 일어난 일을 확정하지 않아요. 맞지 않는 해가 있는 것도 자연스러워요.</p></article>`
   out.querySelectorAll<HTMLElement>('[data-yr]').forEach((c) => c.querySelectorAll<HTMLButtonElement>('[data-fb]').forEach((b) => b.addEventListener('click', () => {
@@ -923,12 +925,12 @@ function tarotFace(d: Drawn): string {
   const top = major ? ROMAN_T[c.id] : ''
   return `<div class="tface${d.reversed ? ' rev' : ''}${major ? ' major' : ''}"><span class="tn">${top}</span><span class="tm">${esc(c.mark)}</span><b>${esc(c.name)}</b><small>${esc(c.en)}</small></div>`
 }
-function trCard(d: Drawn, label: string): string {
+function trCard(d: Drawn, label: string, pos = 0): string {
   const c = d.card
   const en = lang === 'en'
   return `<article class="card trc"><p class="meta">${esc(label)}</p>
     <div class="tcard${d.reversed ? ' rev' : ''}" role="img" aria-label="${esc(c.name)}">${tarotFace(d)}</div>
-    <h3>${esc(c.name)} ${d.reversed ? (en ? '(reversed)' : '(거꾸로)') : ''} — ${esc(c.key)}</h3><p class="dbody">${esc(d.reversed ? c.rev : c.up)}</p></article>`
+    <h3>${esc(c.name)} ${d.reversed ? (en ? '(reversed)' : '(거꾸로)') : ''} — ${esc(c.key)}</h3><p class="dbody">${esc(cardText(d, pos))}</p></article>`
 }
 function initTarot() {
   const out = document.getElementById('trout')!
@@ -975,7 +977,7 @@ function initTarot() {
           const flips = [...table.querySelectorAll<HTMLElement>('.tflip')]
           flips.forEach((el, i) => setTimeout(() => el.classList.add('open'), i * 700))
           setTimeout(() => {
-            out.innerHTML = head() + (n === 3 ? deck.map((d, i) => trCard(d, labels[i])).join('') + (en ? '' : `<article class="card"><h3>세 장을 이어서 보면</h3>${threeCards(deck).map((p) => `<p class="dbody">${esc(p)}</p>`).join('')}</article>`) : trCard(deck[0], en ? 'Your card' : '내 카드')) + note
+            out.innerHTML = head() + (n === 3 ? deck.map((d, i) => trCard(d, labels[i], i)).join('') + (en ? '' : `<article class="card"><h3>세 장을 이어서 보면</h3>${threeCards(deck).map((p) => `<p class="dbody">${esc(p)}</p>`).join('')}</article>`) : trCard(deck[0], en ? 'Your card' : '내 카드')) + note
             out.scrollIntoView({ behavior: 'smooth', block: 'start' })
           }, flips.length * 700 + 700)
         }

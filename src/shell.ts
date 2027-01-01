@@ -65,7 +65,7 @@ export function openSearch(items: SearchItem[], popular: string[], onPick: (go: 
       const hit = items.filter((i) => (i.name + ' ' + i.desc).toLowerCase().includes(q))
       body.innerHTML = hit.length
         ? `<ul class="srchlist">${hit.map((i) => `<li><button type="button" data-g="${esc(i.go)}"><b>${esc(i.name)}</b><span>${esc(i.desc)}</span></button></li>`).join('')}</ul>`
-        : `<p class="srchempty">‘${esc(input.value.trim())}’에 맞는 메뉴가 없습니다.<br>다른 검색어로 찾아보세요. 예: 오늘, 궁합, 연애, 재물</p>`
+        : `<p class="srchempty">‘${esc(input.value.trim())}’에 맞는 메뉴가 없어요.<br>다른 검색어로 찾아보세요. 예: 오늘, 궁합, 연애, 재물</p>`
     }
     body.querySelectorAll<HTMLElement>('[data-g]').forEach((b) => (b.onclick = () => { el.remove(); onPick(b.dataset.g!) }))
   }

@@ -43,41 +43,41 @@ export function themesOf(r: SajuResult, a: Analysis, lk: Luck): Theme[] {
 
   const dayClash = sel(['일지', '일간'], /충|형/)
   if (dayClash.length)
-    add('dayClash', 'love', '가까운 사람 관계·거처·생활 리듬에 변화가 생기기 쉽습니다. 무리한 이동이나 다툼을 피하세요.', 3, hitPairs(dayClash))
+    add('dayClash', 'love', '가까운 사람 관계·거처·생활 리듬에 변화가 생기기 쉬워요. 무리한 이동이나 다툼을 피하세요.', 3, hitPairs(dayClash))
   const monthClash = sel(['월지', '월간'], /충|형/)
   if (monthClash.length)
-    add('monthClash', 'career', '부모·형제나 직장·진로에서 신경 쓸 일이 늘기 쉽습니다. 섣부른 퇴사나 충돌은 조심하세요.', 3, hitPairs(monthClash))
+    add('monthClash', 'career', '부모·형제나 직장·진로에서 신경 쓸 일이 늘기 쉬워요. 섣부른 퇴사나 충돌은 조심하세요.', 3, hitPairs(monthClash))
   const yearClash = sel(['년지', '년간'], /충|형/)
   if (yearClash.length)
-    add('yearClash', 'relation', '집안 분위기나 바깥 환경이 달라질 수 있습니다. 이동과 일정 변화를 여유 있게 조율하세요.', 2, hitPairs(yearClash))
+    add('yearClash', 'relation', '집안 분위기나 바깥 환경이 달라질 수 있어요. 이동과 일정 변화를 여유 있게 조율하세요.', 2, hitPairs(yearClash))
   const hourClash = unk ? [] : sel(['시지', '시간'], /충|형/)
   if (hourClash.length) add('hourClash', 'relation', '앞날 계획·자녀·후배 관련 변동 살펴보기', 1.5, hitPairs(hourClash))
   const dayHap = sel(['일지', '일간'], /^합/)
-  if (dayHap.length) add('dayHap', 'love', '새 인연이나 계약·약속처럼 맺어지는 일이 생기기 쉽습니다. 조건을 꼼꼼히 살피세요.', 2, hitPairs(dayHap))
+  if (dayHap.length) add('dayHap', 'love', '새 인연이나 계약·약속처럼 맺어지는 일이 생기기 쉬워요. 조건을 꼼꼼히 살피세요.', 2, hitPairs(dayHap))
   const monthHap = sel(['월지', '월간'], /^합/)
-  if (monthHap.length) add('monthHap', 'career', '새 소속·제안·협업 기회가 열릴 수 있습니다. 역할과 범위를 미리 확인해 보세요.', 1.5, hitPairs(monthHap))
+  if (monthHap.length) add('monthHap', 'career', '새 소속·제안·협업 기회가 열릴 수 있어요. 역할과 범위를 미리 확인해 보세요.', 1.5, hitPairs(monthHap))
   const big = lk.hits.filter((h) => h.kind.startsWith('천극지충'))
-  if (big.length) add('big', 'all', '생활 터전이나 일, 관계 중 한 곳이 크게 바뀔 수 있습니다. 급한 결정은 한 박자 늦춰 보세요.', 3, hitPairs(big))
+  if (big.length) add('big', 'all', '생활 터전이나 일, 관계 중 한 곳이 크게 바뀔 수 있어요. 급한 결정은 한 박자 늦춰 보세요.', 3, hitPairs(big))
   const rep = lk.hits.filter((h) => h.kind.startsWith('복음'))
-  if (rep.length) add('repeat', 'all', '이전에 겪었던 비슷한 선택이나 과제가 다시 찾아오기 쉽습니다. 전과 다른 대응을 해 보세요.', 1.5, hitPairs(rep))
+  if (rep.length) add('repeat', 'all', '이전에 겪었던 비슷한 선택이나 과제가 다시 찾아오기 쉬워요. 전과 다른 대응을 해 보세요.', 1.5, hitPairs(rep))
 
   const basisOf = `${lk.ganzi} 천간 ${lk.stemSipsin}·${lk.stemRole} / 지지 ${lk.branchSipsin}·${lk.branchRole}`
   if (groups.has(spouse))
-    add(tone === '-' ? 'spouse-' : 'spouse+', 'love', tone === '-' ? '연인이나 배우자 문제로 마음이 복잡해질 수 있습니다. 감정 표현을 차분히 조절해 보세요.' : '연애나 결혼, 만남 관련 이야기가 활발해지기 쉽습니다. 서두르지 않고 흐름을 지켜보세요.', 2 * both(spouse), basisOf)
+    add(tone === '-' ? 'spouse-' : 'spouse+', 'love', tone === '-' ? '연인이나 배우자 문제로 마음이 복잡해질 수 있어요. 감정 표현을 차분히 조절해 보세요.' : '연애나 결혼, 만남 관련 이야기가 활발해지기 쉬워요. 서두르지 않고 흐름을 지켜보세요.', 2 * both(spouse), basisOf)
   if (groups.has('관성') && spouse !== '관성') {
     const w = (a.groups.관성 >= 0.35 ? 2.5 : 2) * both('관성')
-    add(tone === '-' ? 'gwan-' : 'gwan+', 'career', tone === '-' ? '업무 압박이나 평가로 부담이 커질 수 있습니다. 우선순위를 정해 차근히 처리해 보세요.' : '직책·시험·평가에서 좋은 소식이 기대됩니다. 준비한 기준을 끝까지 지켜 나가세요.', w, basisOf)
+    add(tone === '-' ? 'gwan-' : 'gwan+', 'career', tone === '-' ? '업무 압박이나 평가로 부담이 커질 수 있어요. 우선순위를 정해 차근히 처리해 보세요.' : '직책·시험·평가에서 좋은 소식이 기대돼요. 준비한 기준을 끝까지 지켜 나가세요.', w, basisOf)
   }
   if (groups.has('인성'))
-    add(tone === '-' ? 'in-' : 'in+', 'career', tone === '-' ? '고민이 길어져 결정을 미루거나 계약·서류에서 신경 쓸 일이 생길 수 있습니다. 꼼꼼히 확인하세요.' : '학업·자격·계약 일이 풀리고 조력자의 도움이 따르기 쉽습니다. 기회를 잘 살려 보세요.', 2 * both('인성'), basisOf)
+    add(tone === '-' ? 'in-' : 'in+', 'career', tone === '-' ? '고민이 길어져 결정을 미루거나 계약·서류에서 신경 쓸 일이 생길 수 있어요. 꼼꼼히 확인하세요.' : '학업·자격·계약 일이 풀리고 조력자의 도움이 따르기 쉬워요. 기회를 잘 살려 보세요.', 2 * both('인성'), basisOf)
   if (groups.has('식상'))
-    add(tone === '-' ? 'sik-' : 'sik+', 'career', tone === '-' ? '말실수나 구설, 일의 분산에 주의가 필요합니다. 벌인 일을 추스르며 말을 아껴 보세요.' : '새 시도·창작·직무 전환 욕구가 커질 수 있습니다. 작은 것부터 시험 삼아 시작해 보세요.', 2 * both('식상'), basisOf)
+    add(tone === '-' ? 'sik-' : 'sik+', 'career', tone === '-' ? '말실수나 구설, 일의 분산에 주의가 필요해요. 벌인 일을 추스르며 말을 아껴 보세요.' : '새 시도·창작·직무 전환 욕구가 커질 수 있어요. 작은 것부터 시험 삼아 시작해 보세요.', 2 * both('식상'), basisOf)
   if (groups.has('재성') && spouse !== '재성')
-    add(tone === '-' ? 'jae-' : 'jae+', 'wealth', tone === '-' ? '지출이나 금전 책임으로 부담이 늘 수 있습니다. 예산과 상환 계획을 먼저 세워 보세요.' : '수입과 거래 기회가 열리기 쉽습니다.', 2 * both('재성'), basisOf)
+    add(tone === '-' ? 'jae-' : 'jae+', 'wealth', tone === '-' ? '지출이나 금전 책임으로 부담이 늘 수 있어요. 예산과 상환 계획을 먼저 세워 보세요.' : '수입과 거래 기회가 열리기 쉬워요.', 2 * both('재성'), basisOf)
   if (groups.has('재성') && spouse === '재성' && tone !== '-')
-    add('jae+', 'wealth', '수입과 거래 기회가 열리기 쉽습니다.', 1.5, basisOf)
+    add('jae+', 'wealth', '수입과 거래 기회가 열리기 쉬워요.', 1.5, basisOf)
   if (groups.has('비겁'))
-    add('bi', 'relation', '지인·동료·형제 관련 일로 돈이 나갈 수 있습니다. 금전 거래는 선을 분명히 해 두세요.', 1.5 * both('비겁'), basisOf)
+    add('bi', 'relation', '지인·동료·형제 관련 일로 돈이 나갈 수 있어요. 금전 거래는 선을 분명히 해 두세요.', 1.5 * both('비겁'), basisOf)
 
   if (lk.notes.some((n) => n.includes('공망'))) add('void', 'all', '기대한 만큼 결과가 늦거나 허전하게 느껴지는 일', 1, '공망')
   return T
@@ -116,7 +116,7 @@ export function pastMarkers(r: SajuResult, a: Analysis, now = new Date(), maxCou
 function markerLine(m: PastMarker): string {
   const t = [...m.themes].sort((p, q) => q.weight - p.weight).slice(0, 3)
   const body = t.map((x) => `${x.text} [근거 ${x.basis}]`).join(' / ')
-  const turn = m.turning ? '10년 단위의 큰 흐름이 바뀌는 해입니다.' : ''
+  const turn = m.turning ? '10년 단위의 큰 흐름이 바뀌는 해예요.' : ''
   return `${m.year}년 ${m.ganzi} (만 ${m.age}세 전후): ${turn}${body || '뚜렷한 충돌 신호는 약함'}`
 }
 
@@ -160,6 +160,6 @@ export function nowText(r: SajuResult, a: Analysis, now = new Date()): string {
   const marks = pastMarkers(r, a, now)
   L.push('과거 연도 검증 마커 (사용자가 직접 맞는지 확인할 수 있는 해):')
   for (const m of marks) L.push('- ' + markerLine(m))
-  L.push('※ 위 가설과 마커는 대운·세운·월운이 원국과 부딪히는 자리에서 뽑은 "가능성 높은 주제"이며 사건을 확정하지 않는다. 풀이에서는 "~했을 가능성이 높습니다" 어조로 쓰고, 마지막에 맞는지 확인을 요청할 것.')
+  L.push('※ 위 가설과 마커는 대운·세운·월운이 원국과 부딪히는 자리에서 뽑은 "가능성 높은 주제"이며 사건을 확정하지 않는다. 풀이에서는 "~했을 가능성이 높아요" 어조로 쓰고, 마지막에 맞는지 확인을 요청할 것.')
   return L.join('\n')
 }

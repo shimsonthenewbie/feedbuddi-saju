@@ -137,10 +137,10 @@ export function pastYearRead(r: SajuResult, a: Analysis, year: number): PastYear
   const where = uniq.join(', ')
 
   let headline: string
-  if (months.length && yl.score >= 1) headline = `전체 흐름은 좋은 편이지만, ${where || '생활'} 쪽에서는 평소보다 변화가 많았을 수 있는 해입니다.`
-  else if (months.length) headline = `${where || '생활'} 쪽에서 평소보다 변화가 많았을 수 있는 해입니다.`
-  else if (yl.score >= 1) headline = '전반적으로 풀리는 흐름이었을 수 있는 해입니다.'
-  else headline = '평소와 크게 달라지는 신호는 약한 해입니다.'
+  if (months.length && yl.score >= 1) headline = `전체 흐름은 좋은 편이지만, ${where || '생활'} 쪽에서는 평소보다 변화가 많았을 수 있는 해예요.`
+  else if (months.length) headline = `${where || '생활'} 쪽에서 평소보다 변화가 많았을 수 있는 해예요.`
+  else if (yl.score >= 1) headline = '전반적으로 풀리는 흐름이었을 수 있는 해예요.'
+  else headline = '평소와 크게 달라지는 신호는 약한 해예요.'
 
   return { headline, months, areas: uniq }
 }
