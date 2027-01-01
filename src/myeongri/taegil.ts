@@ -122,7 +122,7 @@ export function scoreDay(date: Date, cat: CatKey, me: Me = {}): DayPick {
     const nm = c.name.split('·')[0]
     const zxTxt = `건제 12신: ${ZX_KO[zx]}`
     const bdTxt = `전통 책력에서 ${nm} 일을 꺼리는 날`
-    const verdict = grade === '보통' ? '보통이에요' : grade === '조심' ? '조심하는 편이에요' : '피하는 게 좋아요'
+    const verdict = grade === '보통' ? '보통이에요' : grade === '조심' ? '조심하는 편이에요' : '피하세요'
     let why = '', drop = ''
     if (zs < 0) { why = `건제 12신이 '${ZX_KO[zx]}'라서`; drop = zxTxt }
     else if (bads.length) { why = `전통 책력에서 ${nm}을 꺼리는 날이라서`; drop = bdTxt }

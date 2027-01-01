@@ -15,7 +15,9 @@ import tzlookup from '@photostructure/tz-lookup'
 import { buildPrompt, chartText, type Lang, type Person } from './prompt'
 import { readDreamFree } from './i18n/dreamfree'
 import { pastMarkers } from './myeongri/now'
-import { pastYearRead, usualMonths } from './myeongri/pastPlain'
+import { ichingMore } from './i18n/iching-more'
+import { selfChapters } from './self-chapters'
+import { pastScene, pastYearRead, usualMonths } from './myeongri/pastPlain'
 import { analyze, analysisText, GROUP_OF, mainStemOf, sipsinOf } from './myeongri'
 import { luckAt } from './myeongri/timing'
 import { freeCards, freePool } from './i18n/free'
@@ -57,7 +59,7 @@ import { mbtiOf, myTypeRead, pairRead, TYPE_LIST, TYPES } from './myeongri/mbti'
 import { gungtongCard } from './myeongri/gungtong'
 import { composeTojeong } from './i18n/tojeong'
 import { dailyHexagram } from './i18n/iching'
-import { draw, dailyCard, type Drawn } from './i18n/tarot'
+import { draw, dailyCard, threeCards, type Drawn } from './i18n/tarot'
 import { TOC } from './svc-toc'
 import { matchChapters } from './match-chapters'
 import { loveChapters } from './love-chapters'
@@ -634,10 +636,11 @@ function showIching() {
   out.innerHTML = `<article class="card ic">
     <h2>${en ? 'Hexagram of the day' : '오늘의 한 괘'}</h2><p class="meta">${esc(en ? now.toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) : `${now.getMonth() + 1}월 ${now.getDate()}일`)} · ${en ? 'one of the 64 I Ching hexagrams' : '주역 64괘 중 하나'}</p>
     <div class="hex" role="img" aria-label="${esc(h.name)}">${lines}</div>
-    <h3 class="icn">${en ? `No. ${h.no}` : `제${h.no}괘`} ${esc(h.name)}(${esc(h.hanja)}) — ${esc(h.keyword)}</h3>
+    <h3 class="icn">${en ? `No. ${h.no}` : `제${h.no}괘`} ${esc(h.name)}${en ? `(${esc(h.hanja)})` : ''} — ${esc(h.keyword)}</h3>
     <p class="meta">${en ? 'Upper' : '위'} ${esc(h.upper)} · ${en ? 'Lower' : '아래'} ${esc(h.lower)}</p>
     <p class="dbody">${esc(h.message)}</p>
     <p class="dtip">✦ ${esc(h.tip)}</p>
+    ${en ? '' : ichingMore(h.up, h.lo).map(([k, v]) => `<p class="dbody"><b>${k}</b><br>${esc(v)}</p>`).join('')}
     <p class="note">${en ? 'The hexagram shape (upper/lower trigram) is as in the I Ching; the wording is newly written by Yongyong Saju. One hexagram per day, set by today’s date (different per person if you saved your birthday). For fun and reference only.' : '괘의 모양(상괘·하괘)은 주역을 그대로 따르고, 풀이 글은 용용사주가 현대적인 말로 새로 썼어요. 하루 한 번, 오늘 날짜를 기준으로 정해져요(내 생일을 입력해 두었다면 사람마다 달라요). 재미와 참고용이에요.'}</p></article>
   <button class="go ghost" id="icback" type="button">${en ? 'Home' : '홈으로'}</button>`
   document.getElementById('icback')!.onclick = () => { mode = 'home'; render() }
@@ -746,7 +749,7 @@ function initTaegil() {
 function compass(rs: DirRead[], center: number): string {
   const by = Object.fromEntries(rs.map((r) => [r.dir, r])) as Record<string, DirRead>
   const dn = (d: string) => (lang === 'en' ? DIR_EN[d] : d)
-  const sn = (n: number) => (lang === 'en' ? `${n}${EL_EN[STARS[n].el].slice(0, 2)}` : `${STARS[n].hanja.slice(0, 2)}${STARS[n].el}`)
+  const sn = (n: number) => (lang === 'en' ? `${n}${EL_EN[STARS[n].el].slice(0, 2)}` : STARS[n].name.slice(0, 2))
   const cell = (d: string) => {
     const r = by[d]
     return r ? `<div class="cgc v-${r.verdict === '대길' || r.verdict === '길' ? 'good' : r.verdict === '보통' ? 'mid' : 'care'}"><b>${dn(d)}</b><span>${sn(r.star)}</span><i>${lang === 'en' ? VERDICT_EN[r.verdict] : r.verdict}</i></div>` : ''
@@ -761,16 +764,19 @@ function showPast() {
   const key = `fb-past-${pr.y}${pr.m}${pr.d}${pr.hh}${pr.mm}${pr.gender}`
   let fb: Record<string, 'y' | 'n'> = {}
   try { fb = JSON.parse(localStorage.getItem(key) || '{}') } catch { /* 무시 */ }
-  const list = pastMarkers(r, an, new Date(), 6).filter((m) => m.themes.length || m.turning).sort((a, b) => Number(b.turning) - Number(a.turning) || b.weight - a.weight).slice(0, 7)
+  const list = pastMarkers(r, an, new Date(), 6).filter((m) => m.themes.length || m.turning).sort((a, b) => Number(b.turning) - Number(a.turning) || b.weight - a.weight).slice(0, 7).sort((a, b) => a.year - b.year)
+  /** 십 년마다 같은 달이 되풀이되므로, 이미 말한 달 이야기와 문장은 다시 쓰지 않는다 */
+  const saidMonth = new Set<string>(), saidLine = new Set<string>(), saidScene = new Set<string>()
   const card = (m: (typeof list)[number]) => {
-    const rd = pastYearRead(r, an, m.year)
-    const th = [...m.themes].sort((p, q) => q.weight - p.weight).slice(0, 2)
+    const rd0 = pastYearRead(r, an, m.year), rd = { ...rd0, months: rd0.months.filter((x) => { const k = x.when + x.text; return !saidMonth.has(k) && saidMonth.add(k) }) }
+    const th = [...m.themes].sort((p, q) => q.weight - p.weight).filter((x) => !saidLine.has(x.text) && saidLine.add(x.text)).slice(0, 2)
     const st = fb[m.year]
     const ask = rd.months.length ? `${rd.areas.join(', ') || '생활'} 쪽으로 힘들거나 달라진 일이 있었나요?` : '이 무렵, 맞나요?'
     return `<article class="rcard ym k-mid" data-yr="${m.year}"><div class="yh"><b>${m.year}년 무렵</b><span>만 ${m.age}세</span></div>
-    <p class="dbody"><b>${esc(rd.headline)}</b></p>
-    ${m.turning ? '<p class="dbody"><b>이 무렵부터 일하는 방식이나 생활 환경, 맡은 역할이 바뀌기 시작했을 수 있어요.</b> 10년 단위의 큰 흐름이 바뀌는 해예요.</p>' : ''}
-    ${rd.months.length ? `<h3 class="pyh">변화가 컸을 가능성이 있는 시기</h3>${rd.months.map((x) => `<div class="pm"><b>${esc(x.when)}</b><p class="dbody">${esc(x.text)}</p><p class="dbody adv">${esc(x.advice)}</p></div>`).join('')}` : ''}
+    <p class="dbody"><b>${esc(pastScene(r, an, m.year, saidScene))}</b></p>
+    ${rd.months.length || m.turning ? '' : `<p class="dbody">${esc(rd.headline)}</p>`}
+    ${m.turning ? '<p class="dbody">이 무렵은 십 년 단위의 큰 흐름이 바뀌는 때예요. 하는 일, 사는 곳, 맡은 역할이 달라지기 시작했을 수 있어요.</p>' : ''}
+    ${rd.months.length ? `<h3 class="pyh">변화가 컸을 가능성이 있는 시기</h3>${rd.months.map((x) => `<div class="pm"><b>${esc(x.when)}</b><p class="dbody">${esc(x.text)}</p></div>`).join('')}` : ''}
     ${th.length ? `<h3 class="pyh">이 해의 주요 흐름</h3><ul class="dpts">${th.map((x) => `<li>${esc(x.text)}</li>`).join('')}</ul>` : ''}
     <details class="learn"><summary>계산 근거 보기</summary><p class="meta">${esc(m.turning ? '대운이 바뀌는 해 · ' : '')}${esc(m.ganzi)}년 · ${esc(th.map((x) => x.basis).join(' / '))}</p>${rd.months.map((x) => `<p class="meta">${esc(x.when)} — ${esc(x.basis)}</p>`).join('')}</details>
     <p class="dbody"><b>${esc(ask)}</b></p>
@@ -838,10 +844,10 @@ function showGusung() {
     return
   }
   out.innerHTML = `
-  <article class="card yr"><h2>내 본명성: ${esc(st.name)} (${esc(st.hanja)})</h2><p class="meta">${g.ey}년생(입춘 기준) · ${pr.gender === 'M' ? '남' : '여'} · 기본 방위 ${esc(st.dir)}</p>
+  <article class="card yr"><h2>내 본명성: ${esc(st.name)} </h2><p class="meta">${g.ey}년생(입춘 기준) · ${pr.gender === 'M' ? '남' : '여'} · 기본 방위 ${esc(st.dir)}</p>
     <p class="dbody"><b>${esc(tx[0])}</b> ${esc(tx[1])}</p></article>
-  <article class="card"><h2>${g.yearLabel}년 방위 (입춘 기준)</h2><p class="meta">올해 중앙 별은 ${esc(STARS[g.yearStar].hanja)}이에요. 이사·여행·큰 일의 방향을 고를 때 참고하세요.</p>${compass(g.year, g.yearStar)}<ul class="rs">${list(g.year)}</ul></article>
-  <article class="card"><h2>이번 달 방위 (${esc(g.monthLabel)})</h2>${compass(g.month, g.monthStar)}<ul class="rs">${list(g.month)}</ul></article>
+  <article class="card"><h2>${g.yearLabel}년 방위 (입춘 기준)</h2><p class="meta">이사, 여행, 큰일을 앞두고 어느 쪽으로 갈지 고를 때 참고하세요. 지금 사는 집을 가운데로 놓고 보면 돼요. 새해 방위는 양력 2월 4일 무렵부터 바뀌어요.</p>${compass(g.year, g.yearStar)}<ul class="rs">${list(g.year)}</ul></article>
+  <article class="card"><h2>이번 달 방위</h2>${compass(g.month, g.monthStar)}<ul class="rs">${list(g.month)}</ul></article>
   <article class="card"><p class="note">구성기학은 태어난 해의 별(본명성)과 해·달마다 바뀌는 방위의 별을 비교하는 방법이에요. 오황살·암검살·본명살·본명적살 방위는 피하고, 나머지는 내 별과의 상생·상극을 살펴봐요. 이사나 여행처럼 방향을 선택할 때 참고용으로만 봐 주세요. 풀이 글은 용용사주가 새로 썼어요.</p></article>
   <p class="mine">${esc(pr.y + '.' + pr.m + '.' + pr.d)} · ${esc(pr.place)} <button type="button" id="reset" class="linkbtn">${t().change}</button></p>`
   document.getElementById('reset')!.onclick = () => { clearProfile(); render() }
@@ -969,7 +975,7 @@ function initTarot() {
           const flips = [...table.querySelectorAll<HTMLElement>('.tflip')]
           flips.forEach((el, i) => setTimeout(() => el.classList.add('open'), i * 700))
           setTimeout(() => {
-            out.innerHTML = head() + (n === 3 ? deck.map((d, i) => trCard(d, labels[i])).join('') : trCard(deck[0], en ? 'Your card' : '내 카드')) + note
+            out.innerHTML = head() + (n === 3 ? deck.map((d, i) => trCard(d, labels[i])).join('') + (en ? '' : `<article class="card"><h3>세 장을 이어서 보면</h3>${threeCards(deck).map((p) => `<p class="dbody">${esc(p)}</p>`).join('')}</article>`) : trCard(deck[0], en ? 'Your card' : '내 카드')) + note
             out.scrollIntoView({ behavior: 'smooth', block: 'start' })
           }, flips.length * 700 + 700)
         }
@@ -1476,7 +1482,7 @@ function heroHtml(part: 'today' | 'rest' = 'today'): string {
 function homeData(r: SajuResult, a: ReturnType<typeof analyze>): HomeData {
   const d = new Date()
   const t = todayData(r, a, d)
-  const v = composeTodayKo(t)
+  const v = composeTodayKo(t, d.getFullYear() - r.input.year)
   const zs = zodiacToday(t.dayGanzi[1], t.who.yearBranch, t.base.seed, t.dayGanzi[0]).find((z) => z.mine) ?? null
   const days = ['일', '월', '화', '수', '목', '금', '토']
   const pad = (n: number) => String(n).padStart(2, '0')
@@ -2600,8 +2606,8 @@ function soloTopHtml(p: Person): string {
     ['wealth', '재물·직업 풀이 보기', '맞는 일의 방향과 돈이 붙는 때'],
   ]
   return `<article class="card solotop">
-    <div class="sthead">${z ? zxImg(z, 'stars', 'stzoo') : ''}<div><small>${esc(p.label)}님의 사주</small><b>${STEM_KO[dm] ?? ''}${dmEl ? EL_HAN_KO[dmEl] : ''} · ${esc(DM[dm] ?? '')}</b>${z ? `<span>일주 동물 · ${ZOO_KO[bi]}</span>` : ''}</div></div>
-    <p class="stline">내게 필요한 기운은 <b>${need}</b>예요. 아래 풀이를 읽고, 이 사주로 바로 이어서 볼 수 있는 풀이를 골라 보세요.</p>
+    <div class="sthead">${z ? zxImg(z, 'stars', 'stzoo') : ''}<div><small>${p.label === '나' ? '나의 사주' : esc(p.label) + '님의 사주'}</small><b>${STEM_KO[dm] ?? ''}${dmEl ? EL_HAN_KO[dmEl] : ''} · ${esc(DM[dm] ?? '')}</b>${z ? `<span>일주 동물 · ${ZOO_KO[bi]}</span>` : ''}</div></div>
+    <p class="stline">아래에서 내 사주 풀이를 읽고, 이어서 볼 운세를 골라 보세요.</p>
     <div class="strecs">${recs.map(([g, t2, d]) => `<button type="button" class="strec" data-detail="${g}"><span class="strp">${chImg('menu-' + g)}</span><span class="strt"><b>${esc(t2)}</b><small>${esc(d)}</small></span><i>›</i></button>`).join('')}</div>
   </article>`
 }
@@ -2612,7 +2618,8 @@ function showResult(people: Person[], lead = '') {
   const render2 = () => buildPrompt(mode === 'match' ? 'match' : 'solo', readLang, people)
   const soloTop = lang === 'ko' && mode === 'solo' && people.length === 1 ? soloTopHtml(people[0]) : ''
   const soloRows = lang === 'ko' && mode === 'solo' && people.length === 1 ? rowHtml('이 사주로 이어서 보기', ['today', 'newyear', 'tojeong', 'tarot', 'match', 'face']) : ''
-  out.innerHTML = `${soloTop}${lead}${lead ? `<details class="charts"><summary>${esc(matchPool(lang).ui.charts)}</summary>${people.map(chartHtml).join('')}</details>` : people.map(chartHtml).join('')}
+  const soloRead = lang === 'ko' && mode === 'solo' && people.length === 1 ? chapHtml(selfChapters(people[0].result, analyze(people[0].result), new Date())) : ''
+  out.innerHTML = `${soloTop}${soloRead}${lead}${lead ? `<details class="charts"><summary>${esc(matchPool(lang).ui.charts)}</summary>${people.map(chartHtml).join('')}</details>` : people.map(chartHtml).join('')}
   ${soloRows}
   ${lang === 'ko' ? '' : `<article class="card ai">
     <h2>${x.aiTitle}</h2>

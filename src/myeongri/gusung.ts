@@ -75,11 +75,11 @@ export function readLayout(c: number, mine: number): DirRead[] {
     const s = lay[d]
     const el = STARS[s].el
     let verdict: Verdict, why: string
-    if (s === 5) { verdict = '피하세요'; why = '오황살 방위예요. 가장 꺼리는 방향이에요.' }
-    else if (OPP[five] === d) { verdict = '피하세요'; why = '암검살 방위예요. 오황살의 맞은편으로 역시 꺼려요.' }
-    else if (s === mine) { verdict = '피하세요'; why = '내 본명성이 앉은 본명살 방위예요.' }
-    else if (OPP[d] === Object.keys(lay).find((k) => lay[k as Dir] === mine)) { verdict = '피하세요'; why = '본명살의 맞은편인 본명적살 방위예요.' }
-    else if (GEN[el] === me) { verdict = '대길'; why = '이 방위의 별이 내 기운을 키워 줘요.' }
+    if (s === 5) { verdict = '피하세요'; why = '옛날부터 가장 꺼리는 방향(오황살)이에요. 이쪽으로 이사하거나 큰 공사를 벌이는 일은 미루세요.' }
+    else if (OPP[five] === d) { verdict = '피하세요'; why = '생각지 못한 일이 생기기 쉽다고 보는 방향(암검살)이에요. 꼭 가야 한다면 일정을 넉넉히 잡으세요.' }
+    else if (s === mine) { verdict = '피하세요'; why = '올해는 나에게 무리가 되기 쉬운 방향(본명살)이에요. 오래 머무는 일은 피하세요.' }
+    else if (OPP[d] === Object.keys(lay).find((k) => lay[k as Dir] === mine)) { verdict = '피하세요'; why = '뜻대로 안 풀리기 쉬운 방향(본명적살)이에요. 중요한 계약은 다른 쪽에서 하세요.' }
+    else if (GEN[el] === me) { verdict = '대길'; why = '나를 도와주는 방향이에요. 이사, 여행, 새 거래처는 이쪽부터 알아보세요.' }
     else if (el === me) { verdict = '길'; why = '이 방위의 별이 나와 같은 기운이라 편안해요.' }
     else if (CTRL[me] === el) { verdict = '보통'; why = '내가 다스리는 기운이에요. 노력하면 실속이 생겨요.' }
     else if (GEN[me] === el) { verdict = '보통'; why = '내 기운을 쓰게 되는 방위예요. 힘이 좀 들어요.' }

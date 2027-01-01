@@ -5,7 +5,7 @@ import { ganziKo } from '../consult'
 const ANIMAL_KO = ['쥐', '소', '호랑이', '토끼', '용', '뱀', '말', '양', '원숭이', '닭', '개', '돼지']
 const ANIMAL_EN = ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig']
 const BR = '子丑寅卯辰巳午未申酉戌亥'
-const EL_KO: Record<string, string> = { tree: '나무(목)', fire: '불(화)', earth: '흙(토)', metal: '쇠(금)', water: '물(수)' }
+const EL_KO: Record<string, string> = { tree: '나무', fire: '불', earth: '흙', metal: '쇠', water: '물' }
 const EL_EN: Record<string, string> = { tree: 'wood', fire: 'fire', earth: 'earth', metal: 'metal', water: 'water' }
 
 const T = {
@@ -19,13 +19,13 @@ const T = {
     toMatch: '생년월일시로 정확한 궁합 보기',
     title1: (p: Pick) => `${p.year}년생 · ${ANIMAL_KO[BR.indexOf(p.branch)]}띠 (${ganziKo(p.ganzi)}년)`,
     why: {
-      fill: (e?: string) => `내게 필요한 ${EL_KO[e ?? '']} 기운을 채워 줘요.`,
-      dayHarm: '내 사주의 가까운 자리(일지)와 서로 끌려요.',
-      dayClash: '내 사주의 가까운 자리(일지)와 정면으로 부딪혀 마찰이 생기기 쉬워요.',
-      yearHarm: '띠가 서로 잘 맞물려요.',
-      yearClash: '띠가 서로 부딪혀 의견이 갈리기 쉬워요.',
-      strain: (e?: string) => `내가 부담스러워하는 ${EL_KO[e ?? '']} 기운이 강해요.`,
-      stemCombine: '내 일간과 하늘 글자가 합을 이뤄 끌리는 힘이 있어요.',
+      fill: (e?: string) => `내게 필요한 ${EL_KO[e ?? '']} 기운을 가진 사람이라, 곁에 있으면 부족한 부분이 채워져요.`,
+      dayHarm: '처음 만나도 편안하고, 같이 있을수록 정이 드는 사이예요.',
+      dayClash: '가까워질수록 서로 예민해지기 쉬우니, 쉬는 시간을 따로 두세요.',
+      yearHarm: '띠도 서로 잘 맞아 손발이 척척 맞아요.',
+      yearClash: '띠는 서로 달라 의견이 갈릴 때가 있어요.',
+      strain: (e?: string) => `내가 부담스러워하는 ${EL_KO[e ?? '']} 기운이 강한 사람이라, 같이 오래 있으면 지칠 수 있어요.`,
+      stemCombine: '성격이 달라서 오히려 서로 끌려요.',
     },
     plain: '특별히 크게 도움도 부딪힘도 없는 무난한 해예요.',
   },

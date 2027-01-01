@@ -1,3 +1,4 @@
+import { CRISIS_TEXT, isCrisis } from './i18n/consult/worry'
 import type { SajuResult } from './engine/types'
 import { analyze, analysisText } from './myeongri'
 import { art, catArt } from './art'
@@ -53,6 +54,11 @@ export function mountAsk(box: HTMLElement, lang: string, r: SajuResult) {
   }
 
   const loading = () => {
+    if (lang === 'ko' && isCrisis(q)) {
+      box.innerHTML = `<section class="card"><h2>먼저 드리고 싶은 말</h2>${CRISIS_TEXT.map((p) => `<p class="dbody">${esc(p)}</p>`).join('')}<a class="go" href="tel:109">109에 전화하기</a><button class="go ghost" id="again" type="button">${esc(t.ui.again)}</button></section>`
+      box.querySelector<HTMLButtonElement>('#again')!.onclick = () => { cat = null; q = ''; date = ''; form() }
+      return
+    }
     let i = 0
     const tip = () => `<p class="tip"><b>${esc(t.tips.title)}</b><br>${esc(t.tips.items[i % t.tips.items.length])}</p>`
     box.innerHTML = `<section class="card wait" aria-live="polite"><div class="ring" aria-hidden="true"><img src="${art('dragon-think')}" alt="" width="84" height="84"></div><h2>${esc(t.ui.loading)}</h2><p class="meta">${esc(t.ui.loadingSub)}</p><div id="tip">${tip()}</div></section>`
@@ -72,7 +78,7 @@ export function mountAsk(box: HTMLElement, lang: string, r: SajuResult) {
     const calc = consultCalc(r, a, cat!, new Date(), 12, ev)
     let seed = 0
     for (const ch of q + date + cat) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0
-    const draft = composeConsult(calc, a, lang, seed)
+    const draft = composeConsult(calc, a, lang, seed, r, q)
     // 질문권이 없거나 확인란에 체크하지 않으면 서버로 아무것도 보내지 않고 기본 풀이만 보여 준다.
     if (!ticket() || !aiOk || looksSensitive(q)) return draft
     try {

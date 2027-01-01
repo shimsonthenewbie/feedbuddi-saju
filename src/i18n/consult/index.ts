@@ -3,6 +3,9 @@ import type { ConsultCalc, Win } from '../../myeongri/consult'
 import type { ConsultText } from './types'
 import { ko } from './ko'
 import { en } from './en'
+import { monthWord, worryOf } from './worry'
+import { monthWhy } from '../../scene'
+import type { SajuResult } from '../../engine/types'
 
 const POOLS: Record<string, ConsultText> = { ko, en }
 export const consultPool = (lang: string): ConsultText => POOLS[lang] ?? en
@@ -23,7 +26,7 @@ function whenOf(w: Win, lang: string): string {
   return new Date(w.year, w.month - 1, 1).toLocaleString('en-US', { month: 'short', year: 'numeric' })
 }
 
-export function composeConsult(c: ConsultCalc, a: Analysis, lang: string, seed: number): Card[] {
+export function composeConsult(c: ConsultCalc, a: Analysis, lang: string, seed: number, r?: SajuResult, q = ''): Card[] {
   const t = consultPool(lang)
   const cards: Card[] = []
   const main = c.best[0] ?? null
@@ -51,7 +54,7 @@ export function composeConsult(c: ConsultCalc, a: Analysis, lang: string, seed: 
   }
   if (main) {
     cards.push({ kind: 'answer', title: fill(pick(t.headline[c.cat], seed), { when: whenOf(main, lang) }), paras: [pick(t.answerBody.best, seed)] })
-    const g = main.ganzi
+    const g = main.ganzi, plain = lang === 'ko' && r ? monthWhy(r, a, main.year, main.month, 'good') : ''
     const clashes = main.hitKinds.filter((k) => /^(충|형|해|파)/.test(k))
     const harm = main.hitKinds.some((k) => k.startsWith('합'))
     const name = lang === 'ko' ? ganziKo(g) : g
@@ -62,19 +65,21 @@ export function composeConsult(c: ConsultCalc, a: Analysis, lang: string, seed: 
     else if (harm) p += t.why.harmony
     const y = main.year
     const yg = c.yearGanzi[y]
-    const paras = [p]
-    if (yg) paras.push(fill(t.why.year, { year: y, yg: lang === 'ko' ? `${ganziKo(yg)}(${yg})` : yg }))
+    const paras = plain ? [plain] : [p]
+    if (yg && !plain) paras.push(fill(t.why.year, { year: y, yg: lang === 'ko' ? `${ganziKo(yg)}(${yg})` : yg }))
     cards.push({ kind: 'why', title: t.ui.whyTitle, paras })
   } else {
     cards.push({ kind: 'answer', title: t.ui.answerTitle, paras: [pick(t.answerBody.flat, seed)] })
   }
 
+  const wo = lang === 'ko' ? worryOf(q) : null
+  if (wo) cards.push({ kind: 'you', title: `적어 주신 고민: ${wo[0]}`, paras: wo[1] })
   const st = a.strength.label
   const strong = st === '신강' || st === '극신강'
   const weak = st === '신약' || st === '극신약'
   cards.push({ kind: 'you', title: t.ui.youTitle, paras: [strong ? t.you.strong : weak ? t.you.weak : t.you.mid, fill(t.you.yongsin, { el: t.you.el[a.yongsin.primary] })] })
 
-  const line = (w: Win) => fill(t.timeline.month, { year: w.year, month: w.month }) + ' · ' + Array.from(new Set([t.sipsin[w.stemSip], t.sipsin[w.branchSip]])).join(' · ')
+  const line = (w: Win) => fill(t.timeline.month, { year: w.year, month: w.month }) + ' · ' + (lang === 'ko' ? monthWord(w.branchSip, c.best.includes(w)) : Array.from(new Set([t.sipsin[w.stemSip], t.sipsin[w.branchSip]])).join(' · '))
   cards.push({
     kind: 'timeline', title: t.timeline.title, paras: [],
     list: [
