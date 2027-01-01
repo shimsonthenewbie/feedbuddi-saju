@@ -5,6 +5,7 @@ import { fieldLuck, calendarMonths, type Field } from '../src/myeongri/fieldLuck
 import { loveChapters } from '../src/love-chapters'
 import { wealthChapters } from '../src/wealth-chapters'
 import { yearChapters } from '../src/year-chapters'
+import { yearStory, storyText } from '../src/year-story'
 import { examChapters } from '../src/exam-chapters'
 import { topicChapters, TOPIC_KEYS } from '../src/topic-chapters'
 import { matchCalc } from '../src/myeongri/match'
@@ -28,7 +29,7 @@ for (let i = 0; i < 300; i++) {
     if (l.good.some((g) => l.bad.some((b) => b.m === g.m))) fail(`좋은 달·나쁜 달 겹침(${f})`, id)
     if (l.good.some((g) => cm[g.m - 1].luck.score <= -1)) fail(`전체 흐름이 나쁜 달을 좋다고 함(${f})`, id)
   }
-  const T: Record<string, any[]> = { 연애: loveChapters(r, a, now), 재물: wealthChapters(r, a, now), 올해: yearChapters(r, a, 2027), 시험: examChapters(r, a) }
+  const T: Record<string, any[]> = { 연애: loveChapters(r, a, now), 재물: wealthChapters(r, a, now), 올해: yearChapters(r, a, 2027), 시험: examChapters(r, a), 새해이야기: [{ title: '', paras: storyText(yearStory(r, a, 2027)) }] }
   for (const j of ['office', 'biz', 'free', 'study', 'rest'] as const) T[`재물-${j}`] = wealthChapters(r, a, now, j)
   for (const j of ['solo', 'some', 'date', 'married', 'after'] as const) T[`연애-${j}`] = loveChapters(r, a, now, j)
   for (const k of TOPIC_KEYS) T[k] = topicChapters(k, r, a, now)
@@ -43,7 +44,8 @@ for (let i = 0; i < 300; i++) {
     for (const [re, name] of [[/undefined|NaN|null|\[object/, '빈 값 노출'], [/위에서 말한|위의 달/, '없는 내용 참조'], [/계열 계열/, '낱말 중복'], [/달이 없어요(,|이에요)/, '어색한 달 문장'], [/(쇠|나무|기)이에요|(쇠|나무|기)과 |부을 /, '조사 오류'], [/\.\./, '마침표 중복'], [/(^|\s)나(님| 쪽)|은\(는\)/m, '이름 조사 오류'], [/근거:/, '자료 말투'], [/(쥐|소|호랑이|토끼|용|뱀|말|양|원숭이|닭|개|돼지)(이|가) 태어난|손을 잡아요|껄끄러|정면으로 부딪|글자가 앉아|(하늘에 떠요)/, '암호 같은 근거 문장'], [/[\u4e00-\u9fff]/, '한자 노출']] as [RegExp, string][]) {
       const m = re.exec(s); if (m) fail(`${name}(${k})`, s.slice(Math.max(0, m.index - 25), m.index + 25).replace(/\n/g, ' '))
     }
-    if (2027 - input.year >= 55 && ['올해', '재물', '연애'].includes(k)) { const q = /사직서|승진|소개팅|연봉|면접/.exec(s); if (q) fail(`55세 이상에게 안 맞는 말(${k})`, q[0]) }
+    if (2027 - input.year >= 55 && ['올해', '재물', '연애', '새해이야기'].includes(k)) { const q = /사직서|승진|소개팅|연봉|면접/.exec(s); if (q) fail(`55세 이상에게 안 맞는 말(${k})`, q[0]) }
+    if (2027 - input.year < 20 && k === '새해이야기') { const q = /관공서|받지 못|거래|보증|투자|승진|연봉|배우자|퇴직|대출/.exec(s); if (q) fail('학생에게 안 맞는 말', s.slice(Math.max(0, q.index - 30), q.index + 20)) }
     ;(pool[k] ??= []).push(new Set(sent(s)))
   }
 }
