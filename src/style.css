@@ -1122,8 +1122,8 @@ input[type=text],select,textarea{background:#fff;border:1.5px solid var(--line);
 .trdeck.shuf i:nth-child(2){animation:shufb .5s ease-in-out infinite alternate}
 @keyframes shufa{to{transform:translateX(-46px) rotate(-10deg)}}
 @keyframes shufb{to{transform:translateX(46px) rotate(10deg)}}
-.trfan{position:relative;height:150px;margin:0 auto 12px;max-width:380px}
-.trfan[hidden]{display:none}
+.trfan{position:relative;height:150px;margin:0 auto 46px;max-width:380px}
+[hidden]{display:none!important}
 .tback{position:absolute;left:50%;bottom:0;width:64px;height:100px;margin-left:-32px;padding:0;border:2px solid #c9a14a;border-radius:9px;background:linear-gradient(135deg,#3b2a6b,#1c1440);transform-origin:50% 140%;transform:rotate(calc((var(--k) - (var(--n) - 1) / 2) * 6deg));cursor:pointer;transition:transform .35s,opacity .3s;box-shadow:0 2px 5px rgba(0,0,0,.35)}
 .tback span{position:absolute;inset:6px;border:1px solid rgba(201,161,74,.6);border-radius:5px;background:radial-gradient(circle,rgba(201,161,74,.35) 0 3px,transparent 4px) 0 0/12px 12px}
 .tback:hover,.tback:focus-visible{transform:rotate(calc((var(--k) - (var(--n) - 1) / 2) * 6deg)) translateY(-14px)}
