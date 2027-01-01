@@ -81,24 +81,24 @@ export function profileOf(w: TodayData['who']) {
 
 const SIP: Record<string, string> = { 비견: '나와 닮은 기운', 겁재: '경쟁하며 나누는 기운', 식신: '즐겁게 표현하는 기운', 상관: '재능을 드러내는 기운', 편재: '움직이며 얻는 재물 기운', 정재: '차곡차곡 쌓는 재물 기운', 편관: '압박과 책임의 기운', 정관: '질서와 신뢰의 기운', 편인: '직감과 새 배움의 기운', 정인: '도움과 안정의 기운' }
 const ROLE: Record<string, string> = { 용신: '가장 필요한 기운이 들어와 점수를 크게 높여 줍니다.', 희신: '나를 돕는 기운이 더해져 점수가 한층 올라갑니다.', 한신: '점수에는 별다른 영향을 주지 않습니다.', 구신: '다소 부담스러운 기운이라 점수가 조금 낮아집니다.', 기신: '가장 부담이 되는 기운이 들어와 점수가 크게 낮아집니다.' }
-const TARGET: Record<string, string> = { 일지: '일지(나·배우자·건강 자리)', 월지: '월지(직장·사회 자리)', 년지: '년지(가정·배경 자리)', 시지: '시지(계획·말년 자리)', 일간: '일간(나 자신)', 월간: '월간', 년간: '년간', 시간: '시간', 세운지: '올해 운의 땅 기운(세운)', 세운간: '올해 운의 하늘 기운(세운)', 대운지: '10년 운의 땅 기운(대운)', 대운간: '10년 운의 하늘 기운(대운)' }
-const KIND = (k: string) => (k.startsWith('충') ? '서로 부딪혀 변동이 생기기 쉽습니다' : k.startsWith('합') ? '서로 어우러져 부드럽게 맞물립니다' : k.startsWith('형') ? '상황이 꼬이기 쉬우니 신중하게 움직이는 것이 좋습니다.' : k.startsWith('복음') ? '비슷한 흐름이 겹쳐 같은 일이 되풀이되기 쉬운 날입니다.' : k.startsWith('천극') ? '위아래의 흐름이 함께 바뀌어 변화 폭이 커지기 쉽습니다.' : k.startsWith('삼합') || k.startsWith('방합') ? '비슷한 성향의 기운이 한데 크게 모입니다.' : '흐름이 살짝 어긋나는 느낌이 들기 쉽습니다.')
+const SEAT_OF: Record<string, string> = { 일지: '나 자신과 집안', 일간: '나 자신', 월지: '일과 부모·형제', 월간: '일과 부모·형제', 년지: '웃어른과 바깥 사람들', 년간: '웃어른과 바깥 사람들', 시지: '아랫사람과 앞날의 계획', 시간: '아랫사람과 앞날의 계획', 세운지: '올해의 흐름', 세운간: '올해의 흐름', 대운지: '요즘 십 년의 흐름', 대운간: '요즘 십 년의 흐름' }
+const HIT_KO = (k: string) => (k.startsWith('합') || k.startsWith('삼합') || k.startsWith('방합') ? '쪽은 편안하게 풀리기 쉽습니다.' : k.startsWith('복음') ? '쪽에서는 같은 일이 되풀이되기 쉽습니다.' : k.startsWith('충') || k.startsWith('천극') ? '쪽에서는 계획이 갑자기 바뀌기 쉽습니다.' : '쪽에서는 일이 꼬이기 쉬우니 천천히 움직이시기 바랍니다.')
+const TODAY_IS: Record<string, string> = { 비겁: '나와 닮은 사람들과 어울리는 기운', 식상: '말과 재주가 살아나는 기운', 재성: '돈과 살림에 관한 기운', 관성: '일과 책임에 관한 기운', 인성: '도움과 배움에 관한 기운' }
+const GRP: Record<string, string> = { 비견: '비겁', 겁재: '비겁', 식신: '식상', 상관: '식상', 편재: '재성', 정재: '재성', 편관: '관성', 정관: '관성', 편인: '인성', 정인: '인성' }
 
 export function reasonOf(t: TodayData): { rows: [string, string][]; note: string } {
   const L = t.luck
   const rows: [string, string][] = []
   const sd: Fav = t.who.strength.includes('강') ? 'strong' : t.who.strength.includes('약') ? 'weak' : 'mid'
-  const word = (v: number) => (v >= 0.8 ? '크게 이로운 쪽' : v > 0 ? '이로운 쪽' : v <= -0.8 ? '꽤 부담이 되는 쪽' : v < 0 ? '다소 부담이 되는 쪽' : '무난한 쪽')
-  const sv = SIP_FAV[sd][L.stemSipsin] ?? 0; const bv = SIP_FAV[sd][L.branchSipsin] ?? 0
-  const un = getTwelveMeteor(t.who.dayStem, L.ganzi[1]); const uv = UNS_FAV[un] ?? 0
-  rows.push(['오늘의 일진', `${ganziKo(L.ganzi)}일입니다. 하늘 기운은 ${SIP[L.stemSipsin]}(${L.stemSipsin}), 땅 기운은 ${SIP[L.branchSipsin]}(${L.branchSipsin})에 해당합니다.`])
-  rows.push(['내 사주와의 관계', `내 사주는 ${t.who.strength} 쪽이어서, 하늘 기운은 ${word(sv)}이고 땅 기운은 ${word(bv)}입니다.`])
-  rows.push(['오늘의 기운 세기', `오늘 땅 기운은 내 일간에게 ${un}(${UNS_KO[un] ?? un})에 해당해 ${uv >= 0.6 ? '힘이 붙는' : uv <= -0.4 ? '힘이 빠지는' : '평이한'} 자리입니다.`])
-  const hs = [...L.hits].filter((h) => Math.abs(h.effect) >= 0.3).sort((p, q) => Math.abs(q.effect) - Math.abs(p.effect)).slice(0, 2)
-  rows.push(['부딪힘과 어우러짐', hs.length ? hs.map((h) => `오늘 일진과 내 ${TARGET[h.target] ?? h.target}가 ${KIND(h.kind)}.`).join(' ') : '오늘 일진은 내 사주와 크게 부딪히거나 합해지는 곳이 없습니다.'])
-  return { rows, note: `이 네 가지를 합쳐 오늘 총운 ${t.score}점이 나왔습니다. 점수는 나의 앞뒤 한 달 흐름 안에서의 위치입니다.` }
+  const v = (SIP_FAV[sd][L.stemSipsin] ?? 0) + (SIP_FAV[sd][L.branchSipsin] ?? 0)
+  const g1 = TODAY_IS[GRP[L.stemSipsin]], g2 = TODAY_IS[GRP[L.branchSipsin]]
+  rows.push(['오늘 들어온 기운', g1 === g2 ? `오늘은 ${g1}이 하루 종일 이어집니다.` : `오전에는 ${g1}이, 오후로 갈수록 ${g2}이 강해집니다.`])
+  rows.push(['나와 맞는지', v >= 0.8 ? '지금 내 사주에 반가운 기운이라 점수가 올라갔습니다.' : v <= -0.8 ? '지금 내 사주에는 조금 버거운 기운이라 점수가 내려갔습니다.' : '내 사주에 크게 이롭지도 해롭지도 않은 기운입니다.'])
+  const seen = new Set<string>()
+  const hs = [...L.hits].filter((h) => Math.abs(h.effect) >= 0.3).sort((p, q) => Math.abs(q.effect) - Math.abs(p.effect)).filter((h) => { const k = SEAT_OF[h.target] ?? ''; return k && !seen.has(k) && seen.add(k) }).slice(0, 2)
+  rows.push(['영향을 받는 곳', hs.length === 2 && HIT_KO(hs[0].kind) === HIT_KO(hs[1].kind) ? `${SEAT_OF[hs[0].target]}, 그리고 ${SEAT_OF[hs[1].target]} ${HIT_KO(hs[0].kind)}` : hs.length ? hs.map((h) => `${SEAT_OF[h.target]} ${HIT_KO(h.kind)}`).join(' ') : '오늘은 특별히 흔들리는 곳이 없습니다.'])
+  return { rows, note: `이 세 가지를 합쳐 오늘 총운 ${t.score}점이 나왔습니다. 내 사주의 앞뒤 한 달을 비교한 점수입니다.` }
 }
-const UNS_KO: Record<string, string> = { 長生: '장생', 沐浴: '목욕', 冠帶: '관대', 乾祿: '건록', 帝旺: '제왕', 衰: '쇠', 病: '병', 死: '사', 墓: '묘', 絶: '절', 胎: '태', 養: '양' }
 
 /* ───────── 띠별 운세 (오늘 일진의 땅 기운 vs 12띠) ───────── */
 const HAP = [[0, 1], [2, 11], [3, 10], [4, 9], [5, 8], [6, 7]]

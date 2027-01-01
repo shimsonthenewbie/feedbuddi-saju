@@ -26,13 +26,13 @@ const needOf = (a: Analysis): Element => a.elementStatus.missing[0] ?? a.yongsin
 function cause(c: MatchCalc, a: string, b: string): string[] {
   const o: string[] = []
   const lead = c.direction === 'a' ? a : b, led = c.direction === 'a' ? b : a
-  if (bad(c.dayBranch)) o.push(`가장 가까운 자리, 태어난 날의 글자끼리 ${c.dayBranch === 'clash' ? '정면으로 부딪혀요' : '사이가 껄끄러워요'}. 그래서 남이 하면 넘어갈 말투도 이 사이에서는 유난히 걸려요.`)
+  if (bad(c.dayBranch)) o.push(`두 사람은 가까울수록 ${c.dayBranch === 'clash' ? '크게 부딪히는' : '서로 예민해지는'} 사이예요. 그래서 남이 하면 넘어갈 말투도 이 사이에서는 유난히 걸려요.`)
   if (c.stemRel === 'control') o.push(`${pairLine(c, a, b)} ${J(lead, '은/는')} “맞는 말 했는데 왜?” 하고, ${J(led, '은/는')} “또 지적이야” 하고 느껴요.`)
   if (c.stemRel === 'clash') o.push(`${pairLine(c, a, b)} 한 번 어긋나면 둘 다 한 발도 안 물러서요.`)
   if (c.stemRel === 'same') o.push(`${pairLine(c, a, b)} 같은 데서 동시에 고집을 부려요.`)
   c.strains.forEach((q) => o.push(`${nm(q.who === 'a' ? a : b)}에게 버거운 ${josa(EL[q.el], '이/가')} ${nm(q.who === 'a' ? b : a)}에게 많아요. 잘못한 게 없는데도 같이 있으면 피곤한 날이 생겨요.`))
   if (c.axes.conflict < 55 && !o.length) o.push('큰 한 방은 없는데 작은 서운함이 쌓이는 사이예요. 그날 말하지 않은 것이 한 달 뒤에 엉뚱한 일로 터져요.')
-  if (!o.length) o.push('글자끼리는 크게 부딪히지 않아요. 그러니 이번 일은 두 사람이 안 맞아서가 아니라, 그날의 피곤함과 말투 탓일 가능성이 커요.')
+  if (!o.length) o.push('두 사람의 사주는 크게 부딪히지 않아요. 그러니 이번 일은 두 사람이 안 맞아서가 아니라, 그날의 피곤함과 말투 탓일 가능성이 커요.')
   return o
 }
 
@@ -119,8 +119,8 @@ export function relChapters(i: RIn): Chapter[] {
   if (kind === 'fight') {
     return [
       { no: '01', title: '이 친구, 어떤 사람일까', paras: [picture, mood, INNER[top]] },
-      { no: '02', title: '왜 싸웠을까', paras: L('한쪽만 잘못해서 난 싸움은 드물어요. 두 사람의 글자를 나란히 놓으면 이런 게 보여요.', ...why) },
-      { no: '03', title: '이 친구가 지금 하고 있을 생각', paras: [ANGRY[top], '연락이 없다고 마음까지 없는 건 아니에요. 물론 이건 글자로 짐작한 모습이라, 정말 어떤지는 물어봐야 알아요.'] },
+      { no: '02', title: '왜 싸웠을까', paras: L('한쪽만 잘못해서 난 싸움은 드물어요. 두 사람의 사주를 나란히 놓으면 이런 게 보여요.', ...why) },
+      { no: '03', title: '이 친구가 지금 하고 있을 생각', paras: [ANGRY[top], '연락이 없다고 마음까지 없는 건 아니에요. 물론 이건 사주로 짐작한 모습이라, 정말 어떤지는 물어봐야 알아요.'] },
       { no: '04', title: '내가 먼저 돌아볼 것', paras: [MINE[mineTop], '그날 내가 한 말 가운데 딱 하나만 고르세요. “이 말은 안 했으면 좋았겠다” 싶은 말이요. 화해는 전부 사과하는 게 아니라 그 하나를 사과하는 거예요.', '고를 말이 하나도 없다면 이번에는 기다려도 돼요. 늘 내가 먼저였다면 더욱요.'] },
     ]
   }

@@ -40,9 +40,10 @@ for (let i = 0; i < 300; i++) {
   T['반려동물'] = petChapters(r, a, PETS[i % PETS.length].k, i % 3 ? '콩이' : '', 2010 + (i % 15))
   for (const [k, cs] of Object.entries(T)) {
     const s = cs.map((c) => [c.title, ...c.paras, ...(c.list ?? [])].join('\n')).join('\n'); n++
-    for (const [re, name] of [[/undefined|NaN|null|\[object/, '빈 값 노출'], [/위에서 말한|위의 달/, '없는 내용 참조'], [/계열 계열/, '낱말 중복'], [/달이 없어요(,|이에요)/, '어색한 달 문장'], [/(쇠|나무|기)이에요|(쇠|나무|기)과 |부을 /, '조사 오류'], [/\.\./, '마침표 중복'], [/(^|\s)나(님| 쪽)|은\(는\)/m, '이름 조사 오류'], [/근거:/, '자료 말투'], [/[\u4e00-\u9fff]/, '한자 노출']] as [RegExp, string][]) {
+    for (const [re, name] of [[/undefined|NaN|null|\[object/, '빈 값 노출'], [/위에서 말한|위의 달/, '없는 내용 참조'], [/계열 계열/, '낱말 중복'], [/달이 없어요(,|이에요)/, '어색한 달 문장'], [/(쇠|나무|기)이에요|(쇠|나무|기)과 |부을 /, '조사 오류'], [/\.\./, '마침표 중복'], [/(^|\s)나(님| 쪽)|은\(는\)/m, '이름 조사 오류'], [/근거:/, '자료 말투'], [/(쥐|소|호랑이|토끼|용|뱀|말|양|원숭이|닭|개|돼지)(이|가) 태어난|손을 잡아요|껄끄러|정면으로 부딪|글자가 앉아|(하늘에 떠요)/, '암호 같은 근거 문장'], [/[\u4e00-\u9fff]/, '한자 노출']] as [RegExp, string][]) {
       const m = re.exec(s); if (m) fail(`${name}(${k})`, s.slice(Math.max(0, m.index - 25), m.index + 25).replace(/\n/g, ' '))
     }
+    if (2027 - input.year >= 55 && ['올해', '재물', '연애'].includes(k)) { const q = /사직서|승진|소개팅|연봉|면접/.exec(s); if (q) fail(`55세 이상에게 안 맞는 말(${k})`, q[0]) }
     ;(pool[k] ??= []).push(new Set(sent(s)))
   }
 }

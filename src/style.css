@@ -1206,3 +1206,10 @@ input[type=text],select,textarea{background:#fff;border:1.5px solid var(--line);
 .crlinkbox input{width:100%;font-size:13px}
 
 .rpnow{display:flex;gap:10px;margin:10px 0}.rpnow label{flex:1;min-width:0}.rpnow b{display:block;font-size:15px;margin-bottom:4px}.rpnow select{width:100%;min-height:44px;font:inherit;font-size:16px}
+
+.glance{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+.glance th,.glance td{padding:10px 4px;border-top:1px solid rgba(128,128,128,.22);text-align:center;font-weight:500}
+.glance thead th{border-top:0;font-size:13px;opacity:.7}
+.glance tbody th{text-align:left;font-weight:700}
+.glance i{font-style:normal;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.gl-good{background:#dcefe0;color:#1d5b34}.gl-mid{background:#ece8de;color:#4b463a}.gl-bad{background:#f8ded6;color:#8c2f18}

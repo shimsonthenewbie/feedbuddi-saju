@@ -52,9 +52,16 @@ export function calendarMonths(r: SajuResult, a: Analysis, y: number): { m: numb
 }
 const palaceSum = (l: Luck, f: Field) => l.hits.filter((h) => PALACE_OF[f].includes(h.palace)).reduce((s, h) => s + h.effect, 0)
 
+const avgCache = new WeakMap<SajuResult, Map<number, number>>()
+/** 그 사람의 열두 해(앞 6·뒤 5)를 평균 낸 값과의 차이. 원점수는 부딪힘을 더 크게 세어 거의 모두에게 나쁜 해로 나오므로, 본인의 다른 해와 견준다 */
+function yearDiff(r: SajuResult, a: Analysis, y: number): number {
+  let c = avgCache.get(r); if (!c) { c = new Map(); avgCache.set(r, c) }
+  let v = c.get(y); if (v === undefined) { const at = (k: number) => yearLuck(r, a, k, false).score; let t = 0; for (let k = y - 6; k < y + 6; k++) t += at(k); v = at(y) - t / 12; c.set(y, v) }
+  return v
+}
 export function yearTone(r: SajuResult, a: Analysis, y: number): 'up' | 'down' | 'flat' {
-  const s = luckOf(r, a, y).score
-  return s >= 1 ? 'up' : s <= -1 ? 'down' : 'flat'
+  const s = yearDiff(r, a, y)
+  return s >= 1.2 ? 'up' : s <= -1.4 ? 'down' : 'flat'
 }
 
 export function fieldLuck(r: SajuResult, a: Analysis, y: number, f: Field): FieldLuck {
@@ -70,7 +77,16 @@ export function fieldLuck(r: SajuResult, a: Analysis, y: number, f: Field): Fiel
   const by = (xs: MonthPick[]) => xs.sort((p, q) => p.m - q.m)
   const good = rows.filter((x) => x.score >= 0.5 && x.base > -1).sort((p, q) => q.score - p.score).slice(0, 3).map((x) => ({ m: x.m, score: x.score, why: x.good }))
   const bad = rows.filter((x) => x.score <= -1).sort((p, q) => p.score - q.score).slice(0, 3).map((x) => ({ m: x.m, score: x.score, why: x.bad }))
-  return { good: by(good), bad: by(bad), year: yearTone(r, a, y) }
+  return { good: by(good), bad: by(bad), year: fieldTone(r, a, y, f, rows.reduce((s, x) => s + x.score, 0) / 12) }
+}
+/** 그 분야의 한 해 판정. 해 전체 흐름 + 그 분야의 별이 반가운 기운으로 오는지 + 그 분야 자리의 합·충 + 열두 달 평균 */
+function fieldTone(r: SajuResult, a: Analysis, y: number, f: Field, mean: number): 'up' | 'down' | 'flat' {
+  if (f === 'all') return yearTone(r, a, y)
+  const l = luckOf(r, a, y), main = starsOf(f, r.input.gender === 'M')[0]
+  const fav = (x: string) => (x === '용신' || x === '희신' ? 1 : x === '기신' || x === '구신' ? -1 : 0.3)
+  const star = (SIPSIN_GROUP[l.stemSipsin] === main ? fav(l.stemRole) : 0) + (SIPSIN_GROUP[l.branchSipsin] === main ? fav(l.branchRole) : 0)
+  const s = yearDiff(r, a, y) * 0.3 + star * 0.9 + (palaceSum(l, f) + 0.25) * 0.9 + (mean + 1.1) * 0.6 + (main ? 0 : 0.3)
+  return s >= 0.55 ? 'up' : s <= -0.55 ? 'down' : 'flat'
 }
 
 export const monthList = (p: MonthPick[]) => p.map((x) => x.m + '월').join(', ')

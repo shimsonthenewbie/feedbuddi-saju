@@ -18,7 +18,7 @@ export function pairLine(c: MatchCalc, a: string, b: string): string {
   const A = c.dayStemA, B = c.dayStemB
   const head = `${J(a, '은/는')} ${STEM_PIC[A]}, ${J(b, '은/는')} ${josa(STEM_PIC[B], '이에요/예요')}.`
   const who = (d: 'a' | 'b') => (d === 'a' ? A : B)
-  const g = c.stemRel === 'combine' ? '서로 다른데 만나면 하나처럼 붙는 짝이에요. 옛사람들은 이 두 글자를 부부의 글자라고 불렀어요.'
+  const g = c.stemRel === 'combine' ? '서로 다른데 만나면 하나처럼 붙는 짝이에요. 옛사람들은 이런 만남을 부부의 인연이라고 불렀어요.'
     : c.stemRel === 'clash' ? '정면으로 마주 선 짝이에요. 눈에 확 띄는 만큼 부딪히는 소리도 커요.'
     : c.stemRel === 'same' ? `${josa(SAME[el(A)], '이에요/예요')}. 닮아서 편하고, 닮아서 양보가 없어요.`
     : c.stemRel === 'feed' ? `${FEED[el(who(c.direction ?? 'a'))]} 사이예요. 한쪽은 주면서 기쁘고, 한쪽은 받으면서 자라요.`

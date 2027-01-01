@@ -28,7 +28,7 @@ import { openStory } from './story'
 import { showSplash, maybeNotice, openSearch } from './shell'
 import { zodiacToday } from './i18n/daily/todayKo2'
 import { todayData } from './myeongri/today'
-import { todayHtml, bindToday, loadingHtml, shouldLoad, yearStory, yearStoryHtml, pairStory, pairStoryHtml } from './today-ui'
+import { todayHtml, bindToday, loadingHtml, shouldLoad, pairStory, pairStoryHtml } from './today-ui'
 import { getYearGanzi } from './engine/pillars'
 import { mountAsk } from './consult-ui'
 import { art } from './art'
@@ -62,7 +62,7 @@ import { TOC } from './svc-toc'
 import { matchChapters } from './match-chapters'
 import { loveChapters } from './love-chapters'
 import { bindNow, jobLabel, loadNow, nowPicker, relLabel } from './now-state'
-import { yearChapters } from './year-chapters'
+import { yearChapters, yearGlance, yearOpening } from './year-chapters'
 import { wealthChapters } from './wealth-chapters'
 import { examChapters } from './exam-chapters'
 import { matchCalc } from './myeongri/match'
@@ -558,15 +558,24 @@ function showYear() {
   const step = (m: (typeof v.past.items)[number]) => `<article class="rcard ym k-${m.kind}${m.isNow ? ' now' : ''}"><div class="yh"><b>${esc(m.range)}</b><span class="yk">${esc(m.label)}</span></div>
     <p>${esc(m.line)}</p>${m.why ? `<p class="ywhy">${esc(m.why)}</p>` : ''}${m.days && (m.days.good || m.days.care) ? `<p class="dtip">${m.days.good ? `✦ 움직이기 좋은 날 ${esc(m.days.good)}` : ''}${m.days.good && m.days.care ? ' · ' : ''}${m.days.care ? `조심할 날 ${esc(m.days.care)}` : ''}</p>` : ''}${m.areas.length ? `<div class="chips2">${m.areas.map((ar) => `<span>${esc(ar)}</span>`).join('')}</div>` : ''}</article>`
   const sal = (s: (typeof v.care.incoming)[number]) => `<li class="sal ${s.caution ? 'c' : 'g'}"><b>${esc(s.name)}<small>${esc(s.hanja)}</small></b><span>${esc(s.text)}</span></li>`
-  const ysHtml = lang === 'ko' ? yearStoryHtml(yearStory(a.dayStem, getYearGanzi(y0 + yearSel), a.yongsin.primary, a.elementStatus?.missing ?? [], a.elementStatus?.lack ?? []), `${y0 + yearSel}년`) : ''
+  const ko = lang === 'ko', gl = ko ? yearGlance(r, a, y0 + yearSel) : null
+  const glHtml = gl ? `<article class="card yr"><h2>${y0 + yearSel}년 운세 한눈에 보기</h2><p class="dbody"><b>${esc(gl.headline)}</b></p>
+    <table class="glance"><thead><tr><th>분야</th><th>흐름</th><th>좋은 달</th><th>조심할 달</th></tr></thead><tbody>${gl.rows.map((q) => `<tr><th>${esc(q.name)}</th><td><i class="gl-${q.tone}">${q.level}</i></td><td>${q.good}</td><td>${q.bad}</td></tr>`).join('')}</tbody></table></article>` : ''
+  const mine = `<p class="mine">${esc(pr.y + '.' + pr.m + '.' + pr.d)} · ${esc(pr.place)} <button type="button" id="reset" class="linkbtn">${x.change}</button></p>`
+  if (ko && newYearMode) {
+    out.innerHTML = glHtml + chapHtml(yearChapters(r, a, y0 + yearSel)) + mine
+    document.getElementById('reset')!.onclick = () => { clearProfile(); render() }
+    return
+  }
   out.innerHTML = `
-  ${ysHtml}
-  <article class="card yr">
+  ${glHtml}
+  ${ko ? `<article class="card">${yearOpening(r, a, y0 + yearSel).slice(1).map((p) => `<p class="dbody">${esc(p)}</p>`).join('')}</article>` : ''}
+  ${ko ? '' : `<article class="card yr">
     <h2>${esc(v.total.title)}</h2>
     <p class="dbody"><b>${esc(v.total.summary)}</b></p>
     ${v.total.reasons.length ? `<ul class="rs">${v.total.reasons.map((q) => `<li>${esc(q)}</li>`).join('')}</ul>` : ''}
     <p class="dbody">${esc(v.total.months)}</p>
-  </article>
+  </article>`}
   <article class="card">
     <h2>${esc(v.care.title)}</h2>
     ${v.care.incoming.length ? `<h3>${esc(v.care.incomingT)}</h3><ul class="sals">${v.care.incoming.map(sal).join('')}</ul>` : ''}
@@ -586,10 +595,9 @@ function showYear() {
   ${yearAll ? v.all.months.map((m) => `<article class="rcard ym k-${m.kind}${m.isNow ? ' now' : ''}"><div class="yh"><b>${esc(m.range)}</b><span class="yk">${esc(m.label)}</span>${m.isNow ? `<i class="ynow">${esc(v.all.nowLabel)}</i>` : ''}</div>
     <p>${esc(m.head)}</p>
     ${m.areas.length ? `<div class="chips2">${m.areas.map((ar) => `<span>${esc(ar.label)}</span>`).join('')}</div>` : ''}
-    <p class="dtip">✦ ${esc(m.tip)}</p></article>`).join('') : ''}
-  ${lang === 'ko' && newYearMode ? chapHtml(yearChapters(r, a, y0 + yearSel)) : ''}
+    ${m.tip ? `<p class="dtip">✦ ${esc(m.tip)}</p>` : ''}</article>`).join('') : ''}
   <p class="note">${esc(v.note)}</p>
-  <p class="mine">${esc(pr.y + '.' + pr.m + '.' + pr.d)} · ${esc(pr.place)} <button type="button" id="reset" class="linkbtn">${x.change}</button></p>`
+  ${mine}`
   document.getElementById('yall')!.onclick = () => { yearAll = !yearAll; showYear() }
   out.querySelectorAll<HTMLInputElement>('input[name=ysel]').forEach((i) => (i.onchange = () => { yearSel = +i.value; showYear() }))
   document.getElementById('reset')!.onclick = () => { clearProfile(); render() }
@@ -604,11 +612,12 @@ function showTojeong() {
   out.innerHTML = `
   <article class="card yr"><h2>${esc(v.title)}</h2><p class="meta">${en ? 'Hexagram code' : '괘 번호'} ${esc(v.code)}</p>
     <p class="note">${en ? `Based on your saved birth date (${pr.y}.${pr.m}.${pr.d}). Tojeong is fixed by birth date and year, so the result stays the same all year.` : `저장해 둔 생년월일(${pr.y}.${pr.m}.${pr.d})로 본 풀이예요. 토정비결은 생년월일과 그 해로 정해지기 때문에 한 해 동안은 몇 번을 봐도 같은 결과가 나와요.`}</p>
-    <p class="dbody"><b>${esc(v.summary)}</b></p>
-    <p class="dbody"><b>${esc(v.flow[0])}</b> ${esc(v.flow[1])}</p>
+    <p class="dbody"><b>${esc(v.summary)}</b></p></article>
+  ${v.life ? ['재물', '건강', '집안과 사람'].map((h, i) => `<article class="rcard chap"><h3>${h}</h3><p>${esc(v.life![i])}</p></article>`).join('') : ''}
+  <article class="card"><p class="dbody"><b>${esc(v.flow[0])}</b> ${esc(v.flow[1])}</p>
     <p class="dbody"><b>${esc(v.advice[0])}</b> ${esc(v.advice[1])}</p></article>
   <article class="card"><h2>${en ? `${yr}: 12 lunar months` : `${yr}년 12개월 (음력 기준)`}</h2></article>
-  ${v.months.map((m) => `<article class="rcard ym k-${m.tone === 'good' ? 'good' : m.tone === 'care' ? 'care' : 'mid'}"><div class="yh"><b>${en ? `Lunar month ${m.n}` : `음력 ${m.n}월`}</b><span class="yk">${esc(m.label)}</span></div><p>${esc(m.line)}</p><p class="dtip">✦ ${esc(m.tip)}</p></article>`).join('')}
+  ${v.months.map((m) => `<article class="rcard ym k-${m.tone === 'good' ? 'good' : m.tone === 'care' ? 'care' : 'mid'}"><div class="yh"><b>${en ? `Lunar month ${m.n}` : `음력 ${m.n}월`}${m.range ? ` <small>${esc(m.range)}</small>` : ''}</b><span class="yk">${esc(m.label)}</span></div><p>${esc(m.line)}</p><p class="dtip">✦ ${esc(m.tip)}</p></article>`).join('')}
   <article class="card"><ul class="rs">${v.facts.map((f) => `<li>${esc(f)}</li>`).join('')}</ul><p class="note">${esc(v.note)}</p></article>
   <p class="mine">${esc(pr.y + '.' + pr.m + '.' + pr.d)} · ${esc(pr.place)} <button type="button" id="reset" class="linkbtn">${t().change}</button></p>`
   document.getElementById('reset')!.onclick = () => { clearProfile(); render() }
@@ -1218,7 +1227,7 @@ function showWealth() {
 let chapSeq = 0
 function chapHtml(chs: { no: string; title: string; paras: string[]; list?: string[] }[]): string {
   const id = 'ch' + (++chapSeq) + '-'
-  const nav = `<nav class="chnav" aria-label="목차">${chs.map((c) => `<a href="#${id}${c.no}" data-chj="${id}${c.no}"><i>${c.no}</i>${esc(c.title.replace(/^\d{4}년\s*/, '').slice(0, 9))}</a>`).join('')}</nav>`
+  const nav = `<nav class="chnav" aria-label="목차">${chs.map((c) => `<a href="#${id}${c.no}" data-chj="${id}${c.no}"><i>${c.no}</i>${esc(c.title.replace(/^\d{4}년\s*/, ''))}</a>`).join('')}</nav>`
   const cards = chs.map((c) => `<article class="rcard chap" id="${id}${c.no}"><h3><i>${c.no}</i>${esc(c.title)}</h3>${c.paras.length ? `<p class="lead">${esc(c.paras[0])}</p>` : ''}${c.paras.slice(1).map((p) => `<p>${esc(p)}</p>`).join('')}${c.list ? `<ul class="chlist">${c.list.map((l) => { const m = l.match(/^([^:]{1,16}):\s*(.+)$/); return m ? `<li><b>${esc(m[1])}</b><span>${esc(m[2])}</span></li>` : `<li><span>${esc(l)}</span></li>` }).join('')}</ul>` : ''}</article>`).join('')
   return nav + cards
 }

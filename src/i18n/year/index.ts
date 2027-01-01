@@ -1,6 +1,6 @@
 /** 올해 달별 흐름: 엔진이 정한 성격(kind)과 영역(areas)을 우리 문장으로 풀어 준다. */
 import { yearLuck, dayLuck, type Luck, type LuckKind, type AreaKey, type YearLuck } from '../../myeongri/timing'
-import { monthWhy } from '../daily/todayKo2'
+import { monthTexts, type MonthText } from '../../year-chapters'
 import { natalSals, yearSals, type SalKey } from '../../myeongri/sal'
 import type { SajuResult } from '../../engine/types'
 import type { Analysis } from '../../myeongri'
@@ -167,6 +167,9 @@ export interface PageView {
   note: string
 }
 
+const KIND_OF: Record<MonthText['mood'], LuckKind> = { good: 'chance', mid: 'calm', bad: 'event' }
+const PAST_KO: Record<MonthText['mood'], string> = { good: '일이 비교적 잘 풀리고 도와주는 사람이 있었을 때예요.', mid: '큰일 없이 평소처럼 지나갔을 때예요.', bad: '생각지 못한 일로 바빴거나 몸과 마음이 지쳤을 때예요.' }
+
 export function composePage(r: SajuResult, a: Analysis, year: number, lang: Lang, now = new Date(), headYear = now.getFullYear()): PageView {
   const U = UI[lang], T = P[lang], S = SAL[lang]
   const y0 = now.getFullYear()
@@ -176,6 +179,9 @@ export function composePage(r: SajuResult, a: Analysis, year: number, lang: Lang
   const nowKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
   let ci = flat.findIndex((m, i) => m.from! <= nowKey && (i === flat.length - 1 || nowKey < flat[i + 1].from!))
   if (ci < 0) ci = 0
+  /** 한국어 달 글은 신년운세와 같은 것을 쓴다 */
+  const txt = lang === 'ko' ? [y0 - 1, y0, y0 + 1, year + 1].flatMap((v) => monthTexts(r, a, v)) : []
+  const textOf = (L: Luck) => txt.find((q) => q.from === L.from)
   const step = (L: Luck, isNow: boolean, mode: 'past' | 'next', nextFrom?: string): StepView => {
     const mo = +L.from!.slice(5, 7), da = +L.from!.slice(8, 10)
     const first = L.areas[0]
@@ -194,7 +200,9 @@ export function composePage(r: SajuResult, a: Analysis, year: number, lang: Lang
       const care = by.slice(-1).filter((x) => x.s < 0).map(f)
       days = { good: good.join(', '), care: care.join(', ') }
     }
-    return { why: lang === 'ko' ? monthWhy(a.dayStem, L.ganzi) : undefined, days, monthLabel: T.mon(mo), range: lang === 'ko' ? rangeKo(L.from!, nextFrom) : `${mo}/${da}~`, kind: L.kind, label: T.kind[L.kind][0], line, areas: (L.kind === 'calm' ? [] : L.areas).map((k) => T.area[k]), isNow }
+    const mt = lang === 'ko' ? textOf(L) : undefined
+    if (mt) return { days, monthLabel: T.mon(mo), range: rangeKo(L.from!, nextFrom), kind: KIND_OF[mt.mood], label: mt.label, line: mode === 'past' ? PAST_KO[mt.mood] : mt.text, areas: [], isNow }
+    return { days, monthLabel: T.mon(mo), range: lang === 'ko' ? rangeKo(L.from!, nextFrom) : `${mo}/${da}~`, kind: L.kind, label: T.kind[L.kind][0], line, areas: (L.kind === 'calm' ? [] : L.areas).map((k) => T.area[k]), isNow }
   }
   const nf = (i: number) => flat[i + 1]?.from
   const past = flat.slice(Math.max(0, ci - 3), ci).map((L, j) => step(L, false, 'past', nf(Math.max(0, ci - 3) + j)))
@@ -215,8 +223,15 @@ export function composePage(r: SajuResult, a: Analysis, year: number, lang: Lang
   const toSal = (k: SalKey): SalView => { const [name, hanja, c, text] = S[k]; return { name, hanja, text, caution: !!c } }
   const incoming = yearSals(r, headYear).map(toSal)
   const natal = natalSals(r).map(toSal)
-  const all = composeYear(ylSel, lang, now)
-  const thisView = year === headYear ? all : composeYear(ylHead, lang, now)
+  const plain = (v: YearView): YearView => {
+    if (lang !== 'ko') return v
+    const months = v.months.map((m) => { const q = txt.find((z) => z.from === m.from); return q ? { ...m, kind: KIND_OF[q.mood], label: q.label, head: q.text, areas: [], tip: '' } : m })
+    const pick = (k: LuckKind) => months.filter((m) => m.kind === k).map((m) => T.mon(m.month))
+    const g = pick('chance'), c = pick('event')
+    return { ...v, months, summary: `${g.length ? `좋은 달은 ${g.join(', ')}이에요.` : '유난히 튀는 좋은 달은 없어요.'} ${c.length ? `조심할 달은 ${c.join(', ')}이에요.` : '크게 조심할 달은 보이지 않아요.'} 나머지 달은 무난해요.` }
+  }
+  const all = plain(composeYear(ylSel, lang, now))
+  const thisView = year === headYear ? all : plain(composeYear(ylHead, lang, now))
   return {
     total: { title: U.totalT(headYear), tone: ylHead.tone, reasons, summary: TONE[lang][ylHead.tone], months: thisView.summary },
     care: { title: U.careT, none: U.careNone, incomingT: U.incoming, incoming, natalT: U.natal, natal },
