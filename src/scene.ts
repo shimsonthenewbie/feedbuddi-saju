@@ -26,9 +26,11 @@ const has = (r: SajuResult) => r.pillars.map((q, k) => ({ s: q.pillar.stem, b: q
 /** 다루는 해가 다음 해면 '올해'를 '내년'으로 바꿔 읽는 사람이 헷갈리지 않게 한다 */
 export function yearWord<T extends { title: string; paras: string[]; list?: string[] }>(cs: T[], y: number, now: Date): T[] {
   if (y !== now.getFullYear() + 1) return cs
-  const f = (t: string) => t.replace(/올해는(?=[^.“”]*(?:해예요|해란다|고요하구나|드는구나))/g, '내년은').replace(/올해는/g, '내년에는').replace(/올해 가장/g, '내년에 가장').replace(/올해(가|를|와)?/g, (_, q) => '내년' + (({ 가: '이', 를: '을', 와: '과' } as Record<string, string>)[q] ?? ''))
-  return cs.map((c) => ({ ...c, title: f(c.title), paras: c.paras.map(f), list: c.list?.map(f) }))
+  return cs.map((c) => ({ ...c, title: toNextYear(c.title), paras: c.paras.map(toNextYear), list: c.list?.map(toNextYear) }))
 }
+const toNextYear = (t: string) => t.replace(/올해는(?=[^.“”]*(?:해예요|해란다|고요하구나|드는구나))/g, '내년은').replace(/올해는/g, '내년에는').replace(/올해 가장/g, '내년에 가장').replace(/올해(가|를|와)?/g, (_, q) => '내년' + (({ 가: '이', 를: '을', 와: '과' } as Record<string, string>)[q] ?? ''))
+/** 다음 해를 미리 볼 때: 지난해 → 올해, 올해 → 내년 */
+export const toNext = (t: string) => toNextYear(t.replace(/지난해|작년/g, '\u0001')).replace(/\u0001/g, '올해')
 
 export interface Scene { me: string; season: string; foot: string; rich: Element; rare: Element }
 export function scene(r: SajuResult, a: Analysis): Scene {
@@ -77,20 +79,19 @@ const GOOD: RelKind[] = ['harmony', 'half'], HIT: RelKind[] = ['clash', 'punish'
 export const SEAT = ['아랫사람과 앞으로의 계획', '나 자신과 집안', '하는 일과 부모·형제', '웃어른과 바깥 사람들']
 const SEAT_UP = ['미뤄 둔 계획이 다시 움직이고 아랫사람에게서 반가운 말을 듣기 쉬워요', '집안이 편안하고 몸과 마음에 여유가 생기기 쉬워요', '하던 일이 매끄럽게 이어지고 가족이 힘을 보태 주기 쉬워요', '오랜만에 연락 온 사람이나 웃어른에게서 도움을 받기 쉬워요']
 const SEAT_DN = ['세워 둔 계획이 바뀌거나 아랫사람 일로 마음 쓸 일이 생기기 쉬워요', '쉽게 피곤해지고 집에서 사소한 말이 커지기 쉬워요', '하던 일이 갑자기 바뀌거나 가족 일로 바빠지기 쉬워요', '바깥 사람과 말이 엇갈리거나 약속이 어그러지기 쉬워요']
-/** 들어오는 기운이 왜 반갑거나 버거운지를 생활에서 생길 일로 말한다. 가까운 자리(날→달→해→시)부터 본다. */
-function why(r: SajuResult, a: Analysis, gz: string, when: string, mood: 'good' | 'bad'): string {
-  const [s, b] = [...gz], el = STEM_INFO[mainStemOf(b)].element as Element
+/** 그 시기가 좋거나 조심스러운 까닭: 걸리는 자리(0시 1일 2월 3해)가 있으면 k, 꼭 필요한 기운이면 need, 아니면 들어오는 기운 g. 가까운 자리(날→달→해→시)부터 본다. */
+export function whyKey(r: SajuResult, a: Analysis, gz: string, mood: 'good' | 'bad'): { k?: number; clash?: boolean; need?: boolean; g: Group } {
+  const [s, b] = [...gz], el = STEM_INFO[mainStemOf(b)].element as Element, g = groupOfEl(a, el)
   const rows = [1, 2, 3, 0].map((k) => has(r).find((x) => x.k === k)).filter(Boolean) as { s: string; b: string; k: number }[]
-  const w = josa(when, '은/는')
-  if (mood === 'good') {
-    const j = rows.find((x) => GOOD.includes(branchKind(b, x.b)) && x.b !== b)
-    if (j) return `${w} 사주에서 ${josa(SEAT[j.k], '을/를')} 뜻하는 자리가 편안해지는 때라, ${SEAT_UP[j.k]}.`
-    if (el === a.yongsin.primary || STEM_INFO[s].element === a.yongsin.primary) return `${w} 이 사주에 가장 필요한 ${EL[a.yongsin.primary]}의 기운이 들어오는 때라, 평소보다 힘을 덜 들여도 일이 풀리기 쉬워요.`
-    return `${when}에는 ${EASE[groupOfEl(a, el)]}.`
-  }
-  const h = rows.find((x) => HIT.includes(branchKind(b, x.b)))
-  if (h) return `${w} 사주에서 ${josa(SEAT[h.k], '을/를')} 뜻하는 자리가 ${branchKind(b, h.b) === 'clash' ? '크게 흔들리는' : '조금 불편해지는'} 때라, ${SEAT_DN[h.k]}.`
-  return `${when}에는 ${HEAVY[groupOfEl(a, el)]}.`
+  const hit = rows.find((x) => (mood === 'good' ? GOOD.includes(branchKind(b, x.b)) && x.b !== b : HIT.includes(branchKind(b, x.b))))
+  return { k: hit?.k, clash: !!hit && branchKind(b, hit.b) === 'clash', need: mood === 'good' && (el === a.yongsin.primary || STEM_INFO[s].element === a.yongsin.primary), g }
+}
+/** 까닭을 생활에서 생길 일로 말한다 */
+function why(r: SajuResult, a: Analysis, gz: string, when: string, mood: 'good' | 'bad'): string {
+  const { k, clash, need, g } = whyKey(r, a, gz, mood), w = josa(when, '은/는')
+  if (k !== undefined) return `${w} 사주에서 ${josa(SEAT[k], '을/를')} 뜻하는 자리가 ${mood === 'good' ? '편안해지는' : clash ? '크게 흔들리는' : '조금 불편해지는'} 때라, ${(mood === 'good' ? SEAT_UP : SEAT_DN)[k]}.`
+  if (need) return `${w} 이 사주에 가장 필요한 ${EL[a.yongsin.primary]}의 기운이 들어오는 때라, 평소보다 힘을 덜 들여도 일이 풀리기 쉬워요.`
+  return `${when}에는 ${(mood === 'good' ? EASE : HEAVY)[g]}.`
 }
 const COUNT = ['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟']
 /** 어떤 역할의 글자가 몇 개 있는지. name은 '돈을 뜻하는 글자'처럼 쓴다 */
